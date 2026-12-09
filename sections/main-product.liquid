@@ -10,7 +10,7 @@
 <!-- Scoped Google Fonts DM Sans & Montserrat -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
    
 <!-- Dynamic Marketplaces Resolution -->
 {%- assign amazon_link = product.metafields.custom.amazon_link.value | default: product.metafields.custom.amazon_link -%}
@@ -143,8 +143,8 @@
   {%- assign disc_pct = diff_price | times: 100.0 | divided_by: current_variant.compare_at_price | round -%}
 {%- endif -%}
 
-<div class="ayova-redesign-scope product-page" id="AyovaProductSection-{{ section.id }}" data-unit="{{ product_unit }}" data-unit-singular="{{ product_unit_singular }}">
-  <!-- Breadcrumb (No Horizontal Scroll on Mobile) -->
+<div class="ayova-redesign-scope ayova-figma-pdp product-page" id="AyovaProductSection-{{ section.id }}" data-unit="{{ product_unit }}" data-unit-singular="{{ product_unit_singular }}">
+  <!-- Breadcrumb -->
   <nav class="breadcrumb" aria-label="breadcrumbs">
     <a href="{{ routes.root_url }}">Home</a>
     <span>/</span>
@@ -158,15 +158,15 @@
     
     <!-- Gallery Column -->
     <div class="gallery-column">
-      
+      <div class="pdp-gallery-block">
       <!-- Main Photo Frame -->
       <div class="main-photo" id="mainPhotoBox">
         <span class="discount-label" id="discountBadge">{{ disc_pct }}% OFF</span>
         <img id="mainProductImg" 
              src="{{ current_image | image_url: width: 1400 }}" 
              alt="{{ current_image.alt | default: product.title | escape }}" 
-             width="700"
-             height="624"
+             width="600"
+             height="666"
              fetchpriority="high"
              loading="eager">
         <div class="gallery-counter" id="galleryCounter">1 / {{ product.media.size | default: 7 }}</div>
@@ -185,7 +185,7 @@
         {% endif %}
       </div>
 
-      <!-- Thumbnails Carousel Slider (Strict Flex Constraints) -->
+      <!-- Thumbnails Carousel Slider -->
       <div class="gallery-thumbs-carousel-wrapper" id="galleryThumbsWrapper">
         <button type="button" class="thumb-nav-btn prev-thumb-btn disabled" aria-label="Previous thumbnail" id="prevThumbBtn" onclick="scrollThumbsCarousel(-1)" disabled>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -205,26 +205,15 @@
                       data-full="{{ item_image | image_url: width: 1400 }}" 
                       onclick="pickSlide({{ forloop.index }}, '{{ item_image | image_url: width: 1400 }}', this)" 
                       aria-label="Thumbnail {{ forloop.index }}">
-                <img src="{{ item_image | image_url: width: 240 }}" alt="{{ product.title | escape }}" loading="lazy">
+                <img src="{{ item_image | image_url: width: 360 }}" alt="{{ product.title | escape }}" loading="lazy">
               </button>
             {% endfor %}
 
             {% if product.media.size == 0 %}
               <button type="button" class="thumb-item active" data-index="1" onclick="pickSlide(1, '{{ current_image | image_url: width: 1400 }}', this)">
-                <img src="{{ current_image | image_url: width: 240 }}" alt="Thumb">
+                <img src="{{ current_image | image_url: width: 360 }}" alt="Thumb">
               </button>
             {% endif %}
-
-            <!-- Word Badges -->
-            <button type="button" class="thumb-item word-thumb" onclick="highlightGalleryWord('AYOVA')">
-              <span>AYOVA</span>
-            </button>
-            <button type="button" class="thumb-item word-thumb" onclick="highlightGalleryWord('ENERGY')">
-              <span>ENERGY</span>
-            </button>
-            <button type="button" class="thumb-item word-thumb" onclick="highlightGalleryWord('PURITY')">
-              <span>PURITY</span>
-            </button>
           </div>
         </div>
 
@@ -234,134 +223,111 @@
           </svg>
         </button>
       </div>
+      </div>
 
-      {%- capture why_ayova_markup -%}
-        <div class="why-card">
-          <h3>{{ section.settings.why_shop_title | default: "Why shop AYOVA?" }}</h3>
-          <div class="why-grid">
-            <div class="why-item">
-              <div class="why-icon-wrap">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-              </div>
-              <strong>
-                {%- assign t1 = section.settings.trust_1_text | default: "Free Delivery" -%}
-                {%- if t1 == 'Delivery' or t1 == 'delivery' -%}Free Delivery{%- else -%}{{ t1 | replace: '<br>', ' ' }}{%- endif -%}
-              </strong>
-            </div>
-            <div class="why-item">
-              <div class="why-icon-wrap">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-              </div>
-              <strong>
-                {%- assign t2 = section.settings.trust_2_text | default: "Secure Payment" -%}
-                {%- if t2 == 'Payment' or t2 == 'payment' -%}Secure Payment{%- else -%}{{ t2 | replace: '<br>', ' ' }}{%- endif -%}
-              </strong>
-            </div>
-            <div class="why-item">
-              <div class="why-icon-wrap">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </div>
-              <strong>
-                {%- assign t3 = section.settings.trust_3_text | default: "72 Hrs Shipment" -%}
-                {%- if t3 == '72 Hrs' or t3 == '48 Hrs' -%}{{ t3 }} Shipment{%- else -%}{{ t3 | replace: '<br>', ' ' }}{%- endif -%}
-              </strong>
-            </div>
-            {%- if section.settings.trust_4_text != blank -%}
-            <div class="why-item">
-              <div class="why-icon-wrap">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-              </div>
-              <strong>{{ section.settings.trust_4_text | replace: '<br>', ' ' }}</strong>
-            </div>
-            {%- endif -%}
-          </div>
-          <p>{{ section.settings.trust_sub_text | default: "GMP Certified &nbsp;•&nbsp; Vegetarian &nbsp;•&nbsp; Expert Support" }}</p>
-        </div>
-      {%- endcapture -%}
-
-      {%- capture marketplace_markup -%}
-        <div class="marketplace-options">
-          <div class="marketplace-top-row">
-            <span class="marketplace-label">Buy now :</span>
-            <div class="marketplace-buttons-wrap">
-              <!-- Amazon -->
-              {%- if amazon_link != blank -%}
-                <a href="{{ amazon_link }}" target="_blank" rel="noopener noreferrer" class="marketplace-btn btn-amazon" aria-label="Buy on Amazon">
-                  {%- if section.settings.amazon_logo != blank -%}
-                    <img src="{{ section.settings.amazon_logo | image_url: width: 600 }}" 
-                         alt="Amazon" 
-                            loading="eager"
-                         style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
-                  {%- elsif product.metafields.custom.amazon_logo != blank -%}
-                    <img src="{{ product.metafields.custom.amazon_logo | image_url: width: 600 }}" 
-                         alt="Amazon" 
-                         loading="eager"
-                         style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
-                  {%- else -%}
-                    <img src="{{ 'amazon.svg' | asset_url }}" alt="Amazon" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
-                  {%- endif -%}
-                </a>
-              {%- endif -%}
-
-              <!-- Flipkart -->
-              {%- if flipkart_link != blank -%}
-                <a href="{{ flipkart_link }}" target="_blank" rel="noopener noreferrer" class="marketplace-btn btn-flipkart" aria-label="Buy on Flipkart">
-                  {%- if section.settings.flipkart_logo != blank -%}
-                    <img src="{{ section.settings.flipkart_logo | image_url: width: 600 }}" 
-                         alt="Flipkart" 
-                         loading="eager"
-                         style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
-                  {%- elsif product.metafields.custom.flipkart_logo != blank -%}
-                    <img src="{{ product.metafields.custom.flipkart_logo | image_url: width: 600 }}" 
-                         alt="Flipkart" 
-                         loading="eager"
-                         style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
-                  {%- else -%}
-                    <img src="{{ 'flipkart_wvl.svg' | asset_url }}" alt="Flipkart" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
-                  {%- endif -%}
-                </a>
-              {%- endif -%}
-            </div>
-          </div>
-
-          <span class="marketplace-divider"></span>
-
-          <div class="marketplace-bottom-row">
-            <!-- FSSAI -->
-            <div class="marketplace-fssai-block">
-              {%- if section.settings.fssai_logo != blank -%}
-                <img src="{{ section.settings.fssai_logo | image_url: width: 600 }}"
-                     alt="{{ section.settings.fssai_logo.alt | default: 'FSSAI' | escape }}"
-                     class="fssai-img-logo"
-                     loading="eager"
-                     style="height: 22px; width: auto; max-height: 22px; max-width: 95px; object-fit: contain;">
-              {%- elsif product.metafields.custom.fssai_logo != blank -%}
-                <img src="{{ product.metafields.custom.fssai_logo | image_url: width: 600 }}"
-                     alt="FSSAI"
-                     class="fssai-img-logo"
-                     loading="eager"
-                     style="height: 22px; width: auto; max-height: 22px; max-width: 95px; object-fit: contain;">
+      <!-- Product Details Unified Icon Accordion (Left on Desktop, below Price on Mobile) -->
+      <div class="pdp-details-accordion-block">
+        <h2 class="pdp-details-heading">Product details</h2>
+        <div class="pdp-unified-accordion">
+          <!-- 1. Key ingredients (Expanded by default) -->
+          <div class="faq-row active">
+            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+              <span class="faq-title-wrap">
+                <span class="faq-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                </span>
+                <strong>Key ingredients</strong>
+              </span>
+              <span class="faq-icon">−</span>
+            </button>
+            <div class="faq-body" style="display:block;">
+              {%- assign raw_ing = product.metafields.custom.key_ingredients.value | default: product.metafields.custom.key_ingredients -%}
+              {%- if raw_ing != blank -%}
+                <div class="pdp-ing-box">{{ raw_ing | metafield_tag }}</div>
+              {%- elsif product.description != blank -%}
+                <div class="pdp-ing-box">{{ product.description }}</div>
               {%- else -%}
-                <svg class="fssai-img-logo" viewBox="0 0 100 30" height="22" width="75" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="FSSAI">
-                  <path d="M22 9 C42 4, 70 4.5, 87 9.5" stroke="#F37023" stroke-width="2" stroke-linecap="round" fill="none"/>
-                  <path d="M83.5 7.5 C82 3.5, 85 1, 88 1.5 C87 4.5, 85 6.8, 83.5 7.5 Z" fill="#388E3C"/>
-                  <path d="M86.5 7 C89 4.5, 92 4.5, 93 6.8 C91 7.8, 88.5 7.8, 86.5 7 Z" fill="#F37023"/>
-                  <text x="3" y="25" font-family="'Arial Black', 'Montserrat', 'Segoe UI', sans-serif" font-size="24" font-weight="900" font-style="italic" fill="#0C457D" letter-spacing="-1.2">fssai</text>
-                </svg>
+                <div class="pdp-ing-box">
+                  <div class="pdp-ing-row"><strong>Shilajit Extract</strong><span>150 mg</span></div>
+                  <div class="pdp-ing-row"><strong>Ashwagandha</strong><span>300 mg</span></div>
+                  <p class="pdp-ing-note">Amounts as specified on the product label.</p>
+                </div>
               {%- endif -%}
             </div>
+          </div>
 
-            <span class="marketplace-license">
-              {{ section.settings.shipping_text | default: "Lic.No. 21425850011653" }}
-            </span>
+          <!-- 2. Product highlights -->
+          <div class="faq-row">
+            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+              <span class="faq-title-wrap">
+                <span class="faq-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>
+                </span>
+                <strong>Product highlights</strong>
+              </span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              {%- if product.metafields.custom.benefits_tab != blank -%}
+                <div>{{ product.metafields.custom.benefits_tab | metafield_tag }}</div>
+              {%- else -%}
+                <ul class="pdp-acc-list">
+                  <li>{{ section.settings.feature_1_text | default: "Standardized botanical extract formulation" }}</li>
+                  <li>{{ section.settings.feature_2_text | default: "Authentic classical formulation made in India" }}</li>
+                  <li>{{ section.settings.feature_3_text | default: "GMP Certified and 100% Vegetarian" }}</li>
+                </ul>
+              {%- endif -%}
+            </div>
+          </div>
+
+          <!-- 3. Shipping & delivery -->
+          <div class="faq-row">
+            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+              <span class="faq-title-wrap">
+                <span class="faq-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                </span>
+                <strong>{{ section.settings.accordion_title_2 | default: "Shipping & delivery" }}</strong>
+              </span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              <p>{{ section.settings.accordion_content_2 | default: "Orders are dispatched within 24 to 72 hours. Standard shipping takes 3-5 business days across India with full tracking provided via SMS and Email." }}</p>
+            </div>
+          </div>
+
+          <!-- 4. Quality & certification -->
+          <div class="faq-row">
+            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+              <span class="faq-title-wrap">
+                <span class="faq-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                </span>
+                <strong>{{ section.settings.accordion_title_3 | default: "Quality & certification" }}</strong>
+              </span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              <p>{{ section.settings.accordion_content_3 | default: "Manufactured in a certified GMP and ISO compliant facility. Free from heavy metals, pesticides, artificial preservatives, and fillers." }}</p>
+            </div>
+          </div>
+
+          <!-- 5. Returns & support -->
+          <div class="faq-row">
+            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+              <span class="faq-title-wrap">
+                <span class="faq-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                </span>
+                <strong>{{ section.settings.accordion_title_4 | default: "Returns & support" }}</strong>
+              </span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-body">
+              <p>{{ section.settings.accordion_content_4 | default: "Hassle-free 7-day return policy on damaged or incorrect items. Contact support@ayovaorganics.com or WhatsApp for prompt Ayurvedic assistance." }}</p>
+            </div>
           </div>
         </div>
-      {%- endcapture -%}
-
-      <!-- Desktop Placement under Gallery Column -->
-      <div class="desktop-trust-block">
-        {{ why_ayova_markup }}
-        {{ marketplace_markup }}
       </div>
 
     </div>
