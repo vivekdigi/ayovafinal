@@ -229,19 +229,19 @@
       <div class="pdp-details-accordion-block">
         <h2 class="pdp-details-heading">Product details</h2>
         <div class="pdp-unified-accordion">
-          <!-- 1. Key ingredients (Collapsed by default) -->
-          <div class="faq-row">
-            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+          <!-- 1. Key ingredients (Open by default like Figma) -->
+          <div class="pdp-acc-row active">
+            <button type="button" class="pdp-acc-header" onclick="togglePdpAcc(this)">
               <span class="faq-title-wrap">
                 <span class="faq-icon-badge">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
                 </span>
                 <strong>Key ingredients</strong>
               </span>
-              <span class="faq-icon">+</span>
+              <span class="pdp-acc-icon">−</span>
             </button>
-            <div class="faq-body">
-              {%- assign raw_ing = product.metafields.custom.key_ingredients.value | default: product.metafields.custom.key_ingredients -%}
+            <div class="pdp-acc-body" style="display:block;">
+              {%- assign raw_ing = product.metafields.custom.key_ingredients.value | default: product.metafields.custom.key_ingredients | default: product.metafields.custom.key_ingredient.value | default: product.metafields.custom.key_ingredient | default: product.metafields.custom.ingredients.value | default: product.metafields.custom.ingredients -%}
               {%- if raw_ing != blank -%}
                 <div class="pdp-ing-box">{{ raw_ing | metafield_tag }}</div>
               {%- elsif product.description != blank -%}
@@ -257,19 +257,22 @@
           </div>
 
           <!-- 2. Product highlights -->
-          <div class="faq-row">
-            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+          <div class="pdp-acc-row">
+            <button type="button" class="pdp-acc-header" onclick="togglePdpAcc(this)">
               <span class="faq-title-wrap">
                 <span class="faq-icon-badge">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>
                 </span>
                 <strong>Product highlights</strong>
               </span>
-              <span class="faq-icon">+</span>
+              <span class="pdp-acc-icon">+</span>
             </button>
-            <div class="faq-body">
-              {%- if product.metafields.custom.benefits_tab != blank -%}
-                <div>{{ product.metafields.custom.benefits_tab | metafield_tag }}</div>
+            <div class="pdp-acc-body">
+              {%- assign raw_hl = product.metafields.custom.benefits_tab | default: product.metafields.custom.benefits | default: product.metafields.custom.key_benefits -%}
+              {%- if raw_hl != blank -%}
+                <div>{{ raw_hl | metafield_tag }}</div>
+              {%- elsif product.description != blank -%}
+                <div>{{ product.description }}</div>
               {%- else -%}
                 <ul class="pdp-acc-list">
                   <li>{{ section.settings.feature_1_text | default: "Standardized botanical extract formulation" }}</li>
@@ -281,49 +284,49 @@
           </div>
 
           <!-- 3. Shipping & delivery -->
-          <div class="faq-row">
-            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+          <div class="pdp-acc-row">
+            <button type="button" class="pdp-acc-header" onclick="togglePdpAcc(this)">
               <span class="faq-title-wrap">
                 <span class="faq-icon-badge">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                 </span>
                 <strong>{{ section.settings.accordion_title_2 | default: "Shipping & delivery" }}</strong>
               </span>
-              <span class="faq-icon">+</span>
+              <span class="pdp-acc-icon">+</span>
             </button>
-            <div class="faq-body">
+            <div class="pdp-acc-body">
               <p>{{ section.settings.accordion_content_2 | default: "Orders are dispatched within 24 to 72 hours. Standard shipping takes 3-5 business days across India with full tracking provided via SMS and Email." }}</p>
             </div>
           </div>
 
           <!-- 4. Quality & certification -->
-          <div class="faq-row">
-            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+          <div class="pdp-acc-row">
+            <button type="button" class="pdp-acc-header" onclick="togglePdpAcc(this)">
               <span class="faq-title-wrap">
                 <span class="faq-icon-badge">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                 </span>
                 <strong>{{ section.settings.accordion_title_3 | default: "Quality & certification" }}</strong>
               </span>
-              <span class="faq-icon">+</span>
+              <span class="pdp-acc-icon">+</span>
             </button>
-            <div class="faq-body">
+            <div class="pdp-acc-body">
               <p>{{ section.settings.accordion_content_3 | default: "Manufactured in a certified GMP and ISO compliant facility. Free from heavy metals, pesticides, artificial preservatives, and fillers." }}</p>
             </div>
           </div>
 
           <!-- 5. Returns & support -->
-          <div class="faq-row">
-            <button type="button" class="faq-header" onclick="toggleFaq(this)">
+          <div class="pdp-acc-row">
+            <button type="button" class="pdp-acc-header" onclick="togglePdpAcc(this)">
               <span class="faq-title-wrap">
                 <span class="faq-icon-badge">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
                 </span>
                 <strong>{{ section.settings.accordion_title_4 | default: "Returns & support" }}</strong>
               </span>
-              <span class="faq-icon">+</span>
+              <span class="pdp-acc-icon">+</span>
             </button>
-            <div class="faq-body">
+            <div class="pdp-acc-body">
               <p>{{ section.settings.accordion_content_4 | default: "Hassle-free 7-day return policy on damaged or incorrect items. Contact support@ayovaorganics.com or WhatsApp for prompt Ayurvedic assistance." }}</p>
             </div>
           </div>
@@ -1300,6 +1303,17 @@
       if (mainImg) mainImg.src = img;
     }
   }
+
+  window.togglePdpAcc = function(btn) {
+    var row = btn.closest('.pdp-acc-row');
+    if (!row) return;
+    var body = row.querySelector('.pdp-acc-body');
+    var icon = row.querySelector('.pdp-acc-icon');
+    var isOpen = row.classList.contains('active');
+    row.classList.toggle('active');
+    if (body) body.style.display = isOpen ? 'none' : 'block';
+    if (icon) icon.textContent = isOpen ? '+' : '−';
+  };
 
   window.scrollTicketOffers = function(dir) {
     var rail = document.getElementById('pdpCouponTicketsRail');
@@ -4579,18 +4593,20 @@
   overflow: hidden !important;
   background: #FFFFFF !important;
 }
-.ayova-figma-pdp .pdp-unified-accordion .faq-row {
+.ayova-figma-pdp .pdp-unified-accordion .pdp-acc-row {
+  border: none !important;
   border-bottom: 1px solid #DCE1D5 !important;
+  border-radius: 0 !important;
   background: #FFFFFF !important;
   margin: 0 !important;
 }
-.ayova-figma-pdp .pdp-unified-accordion .faq-row:last-child {
+.ayova-figma-pdp .pdp-unified-accordion .pdp-acc-row:last-child {
   border-bottom: none !important;
 }
-.ayova-figma-pdp .pdp-unified-accordion .faq-row.active {
+.ayova-figma-pdp .pdp-unified-accordion .pdp-acc-row.active {
   background: #F8FAF5 !important;
 }
-.ayova-figma-pdp .pdp-unified-accordion .faq-header {
+.ayova-figma-pdp .pdp-unified-accordion .pdp-acc-header {
   width: 100% !important;
   padding: 14px 16px !important;
   display: flex !important;
@@ -4616,23 +4632,24 @@
   justify-content: center;
   flex-shrink: 0;
 }
-.ayova-figma-pdp .pdp-unified-accordion .faq-header strong {
+.ayova-figma-pdp .pdp-unified-accordion .pdp-acc-header strong {
   font-size: 15px !important;
   font-weight: 700 !important;
   color: #161B15 !important;
 }
-.ayova-figma-pdp .pdp-unified-accordion .faq-header::after,
-.ayova-figma-pdp .pdp-unified-accordion .faq-header::before {
+.ayova-figma-pdp .pdp-unified-accordion .pdp-acc-header::after,
+.ayova-figma-pdp .pdp-unified-accordion .pdp-acc-header::before {
   content: none !important;
   display: none !important;
 }
-.ayova-figma-pdp .pdp-unified-accordion .faq-icon {
+.ayova-figma-pdp .pdp-unified-accordion .pdp-acc-icon {
   font-size: 18px !important;
   font-weight: 600 !important;
   color: #344928 !important;
   line-height: 1 !important;
 }
-.ayova-figma-pdp .pdp-unified-accordion .faq-body {
+.ayova-figma-pdp .pdp-unified-accordion .pdp-acc-body {
+  display: none;
   padding: 0 16px 14px !important;
   font-size: 13.5px !important;
   color: #62695F !important;

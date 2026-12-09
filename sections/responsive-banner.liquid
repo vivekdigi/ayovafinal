@@ -220,6 +220,25 @@
     Check Hide condition
   endcomment
   assign skip_section = false
+  if is_product_page
+    assign eb_field = product.metafields.custom.enable_banner
+    if eb_field == blank
+      assign eb_field = product.metafields.custom['Enable Banner']
+    endif
+    if eb_field == blank
+      assign eb_field = product.metafields.custom.enable_product_banner
+    endif
+    if eb_field != blank
+      assign eb_val = eb_field.value
+      if eb_val == nil
+        assign eb_val = eb_field
+      endif
+      assign eb_str = eb_val | append: '' | downcase | strip
+      if eb_str == 'false' or eb_str == '0' or eb_str == 'no' or eb_str == 'disable' or eb_str == 'disabled'
+        assign skip_section = true
+      endif
+    endif
+  endif
   if is_product_page and section.settings.hide_if_no_product_banner
     if slide_source == 'generic_blocks' or slide_source == 'section_settings' or slide_source == 'none'
       assign skip_section = true
