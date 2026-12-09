@@ -1,0 +1,248 @@
+{% comment %}
+  AYOVA PREMIUM INGREDIENTS SECTION (04 / Premium ingredients)
+  - Left card (#F5EDE1) + Center Circular Product Image (400x400) + Right card (#E8EEDB)
+  - Pulls dynamically from product metafields or Theme Customizer settings
+{% endcomment %}
+
+{%- liquid
+  assign ing_1_title = product.metafields.custom.ingredient_1_name.value | default: product.metafields.custom.ingredient_1_name | default: section.settings.ing_1_title | default: "Shilajit Extract"
+  assign ing_1_dose  = product.metafields.custom.ingredient_1_dose.value | default: product.metafields.custom.ingredient_1_dose | default: section.settings.ing_1_dose  | default: "150 mg"
+  assign ing_1_img   = product.metafields.custom.ingredient_1_image.value | default: product.metafields.custom.ingredient_1_image | default: section.settings.ing_1_image | default: product.featured_image
+
+  assign ing_2_title = product.metafields.custom.ingredient_2_name.value | default: product.metafields.custom.ingredient_2_name | default: section.settings.ing_2_title | default: "Ashwagandha"
+  assign ing_2_dose  = product.metafields.custom.ingredient_2_dose.value | default: product.metafields.custom.ingredient_2_dose | default: section.settings.ing_2_dose  | default: "300 mg"
+  assign ing_2_img   = product.metafields.custom.ingredient_2_image.value | default: product.metafields.custom.ingredient_2_image | default: section.settings.ing_2_image | default: product.images[1] | default: product.featured_image
+
+  assign center_img  = section.settings.center_image | default: product.featured_image
+-%}
+
+<section class="ayova-ingredients-section">
+  <div class="ayova-ingredients-container">
+    <div class="ayova-ingredients-heading">
+      <h2>
+        <span>{{ section.settings.heading_line_1 | default: "Premium ingredients" }}</span>
+        <span class="green-line">{{ section.settings.heading_line_2 | default: "for your everyday routine" }}</span>
+      </h2>
+    </div>
+
+    <div class="ayova-ingredients-grid">
+      <div class="ayova-ing-card ayova-ing-card--warm">
+        <div class="ayova-ing-card-img">
+          {%- if ing_1_img != blank -%}
+            <img src="{{ ing_1_img | image_url: width: 520 }}" alt="{{ ing_1_title | escape }}" loading="lazy">
+          {%- endif -%}
+        </div>
+        <strong class="ayova-ing-dose">{{ ing_1_dose }}</strong>
+        <span class="ayova-ing-name">{{ ing_1_title }}</span>
+      </div>
+
+      <div class="ayova-ing-center-circle">
+        {%- if center_img != blank -%}
+          <img src="{{ center_img | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+        {%- endif -%}
+      </div>
+
+      <div class="ayova-ing-card ayova-ing-card--sage">
+        <div class="ayova-ing-card-img">
+          {%- if ing_2_img != blank -%}
+            <img src="{{ ing_2_img | image_url: width: 520 }}" alt="{{ ing_2_title | escape }}" loading="lazy">
+          {%- endif -%}
+        </div>
+        <strong class="ayova-ing-dose">{{ ing_2_dose }}</strong>
+        <span class="ayova-ing-name">{{ ing_2_title }}</span>
+      </div>
+    </div>
+
+    <p class="ayova-ingredients-note">{{ section.settings.footnote | default: "Amounts as specified on the product label." }}</p>
+  </div>
+</section>
+
+<style>
+.ayova-ingredients-section {
+  background: #FFFFFF;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 48px 0;
+}
+.ayova-ingredients-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 72px;
+}
+.ayova-ingredients-heading {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.ayova-ingredients-heading h2 {
+  font-size: 34px;
+  font-weight: 700;
+  color: #161B15;
+  margin: 0;
+  line-height: 1.2;
+}
+.ayova-ingredients-heading h2 span {
+  display: block;
+}
+.ayova-ingredients-heading .green-line {
+  color: #344928;
+}
+.ayova-ingredients-grid {
+  display: grid;
+  grid-template-columns: 352px 400px 352px;
+  justify-content: center;
+  align-items: center;
+  gap: 64px;
+}
+.ayova-ing-card {
+  border: 1px solid #DCE1D5;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.ayova-ing-card--warm { background: #F5EDE1; }
+.ayova-ing-card--sage { background: #E8EEDB; }
+.ayova-ing-card-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+.ayova-ing-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ayova-ing-dose {
+  font-size: 26px;
+  font-weight: 700;
+  color: #344928;
+  line-height: 1.1;
+}
+.ayova-ing-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #161B15;
+}
+.ayova-ing-center-circle {
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #F5EDE1;
+}
+.ayova-ing-center-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ayova-ingredients-note {
+  text-align: center;
+  font-size: 14px;
+  color: #62695F;
+  margin: 24px 0 0;
+}
+
+@media (max-width: 1200px) {
+  .ayova-ingredients-grid {
+    grid-template-columns: 1fr 280px 1fr;
+    gap: 24px;
+  }
+  .ayova-ing-center-circle {
+    width: 280px;
+    height: 280px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ayova-ingredients-section { padding: 28px 0; }
+  .ayova-ingredients-container { padding: 0 14px; }
+  .ayova-ingredients-heading h2 { font-size: 22px; }
+  .ayova-ingredients-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .ayova-ing-center-circle {
+    grid-column: 1 / -1;
+    order: -1;
+    width: 210px;
+    height: 210px;
+    margin: 0 auto 8px;
+  }
+  .ayova-ing-dose { font-size: 18px; }
+  .ayova-ing-name { font-size: 13px; }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Premium Ingredients",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_line_1",
+      "label": "Heading Line 1",
+      "default": "Premium ingredients"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_2",
+      "label": "Heading Line 2",
+      "default": "for your everyday routine"
+    },
+    {
+      "type": "image_picker",
+      "id": "center_image",
+      "label": "Center Circular Image (Optional)"
+    },
+    {
+      "type": "text",
+      "id": "ing_1_title",
+      "label": "Left Ingredient Name",
+      "default": "Shilajit Extract"
+    },
+    {
+      "type": "text",
+      "id": "ing_1_dose",
+      "label": "Left Ingredient Dosage",
+      "default": "150 mg"
+    },
+    {
+      "type": "image_picker",
+      "id": "ing_1_image",
+      "label": "Left Ingredient Image"
+    },
+    {
+      "type": "text",
+      "id": "ing_2_title",
+      "label": "Right Ingredient Name",
+      "default": "Ashwagandha"
+    },
+    {
+      "type": "text",
+      "id": "ing_2_dose",
+      "label": "Right Ingredient Dosage",
+      "default": "300 mg"
+    },
+    {
+      "type": "image_picker",
+      "id": "ing_2_image",
+      "label": "Right Ingredient Image"
+    },
+    {
+      "type": "text",
+      "id": "footnote",
+      "label": "Footnote",
+      "default": "Amounts as specified on the product label."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Premium Ingredients"
+    }
+  ]
+}
+{% endschema %}

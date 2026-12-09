@@ -1,0 +1,282 @@
+{% comment %}
+  AYOVA PACK COMPARISON TABLE (03 / Compare all three packs)
+  - Dynamically compares product.variants (1 Pack, 2 Pack, 3 Pack)
+  - Matches Figma Desktop 1440px & Mobile 390px
+{% endcomment %}
+
+{%- if product.variants.size > 1 -%}
+  {%- liquid
+    assign title_lower = product.title | downcase
+    assign type_lower = product.type | downcase
+    if title_lower contains 'syrup' or type_lower contains 'syrup' or title_lower contains 'liquid' or title_lower contains 'oil' or title_lower contains 'juice'
+      assign unit_label = 'ml'
+      assign unit_singular = 'ml'
+    elsif title_lower contains 'tablet' or type_lower contains 'tablet'
+      assign unit_label = 'Tablets'
+      assign unit_singular = 'tablet'
+    elsif title_lower contains 'gummies'
+      assign unit_label = 'Gummies'
+      assign unit_singular = 'gummy'
+    elsif title_lower contains 'powder'
+      assign unit_label = 'g'
+      assign unit_singular = 'g'
+    else
+      assign unit_label = 'Capsules'
+      assign unit_singular = 'capsule'
+    endif
+
+    assign v1 = product.variants[0]
+    assign v2 = product.variants[1]
+    assign v3 = product.variants[2]
+    assign best_v = v3 | default: v2 | default: v1
+    assign best_save = best_v.compare_at_price | minus: best_v.price | divided_by: 100.0 | round
+  -%}
+
+  <section class="ayova-compare-section">
+    <div class="ayova-compare-container">
+      <div class="ayova-compare-heading">
+        <h2>{{ section.settings.heading | default: "More capsules. Better value." }}</h2>
+        <p>{{ section.settings.subheading | default: "Compare all three packs at a glance." }}</p>
+      </div>
+
+      <div class="ayova-compare-table-wrap">
+        <table class="ayova-compare-table">
+          <thead>
+            <tr>
+              <th class="col-metric">PACK OPTIONS</th>
+              {%- for variant in product.variants limit: 3 -%}
+                {%- assign v_img = variant.featured_image | default: product.featured_image -%}
+                <th class="col-pack {% if forloop.last %}col-best{% endif %}">
+                  {%- if forloop.last -%}
+                    <span class="compare-best-badge">BEST VALUE</span>
+                  {%- else -%}
+                    <span class="compare-pack-pill">{{ forloop.index }} PACK</span>
+                  {%- endif -%}
+                  <div class="compare-pack-img">
+                    {%- if v_img != blank -%}
+                      <img src="{{ v_img | image_url: width: 240 }}" alt="{{ variant.title | escape }}" loading="lazy">
+                    {%- endif -%}
+                  </div>
+                  <span class="compare-bottle-label">{{ forloop.index }} {% if forloop.index == 1 %}Bottle{% else %}Bottles{% endif %}</span>
+                </th>
+              {%- endfor -%}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-metric">{{ unit_label }}</td>
+              {%- for variant in product.variants limit: 3 -%}
+                {%- assign cap_guess = 60 | times: forloop.index -%}
+                {%- assign t_digits = variant.title | remove: 'Capsules' | remove: 'capsules' | remove: 'Tablets' | remove: 'tablets' | remove: 'ml' | strip -%}
+                {%- assign t_num = t_digits | plus: 0 -%}
+                {%- if t_num > 0 -%}{%- assign cap_guess = t_num -%}{%- endif -%}
+                <td class="{% if forloop.last %}col-best{% endif %}">{{ cap_guess }}</td>
+              {%- endfor -%}
+            </tr>
+            <tr>
+              <td class="col-metric">Price</td>
+              {%- for variant in product.variants limit: 3 -%}
+                {%- assign vp = variant.price | divided_by: 100.0 | round -%}
+                <td class="{% if forloop.last %}col-best{% endif %}"><strong>₹{{ vp }}</strong></td>
+              {%- endfor -%}
+            </tr>
+            <tr>
+              <td class="col-metric">MRP</td>
+              {%- for variant in product.variants limit: 3 -%}
+                {%- assign vcmp = variant.compare_at_price | default: variant.price | divided_by: 100.0 | round -%}
+                <td class="{% if forloop.last %}col-best{% endif %}">₹{{ vcmp }}</td>
+              {%- endfor -%}
+            </tr>
+            <tr>
+              <td class="col-metric">Per {{ unit_singular }}</td>
+              {%- for variant in product.variants limit: 3 -%}
+                {%- assign cap_guess = 60 | times: forloop.index -%}
+                {%- assign t_digits = variant.title | remove: 'Capsules' | remove: 'capsules' | remove: 'Tablets' | remove: 'tablets' | remove: 'ml' | strip -%}
+                {%- assign t_num = t_digits | plus: 0 -%}
+                {%- if t_num > 0 -%}{%- assign cap_guess = t_num -%}{%- endif -%}
+                {%- assign per_u = variant.price | divided_by: 100.0 | divided_by: cap_guess | round: 2 -%}
+                <td class="{% if forloop.last %}col-best{% endif %}">₹{{ per_u }}</td>
+              {%- endfor -%}
+            </tr>
+            <tr>
+              <td class="col-metric">You save</td>
+              {%- for variant in product.variants limit: 3 -%}
+                {%- assign vsave = variant.compare_at_price | minus: variant.price | divided_by: 100.0 | round -%}
+                {%- if vsave < 0 -%}{%- assign vsave = 0 -%}{%- endif -%}
+                <td class="{% if forloop.last %}col-best{% endif %}"><strong>₹{{ vsave }}</strong></td>
+              {%- endfor -%}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {%- if best_save > 0 -%}
+        <div class="ayova-compare-callout">
+          <strong>Save ₹{{ best_save }} with the {{ product.variants.size | at_most: 3 }}-pack</strong>
+          <span>{{ section.settings.callout_sub | default: "Lowest price per capsule across all three packs." }}</span>
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+
+  <style>
+  .ayova-compare-section {
+    background: #F8F8F6;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 48px 0;
+  }
+  .ayova-compare-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .ayova-compare-heading {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .ayova-compare-heading h2 {
+    font-size: 34px;
+    font-weight: 700;
+    color: #161B15;
+    margin: 0 0 6px;
+  }
+  .ayova-compare-heading p {
+    font-size: 16px;
+    color: #62695F;
+    margin: 0;
+  }
+  .ayova-compare-table-wrap {
+    background: #FFFFFF;
+    border: 1px solid #DCE1D5;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ayova-compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+  }
+  .ayova-compare-table th,
+  .ayova-compare-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #DCE1D5;
+    font-size: 15px;
+    color: #161B15;
+  }
+  .ayova-compare-table tr:last-child td { border-bottom: none; }
+  .ayova-compare-table .col-metric {
+    text-align: left;
+    font-weight: 600;
+    color: #62695F;
+    width: 24%;
+  }
+  .ayova-compare-table .col-best {
+    background: #E8EEDB;
+  }
+  .compare-pack-pill {
+    display: inline-block;
+    background: #F8FAF5;
+    border: 1px solid #DCE1D5;
+    color: #344928;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .compare-best-badge {
+    display: inline-block;
+    background: #344928;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .compare-pack-img {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 6px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #F5EDE1;
+  }
+  .compare-pack-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .compare-bottle-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #161B15;
+  }
+  .ayova-compare-callout {
+    margin-top: 18px;
+    background: #E8EEDB;
+    border: 1px solid #DCE1D5;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ayova-compare-callout strong {
+    font-size: 20px;
+    font-weight: 700;
+    color: #344928;
+  }
+  .ayova-compare-callout span {
+    font-size: 14px;
+    color: #62695F;
+  }
+
+  @media (max-width: 768px) {
+    .ayova-compare-section { padding: 24px 0; }
+    .ayova-compare-container { padding: 0 14px; }
+    .ayova-compare-heading h2 { font-size: 22px; }
+    .ayova-compare-heading p { font-size: 13px; }
+    .ayova-compare-table th,
+    .ayova-compare-table td {
+      padding: 10px 6px;
+      font-size: 12px;
+    }
+    .compare-pack-img { width: 52px; height: 52px; }
+    .ayova-compare-callout strong { font-size: 16px; }
+    .ayova-compare-callout span { font-size: 12px; }
+  }
+  </style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Pack Comparison Table",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "More capsules. Better value."
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Compare all three packs at a glance."
+    },
+    {
+      "type": "text",
+      "id": "callout_sub",
+      "label": "Callout Subtitle",
+      "default": "Lowest price per capsule across all three packs."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Pack Comparison Table"
+    }
+  ]
+}
+{% endschema %}

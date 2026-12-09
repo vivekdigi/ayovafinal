@@ -334,184 +334,137 @@
 
     <!-- Purchase Column -->
     <div class="purchase-column">
-      
-      <!-- Category & Pack Badges -->
-      <div class="badges">
-        <span>{{ product.type | default: "AYURVEDIC WELLNESS" | upcase }}</span>
-        {%- if product.variants.size > 1 -%}
-          <span id="badgeCaps">{% if current_variant.title contains product_unit_singular %}{{ current_variant.title | upcase }}{% else %}{{ def_pack_1_val }} {{ product_unit | upcase }}{% endif %}</span>
-        {%- elsif product.metafields.custom.pack_size != blank -%}
-          <span id="badgeCaps">{{ product.metafields.custom.pack_size.value | default: product.metafields.custom.pack_size | upcase }}</span>
-        {%- endif -%}
-      </div>
 
-      <!-- Rating Line -->
-      {%- if section.settings.show_rating != false -%}
+      <div class="pdp-header-price-block">
+        <!-- Title -->
+        <h1>{{ product.title | default: "Shilajit & Ashwagandha" }}</h1>
+
+        <!-- 1-Line Subtitle -->
         {%- liquid
-          assign dynamic_rating = ''
-          if product.metafields.custom.rating != blank
-            assign dynamic_rating = product.metafields.custom.rating.value | default: product.metafields.custom.rating
-          elsif product.metafields.custom['rating'] != blank
-            assign dynamic_rating = product.metafields.custom['rating'].value | default: product.metafields.custom['rating']
-          elsif product.metafields.custom.Rating != blank
-            assign dynamic_rating = product.metafields.custom.Rating.value | default: product.metafields.custom.Rating
-          elsif product.metafields.custom['Rating'] != blank
-            assign dynamic_rating = product.metafields.custom['Rating'].value | default: product.metafields.custom['Rating']
-          elsif product.metafields.custom.ratings != blank
-            assign dynamic_rating = product.metafields.custom.ratings.value | default: product.metafields.custom.ratings
-          elsif product.metafields.custom.product_rating != blank
-            assign dynamic_rating = product.metafields.custom.product_rating.value | default: product.metafields.custom.product_rating
-          elsif product.metafields.custom.star_rating != blank
-            assign dynamic_rating = product.metafields.custom.star_rating.value | default: product.metafields.custom.star_rating
-          elsif product.metafields.reviews.rating != blank
-            assign dynamic_rating = product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value | default: product.metafields.reviews.rating
+          assign pdp_subtitle = ''
+          if product.metafields.custom.short_description != blank
+            assign pdp_subtitle = product.metafields.custom.short_description.value | default: product.metafields.custom.short_description
+          elsif product.metafields.descriptors.subtitle != blank
+            assign pdp_subtitle = product.metafields.descriptors.subtitle.value | default: product.metafields.descriptors.subtitle
+          elsif product.description != blank
+            assign pdp_subtitle = product.description | strip_html | truncatewords: 10
+          else
+            assign pdp_subtitle = 'Everyday vitality, rooted in tradition.'
           endif
-
-          if dynamic_rating == blank
-            assign dynamic_rating = section.settings.default_rating | default: '4.9'
-          endif
-
-          assign dynamic_review_count = ''
-          if product.metafields.custom.verified_reviews != blank
-            assign dynamic_review_count = product.metafields.custom.verified_reviews.value | default: product.metafields.custom.verified_reviews
-          elsif product.metafields.custom['verified_reviews'] != blank
-            assign dynamic_review_count = product.metafields.custom['verified_reviews'].value | default: product.metafields.custom['verified_reviews']
-          elsif product.metafields.custom['verified-reviews'] != blank
-            assign dynamic_review_count = product.metafields.custom['verified-reviews'].value | default: product.metafields.custom['verified-reviews']
-          elsif product.metafields.custom.Verified_Reviews != blank
-            assign dynamic_review_count = product.metafields.custom.Verified_Reviews.value | default: product.metafields.custom.Verified_Reviews
-          elsif product.metafields.custom['Verified Reviews'] != blank
-            assign dynamic_review_count = product.metafields.custom['Verified Reviews'].value | default: product.metafields.custom['Verified Reviews']
-          elsif product.metafields.custom.verified_review != blank
-            assign dynamic_review_count = product.metafields.custom.verified_review.value | default: product.metafields.custom.verified_review
-          elsif product.metafields.custom.review_count != blank
-            assign dynamic_review_count = product.metafields.custom.review_count.value | default: product.metafields.custom.review_count
-          elsif product.metafields.custom.reviews_count != blank
-            assign dynamic_review_count = product.metafields.custom.reviews_count.value | default: product.metafields.custom.reviews_count
-          elsif product.metafields.custom.reviews != blank
-            assign dynamic_review_count = product.metafields.custom.reviews.value | default: product.metafields.custom.reviews
-          elsif product.metafields.reviews.rating_count != blank
-            assign dynamic_review_count = product.metafields.reviews.rating_count.value | default: product.metafields.reviews.rating_count
-          endif
-
-          if dynamic_review_count == blank
-            assign dynamic_review_count = section.settings.default_reviews_count | default: '1,248'
-          endif
-
-          assign dynamic_review_count_str = dynamic_review_count | append: '' | strip
         -%}
+        <p class="pdp-subtitle">{{ pdp_subtitle }}</p>
 
-        <div class="rating">
-          <span class="stars" aria-label="{{ dynamic_rating }} out of 5 stars">
-            {%- assign r_val = dynamic_rating | plus: 0.0 -%}
-            {%- if r_val <= 0 -%}{%- assign r_val = 5.0 -%}{%- endif -%}
-            {%- for i in (1..5) -%}
-              {%- assign prev_i = i | minus: 1 | plus: 0.0 -%}
-              {%- assign curr_i = i | plus: 0.0 -%}
-              {%- if r_val >= curr_i -%}
-                {%- assign fill_pct = 100 -%}
-              {%- elsif r_val <= prev_i -%}
-                {%- assign fill_pct = 0 -%}
-              {%- else -%}
-                {%- assign diff = r_val | minus: prev_i -%}
-                {%- assign fill_pct = diff | times: 100 | round -%}
-              {%- endif -%}
-              <svg class="star-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="display: inline-block; vertical-align: middle; margin-right: 2px;">
-                {%- if fill_pct == 100 -%}
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.2"/>
-                {%- elsif fill_pct == 0 -%}
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#E5E7EB" stroke="#D1D5DB" stroke-width="1.2"/>
-                {%- else -%}
-                  <defs>
-                    <linearGradient id="star-partial-{{ section.id }}-{{ product.id }}-{{ i }}" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="{{ fill_pct }}%" stop-color="#f59e0b" />
-                      <stop offset="{{ fill_pct }}%" stop-color="#E5E7EB" />
-                    </linearGradient>
-                  </defs>
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="url(#star-partial-{{ section.id }}-{{ product.id }}-{{ i }})" stroke="#D1D5DB" stroke-width="0.8"/>
-                {%- endif -%}
-              </svg>
-            {%- endfor -%}
-          </span>
-          <strong>{{ dynamic_rating }}</strong>
-          <span class="review-count">
-            {%- if dynamic_review_count_str contains 'review' or dynamic_review_count_str contains 'verified' -%}
-              {{ dynamic_review_count_str }}
-            {%- else -%}
-              {{ dynamic_review_count_str }} verified reviews
+        <!-- Rating Line -->
+        {%- if section.settings.show_rating != false -%}
+          {%- liquid
+            assign dynamic_rating = ''
+            if product.metafields.custom.rating != blank
+              assign dynamic_rating = product.metafields.custom.rating.value | default: product.metafields.custom.rating
+            elsif product.metafields.custom['rating'] != blank
+              assign dynamic_rating = product.metafields.custom['rating'].value | default: product.metafields.custom['rating']
+            elsif product.metafields.reviews.rating != blank
+              assign dynamic_rating = product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value | default: product.metafields.reviews.rating
+            endif
+            if dynamic_rating == blank
+              assign dynamic_rating = section.settings.default_rating | default: '4.5'
+            endif
+          -%}
+          <div class="rating pdp-rating-row">
+            <a href="#shopify-section-judgeme_reviews_carousel" class="pdp-rating-link">
+              <span class="pdp-rating-star">★</span>
+              <strong>{{ dynamic_rating }} / 5</strong>
+              <span class="pdp-rating-sep">•</span>
+              <span>Read customer reviews</span>
+            </a>
+            {%- if section.settings.show_write_review_button != false -%}
+              <button type="button" class="write-review-btn" onclick="openAyovaReviewModal(event)">
+                <span>{{ section.settings.write_review_button_text | default: "Write a review" }}</span>
+              </button>
             {%- endif -%}
-          </span>
-          {%- if section.settings.show_write_review_button != false -%}
-            <span class="review-btn-divider" aria-hidden="true">•</span>
-            <button type="button" class="write-review-btn" onclick="openAyovaReviewModal(event)">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-              </svg>
-              <span>{{ section.settings.write_review_button_text | default: "Write a review" }}</span>
-            </button>
-          {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <!-- 2x2 Numbered Benefit Matrix (01 - 04) -->
+        {%- liquid
+          assign b1_title = product.metafields.custom.highlight_1_title.value | default: product.metafields.custom.highlight_1_title | default: 'Energy'
+          assign b1_desc  = product.metafields.custom.highlight_1_desc.value  | default: product.metafields.custom.highlight_1_desc  | default: 'Daily wellness routine'
+          assign b2_title = product.metafields.custom.highlight_2_title.value | default: product.metafields.custom.highlight_2_title | default: 'Stamina'
+          assign b2_desc  = product.metafields.custom.highlight_2_desc.value  | default: product.metafields.custom.highlight_2_desc  | default: 'For active lifestyles'
+          assign b3_title = product.metafields.custom.highlight_3_title.value | default: product.metafields.custom.highlight_3_title | default: 'Strength'
+          assign b3_desc  = product.metafields.custom.highlight_3_desc.value  | default: product.metafields.custom.highlight_3_desc  | default: 'Complement healthy habits'
+          assign b4_title = product.metafields.custom.highlight_4_title.value | default: product.metafields.custom.highlight_4_title
+          assign b4_desc  = product.metafields.custom.highlight_4_desc.value  | default: product.metafields.custom.highlight_4_desc
+          if b4_title == blank
+            assign b4_title = product_unit_singular | append: ' format'
+          endif
+          if b4_desc == blank
+            assign b4_desc = 'Easy to include in routine'
+          endif
+        -%}
+        <div class="pdp-benefits-matrix">
+          <div class="pdp-benefit-cell">
+            <span class="pdp-benefit-num">01</span>
+            <div class="pdp-benefit-copy"><strong>{{ b1_title }}</strong><span>{{ b1_desc }}</span></div>
+          </div>
+          <div class="pdp-benefit-cell">
+            <span class="pdp-benefit-num">02</span>
+            <div class="pdp-benefit-copy"><strong>{{ b2_title }}</strong><span>{{ b2_desc }}</span></div>
+          </div>
+          <div class="pdp-benefit-cell">
+            <span class="pdp-benefit-num">03</span>
+            <div class="pdp-benefit-copy"><strong>{{ b3_title }}</strong><span>{{ b3_desc }}</span></div>
+          </div>
+          <div class="pdp-benefit-cell">
+            <span class="pdp-benefit-num">04</span>
+            <div class="pdp-benefit-copy"><strong>{{ b4_title }}</strong><span>{{ b4_desc }}</span></div>
+          </div>
         </div>
-      {%- endif -%}
 
-      <!-- Title -->
-      <h1>{{ product.title | default: "Shilajit & Ashwagandha For Stamina, Strength & Energy for Both Men & Women" }}</h1>
-
-      <!-- Price Line -->
-      <div class="price-line">
+        <!-- Price Summary Card -->
         {%- assign p_val = current_variant.price | money_without_currency | remove: '.00' | remove: ' ' | strip -%}
         {%- if p_val == blank -%}{%- assign p_val = current_variant.price | divided_by: 100 -%}{%- endif -%}
-        <strong id="priceText">₹{{ p_val }}</strong>
-        
-        {%- if current_variant.compare_at_price > current_variant.price -%}
-          {%- assign cmp_val = current_variant.compare_at_price | money_without_currency | remove: '.00' | remove: ' ' | strip -%}
-          {%- if cmp_val == blank -%}{%- assign cmp_val = current_variant.compare_at_price | divided_by: 100 -%}{%- endif -%}
-          <s id="mrpText">₹{{ cmp_val }}</s>
-          <span class="discount-pill" id="pctBadge">{{ disc_pct }}% OFF</span>
-        {%- endif -%}
-      </div>
+        {%- assign cmp_val = current_variant.compare_at_price | money_without_currency | remove: '.00' | remove: ' ' | strip -%}
+        {%- if cmp_val == blank -%}{%- assign cmp_val = current_variant.compare_at_price | divided_by: 100 -%}{%- endif -%}
+        {%- assign save_diff = current_variant.compare_at_price | minus: current_variant.price -%}
+        {%- assign save_val = save_diff | money_without_currency | remove: '.00' | remove: ' ' | strip -%}
+        {%- if save_val == blank or save_val == '0' -%}{%- assign save_val = save_diff | divided_by: 100 -%}{%- endif -%}
 
-      <!-- Taxes and Capsule/Unit Subtitle -->
-      {%- liquid
-        assign per_unit_text = ''
-        if product.metafields.custom.per_count_price != blank
-          assign per_unit_text = product.metafields.custom.per_count_price.value | default: product.metafields.custom.per_count_price
-        elsif product.variants.size > 1
-          assign def_pack_1_num = def_pack_1_val | plus: 0.0
-          if def_pack_1_num > 0
-            assign price_rupees = current_variant.price | divided_by: 100.0
-            assign calc_per_unit = price_rupees | divided_by: def_pack_1_num | round: 2
-            assign per_unit_text = '₹' | append: calc_per_unit | append: ' per ' | append: product_unit_singular | downcase
-          endif
-        endif
-      -%}
-      <p class="taxes" id="taxesText">Inclusive of all taxes{% if per_unit_text != blank %} &nbsp;•&nbsp; <span id="perCapsuleText">{{ per_unit_text }}</span>{% endif %}</p>
-
-      <!-- Promo Highlight Card with Shimmer Reflection -->
-      {%- if section.settings.show_promo_badge != false and current_variant.compare_at_price > current_variant.price -%}
-        {% assign save_diff = current_variant.compare_at_price | minus: current_variant.price %}
-        {% assign save_val = save_diff | money_without_currency | remove: '.00' | remove: ' ' | strip %}
-        <div class="promo-card">
-          <div class="promo-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#855b25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-              <line x1="7" y1="7" x2="7.01" y2="7"/>
-            </svg>
+        <div class="pdp-price-summary-card">
+          <div class="pdp-price-summary-top">
+            <div class="pdp-price-left">
+              <span class="pdp-price-label">PRICE</span>
+              <div class="pdp-price-numbers">
+                <strong id="priceText">₹{{ p_val }}</strong>
+                {%- if current_variant.compare_at_price > current_variant.price -%}
+                  <s id="mrpText">₹{{ cmp_val }}</s>
+                {%- endif -%}
+              </div>
+            </div>
+            {%- if current_variant.compare_at_price > current_variant.price -%}
+              <div class="pdp-savings-highlight" id="promoTitle">
+                <span class="pdp-savings-pct" id="pctBadge">{{ disc_pct }}% OFF</span>
+                <strong class="pdp-savings-amt">Save ₹<span id="promoSave">{{ save_val }}</span></strong>
+              </div>
+            {%- endif -%}
           </div>
-          <div class="promo-content">
-            <strong id="promoTitle">{{ disc_pct }}% OFF &nbsp;•&nbsp; Save ₹<span id="promoSave">{{ save_val }}</span></strong>
-            <p id="promoPackDesc">
+          <div class="pdp-price-divider"></div>
+          <div class="pdp-price-bottom">
+            <span class="pdp-taxes-note">Inclusive of applicable taxes</span>
+            <span class="pdp-pack-cap-note" id="badgeCaps">
               {%- if product.variants.size > 1 -%}
-                {{ product.title | truncatewords: 3, '' }} — <span id="promoCapsText">{{ def_pack_1_val }}</span> {{ product_unit_singular }} Pack
+                {% if current_variant.title contains product_unit_singular %}{{ current_variant.title }}{% else %}{{ def_pack_1_val }} {{ product_unit | downcase }}{% endif %}
               {%- elsif product.metafields.custom.pack_size != blank -%}
-                {{ product.title | truncatewords: 3, '' }} — <span id="promoCapsText">{{ product.metafields.custom.pack_size.value | default: product.metafields.custom.pack_size }}</span>
+                {{ product.metafields.custom.pack_size.value | default: product.metafields.custom.pack_size }}
               {%- else -%}
-                {{ product.title }}
+                {{ def_pack_1_val }} {{ product_unit | downcase }}
               {%- endif -%}
-            </p>
+            </span>
           </div>
         </div>
-      {%- endif -%}
+      </div>
+
+      <!-- Legacy Product Key Highlights (hidden by CSS in Figma PDP, kept for metafield compatibility) -->
+      <div style="display:none !important;">
 
       <!-- Product Key Highlights & Bullet Points -->
       {%- if section.settings.show_product_highlights != false -%}
@@ -684,17 +637,19 @@
         </div>
       {%- endif -%}
 
+      </div><!-- end hidden legacy highlights -->
+
       <!-- Choose Your Pack & Purchase Form -->
+      <div class="pdp-purchase-form-block">
       <form action="/cart/add" method="post" enctype="multipart/form-data" class="product-form" id="ayovaProductForm" onsubmit="return window.handleProductFormSubmit(event);">
         <input type="hidden" name="id" id="selectedVariantId" value="{{ current_variant.id }}">
         
         {%- if product.variants.size > 1 -%}
           <div class="pack-heading">
-            <h2>Choose your pack</h2>
-            <span>Select quantity</span>
+            <h2>Choose your Pack</h2>
           </div>
 
-          <div class="pack-grid">
+          <div class="pack-grid pdp-banded-pack-grid">
             {% for variant in product.variants %}
               {%- assign v_p = variant.price | money_without_currency | remove: '.00' | remove: ' ' | strip -%}
               {%- if v_p == blank -%}{%- assign v_p = variant.price | divided_by: 100 -%}{%- endif -%}
@@ -703,24 +658,24 @@
               {%- assign v_save = variant.compare_at_price | minus: variant.price | money_without_currency | remove: '.00' | remove: ' ' | strip -%}
               {%- if v_save == blank or v_save == '0' -%}{%- assign v_save = variant.compare_at_price | minus: variant.price | divided_by: 100 -%}{%- endif -%}
               
-              {%- assign is_best = false -%}
               {%- assign title_down = variant.title | downcase -%}
-              {%- if forloop.index == 2 or title_down contains '120' or title_down contains '200' or title_down contains 'best' -%}
-                {%- assign is_best = true -%}
-              {%- endif -%}
-
               {%- assign caps_num = def_pack_1_val -%}
               {%- if title_down contains '120' or title_down contains '200' -%}{%- assign caps_num = def_pack_2_val -%}
               {%- elsif title_down contains '180' or title_down contains '300' -%}{%- assign caps_num = def_pack_3_val -%}
               {%- endif -%}
 
-              {%- comment -%} Add dynamic unit if title is just a number (e.g. 60 -> 60 Capsules, 100 -> 100 ml) {%- endcomment -%}
+              {%- assign pack_badge_label = 'Starter Pack' -%}
+              {%- if forloop.index == 2 -%}{%- assign pack_badge_label = 'Value Pack' -%}
+              {%- elsif forloop.index >= 3 -%}{%- assign pack_badge_label = 'Best Value' -%}
+              {%- endif -%}
+
+              {%- assign pack_short_name = forloop.index | append: ' Pack' -%}
               {%- assign display_variant_title = variant.title -%}
               {%- unless title_down contains 'capsule' or title_down contains 'ml' or title_down contains 'tablet' or title_down contains 'pack' or title_down contains 'g' or title_down contains 'gm' or title_down contains 'gumm' -%}
                 {%- assign display_variant_title = variant.title | append: ' ' | append: product_unit -%}
               {%- endunless -%}
+              {%- assign v_img = variant.featured_image | default: current_image -%}
 
-              <!-- Pack Card with Save ₹ on the SIDE -->
               <button type="button" 
                       class="pack-card {% if forloop.first %}selected{% endif %}" 
                       data-variant-id="{{ variant.id }}" 
@@ -731,26 +686,14 @@
                       data-title="{{ display_variant_title | escape }}"
                       {% if variant.featured_image %}data-image="{{ variant.featured_image | image_url: width: 1400 }}"{% endif %}
                       onclick="selectShopifyPack(this)">
-                {% if is_best %}
-                  <span class="best-value">BEST VALUE</span>
-                {% endif %}
-                <div class="pack-top-row">
-                  <strong class="pack-name-title">{{ display_variant_title }}</strong>
-                  <span class="radio-indicator">
-                    {% if forloop.first %}
-                      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#125639" stroke-width="2"/><circle cx="10" cy="10" r="5" fill="#125639"/></svg>
-                    {% else %}
-                      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#89958d" stroke-width="1.5"/></svg>
-                    {% endif %}
-                  </span>
-                </div>
-                <div class="pack-bottom-row">
-                  <div class="pack-price-wrap">
-                    <strong>₹{{ v_p }}</strong>
-                    {% if variant.compare_at_price > variant.price %}
-                      <s>₹{{ v_cmp }}</s>
-                    {% endif %}
+                <span class="pdp-pack-banner">{{ pack_badge_label }}</span>
+                <div class="pdp-pack-body">
+                  <strong class="pack-name-title">{{ pack_short_name }}</strong>
+                  <div class="pdp-pack-thumb">
+                    <img src="{{ v_img | image_url: width: 240 }}" alt="{{ display_variant_title | escape }}" loading="lazy">
                   </div>
+                  <strong class="pdp-pack-price">₹{{ v_p }}</strong>
+                  <span class="pdp-pack-caps">{{ display_variant_title }}</span>
                   {% if variant.compare_at_price > variant.price %}
                     <span class="pack-save-side">Save ₹{{ v_save }}</span>
                   {% endif %}
@@ -760,93 +703,137 @@
           </div>
         {%- endif -%}
 
-        <!-- Quantity Stepper & Add to Cart -->
-        <div class="cart-row">
+        <!-- Order Quantity Row -->
+        <div class="pdp-qty-row">
+          <span class="pdp-qty-label">Order quantity</span>
           <div class="stepper" aria-label="Quantity">
             <button type="button" onclick="changePdpQty(-1)" aria-label="Decrease quantity">−</button>
             <strong id="pdpQtyVal">1</strong>
             <input type="hidden" name="quantity" id="pdpQtyInput" value="1">
             <button type="button" onclick="changePdpQty(1)" aria-label="Increase quantity">+</button>
           </div>
-          <button type="submit" name="add" class="add-button" data-add-to-cart onclick="this.closest('form').dataset.intent='add-to-cart';">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-            </svg>
-            <span>ADD TO CART</span>
-          </button>
         </div>
 
-        <!-- BUY NOW Button -->
-        <button type="submit" class="buy-button" onclick="this.closest('form').dataset.intent='buy-now';">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-          </svg>
-          <span>BUY NOW</span>
-        </button>
+        <!-- Purchase Action Strip -->
+        <div class="pdp-action-strip">
+          <div class="pdp-delivery-reassurance">CHECK DELIVERY BEFORE YOU ORDER!</div>
+          <div class="pdp-cta-row">
+            <button type="submit" name="add" class="add-button" data-add-to-cart onclick="this.closest('form').dataset.intent='add-to-cart';">
+              <span>ADD TO CART</span>
+            </button>
+            <button type="submit" class="buy-button" onclick="this.closest('form').dataset.intent='buy-now';">
+              <span>BUY NOW</span>
+            </button>
+          </div>
+        </div>
       </form>
+      </div>
 
-      <!-- Available Offers Carousel -->
+      <!-- Delivery Availability Check -->
+      <div class="pdp-pincode-block">
+        <div class="pin-card">
+          <div class="pin-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <span>Get estimated delivery date</span>
+          </div>
+          <div class="pin-input-row">
+            <input type="text" id="pincodeInput" placeholder="Enter your pincode" maxlength="6" inputmode="numeric">
+            <button type="button" onclick="checkPincodeDelivery()">Check</button>
+          </div>
+          <div id="pinResult" class="pin-status-msg"></div>
+        </div>
+      </div>
+
+      <!-- Available Offers (Ticket Cards) & 3 Trust Pills -->
+      <div class="pdp-offers-trust-block">
       {% if section.settings.show_available_offers != false %}
       <div class="coupon-section">
         <div class="coupon-heading">
-          <div>
-            <span class="coupon-tag-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-            </span>
-            <h2>{{ section.settings.available_offers_title | default: "Available Offers" }}</h2>
-            <span id="couponStep">1 of 2</span>
-          </div>
-          <div class="coupon-arrows">
-            <button type="button" onclick="navOffer(-1)" aria-label="Previous offer">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button type="button" onclick="navOffer(1)" aria-label="Next offer">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-          </div>
+          <h2>{{ section.settings.available_offers_title | default: "Available Offers" }}:</h2>
         </div>
-        <div class="coupon-card">
-          <strong class="coupon-title" id="offerTitle">{{ section.settings.offer_1_title | default: "10% off" }}</strong>
-          <p class="coupon-desc" id="offerDesc">{{ section.settings.offer_1_desc | default: "Enjoy 10% OFF on All Collections!" }}</p>
-          <div class="coupon-inner-box">
-            <div class="coupon-code-wrap" onclick="copyOfferCoupon()" style="cursor:pointer;" title="Click to copy coupon code">
-              <span class="coupon-label">COUPON CODE</span>
-              <span class="coupon-code" id="offerCode">{{ section.settings.offer_1_code | default: "AYOVA10" }}</span>
+        <div class="pdp-coupon-tickets-rail">
+          {%- assign shown_tickets = 0 -%}
+          {%- if section.settings.offer_1_code != blank -%}
+            {%- assign shown_tickets = shown_tickets | plus: 1 -%}
+            <div class="pdp-coupon-ticket" onclick="copyTicketCoupon(this, {{ section.settings.offer_1_code | json }})">
+              <div class="pdp-ticket-left">
+                <strong>{{ section.settings.offer_1_title | default: "10% off" }}</strong>
+                <span>Sample code</span>
+                <code>{{ section.settings.offer_1_code }}</code>
+              </div>
+              <button type="button" class="pdp-ticket-copy"><span>COPY</span></button>
             </div>
-            <button type="button" class="copy-btn" id="copyOfferBtn" onclick="copyOfferCoupon()">COPY</button>
-          </div>
+          {%- endif -%}
+          {%- if section.settings.offer_2_code != blank -%}
+            {%- assign shown_tickets = shown_tickets | plus: 1 -%}
+            <div class="pdp-coupon-ticket" onclick="copyTicketCoupon(this, {{ section.settings.offer_2_code | json }})">
+              <div class="pdp-ticket-left">
+                <strong>{{ section.settings.offer_2_title | default: "30% off" }}</strong>
+                <span>Sample code</span>
+                <code>{{ section.settings.offer_2_code }}</code>
+              </div>
+              <button type="button" class="pdp-ticket-copy"><span>COPY</span></button>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.offer_3_code != blank -%}
+            {%- assign shown_tickets = shown_tickets | plus: 1 -%}
+            <div class="pdp-coupon-ticket" onclick="copyTicketCoupon(this, {{ section.settings.offer_3_code | json }})">
+              <div class="pdp-ticket-left">
+                <strong>{{ section.settings.offer_3_title | default: "Special Offer" }}</strong>
+                <span>Sample code</span>
+                <code>{{ section.settings.offer_3_code }}</code>
+              </div>
+              <button type="button" class="pdp-ticket-copy"><span>COPY</span></button>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.offer_4_code != blank -%}
+            {%- assign shown_tickets = shown_tickets | plus: 1 -%}
+            <div class="pdp-coupon-ticket" onclick="copyTicketCoupon(this, {{ section.settings.offer_4_code | json }})">
+              <div class="pdp-ticket-left">
+                <strong>{{ section.settings.offer_4_title | default: "Special Offer" }}</strong>
+                <span>Sample code</span>
+                <code>{{ section.settings.offer_4_code }}</code>
+              </div>
+              <button type="button" class="pdp-ticket-copy"><span>COPY</span></button>
+            </div>
+          {%- endif -%}
+          {%- if shown_tickets == 0 -%}
+            <div class="pdp-coupon-ticket" onclick="copyTicketCoupon(this, 'BULK10')">
+              <div class="pdp-ticket-left"><strong>20% OFF</strong><span>Min 10 items</span><code>BULK10</code></div>
+              <button type="button" class="pdp-ticket-copy"><span>COPY</span></button>
+            </div>
+            <div class="pdp-coupon-ticket" onclick="copyTicketCoupon(this, 'AYOVA10')">
+              <div class="pdp-ticket-left"><strong>5% OFF</strong><span>All orders</span><code>AYOVA10</code></div>
+              <button type="button" class="pdp-ticket-copy"><span>COPY</span></button>
+            </div>
+          {%- endif -%}
         </div>
       </div>
       {% endif %}
 
-      <!-- Mobile Placement between Offers and Delivery Check (Matches Figma Mobile Layout) -->
-      <div class="mobile-trust-block">
-        {{ why_ayova_markup }}
-        {{ marketplace_markup }}
+      <!-- 3 Quality Trust Pills -->
+      <div class="pdp-trust-strip">
+        <div class="pdp-trust-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>GMP Certified</span>
+        </div>
+        <div class="pdp-trust-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="12" cy="12" r="4.5" fill="#344928"/></svg>
+          <span>100% Vegetarian</span>
+        </div>
+        <div class="pdp-trust-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Secure Checkout</span>
+        </div>
       </div>
-
-      <!-- Delivery Availability Check -->
-      <div class="pin-card">
-        <div class="pin-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#125639" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          Check delivery availability
-        </div>
-        <div class="pin-input-row">
-          <input type="text" id="pincodeInput" placeholder="Enter 6-digit PIN code" maxlength="6" inputmode="numeric">
-          <button type="button" onclick="checkPincodeDelivery()">CHECK</button>
-        </div>
-        <div id="pinResult" class="pin-status-msg"></div>
-        <div class="pin-guarantee-line">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#125639" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-          <span>GMP Certified &nbsp;•&nbsp; Vegetarian &nbsp;•&nbsp; Easy Returns &nbsp;•&nbsp; Expert Support</span>
-        </div>
       </div>
 
     </div>
 
   </div>
 
+  <!-- Legacy Trust & Details hidden cleanly in Figma PDP -->
+  <div style="display:none !important;">
   <!-- Trust Bar (2x2 Grid: Row 1 = GMP + Vegetarian, Row 2 = Easy Returns + Expert Support) -->
   <div class="trust-bar">
     <div class="trust-tile">
@@ -1011,6 +998,8 @@
       {%- endif -%}
     </div>
   </div>
+
+  </div><!-- end hidden legacy trust & details -->
 
   <!-- Mobile Sticky Action Bar -->
   <div class="mobile-sticky-action-bar" id="mobileStickyBar">
@@ -1292,19 +1281,42 @@
 
     var promoTitle = document.getElementById('promoTitle');
     if (promoTitle) {
-      promoTitle.innerHTML = pct + '% OFF &nbsp;•&nbsp; Save ₹<span id="promoSave">' + (save || '160') + '</span>';
+      promoTitle.innerHTML = '<span class="pdp-savings-pct" id="pctBadge">' + pct + '% OFF</span><strong class="pdp-savings-amt">Save ₹<span id="promoSave">' + (save || '0') + '</span></strong>';
     }
     var promoCapsText = document.getElementById('promoCapsText');
     if (promoCapsText) promoCapsText.textContent = caps;
 
     var badgeCaps = document.getElementById('badgeCaps');
-    if (badgeCaps) badgeCaps.textContent = caps + ' ' + unitName.toUpperCase();
+    if (badgeCaps) badgeCaps.textContent = caps + ' ' + unitName.toLowerCase();
 
     if (img) {
       var mainImg = document.getElementById('mainProductImg');
       if (mainImg) mainImg.src = img;
     }
   }
+
+  window.copyTicketCoupon = function(ticketEl, code) {
+    if (!code) return;
+    var btn = ticketEl ? ticketEl.querySelector('.pdp-ticket-copy span') : null;
+    function markCopied() {
+      if (!btn) return;
+      btn.textContent = 'COPIED';
+      ticketEl.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'COPY';
+        ticketEl.classList.remove('copied');
+      }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(markCopied).catch(function() {
+        if (typeof fallbackCopy === 'function') fallbackCopy(code);
+        markCopied();
+      });
+    } else {
+      if (typeof fallbackCopy === 'function') fallbackCopy(code);
+      markCopied();
+    }
+  };
 
   function changePdpQty(delta) {
     var input = document.getElementById('pdpQtyInput');
@@ -4443,6 +4455,770 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+  }
+}
+</style>
+
+<style>
+/* ─── FIGMA PIXEL-PERFECT PDP OVERRIDES (DESKTOP 1440px + MOBILE 390px) ─── */
+.ayova-redesign-scope.ayova-figma-pdp {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  max-width: 1440px !important;
+  margin: 0 auto !important;
+  padding: 20px 72px 36px !important;
+  background: #FFFFFF !important;
+  color: #161B15 !important;
+  box-sizing: border-box !important;
+}
+.ayova-redesign-scope.ayova-figma-pdp * {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  box-sizing: border-box;
+}
+.ayova-figma-pdp .breadcrumb {
+  margin-bottom: 20px !important;
+  font-size: 13px !important;
+  color: #62695F !important;
+}
+.ayova-figma-pdp .product-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 624px) minmax(0, 624px) !important;
+  justify-content: space-between !important;
+  gap: 48px !important;
+  align-items: start !important;
+}
+.ayova-figma-pdp .gallery-column,
+.ayova-figma-pdp .purchase-column {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.ayova-figma-pdp .purchase-column {
+  gap: 14px !important;
+}
+
+/* Gallery */
+.ayova-figma-pdp .main-photo {
+  width: 100% !important;
+  aspect-ratio: 600 / 666 !important;
+  height: auto !important;
+  border-radius: 32px !important;
+  overflow: hidden !important;
+  background: #F5EDE1 !important;
+  border: none !important;
+  position: relative !important;
+}
+.ayova-figma-pdp .main-photo img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+.ayova-figma-pdp .gallery-thumbs-carousel-wrapper {
+  margin-top: 16px !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.ayova-figma-pdp .thumbs-list {
+  display: flex !important;
+  gap: 14px !important;
+}
+.ayova-figma-pdp .thumb-item {
+  width: 144px !important;
+  min-width: 144px !important;
+  height: 160px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border: 1.5px solid #DCE1D5 !important;
+  padding: 0 !important;
+  background: #F5EDE1 !important;
+  cursor: pointer !important;
+}
+.ayova-figma-pdp .thumb-item.active {
+  border: 2px solid #344928 !important;
+}
+.ayova-figma-pdp .thumb-item img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Product Details Unified Icon Accordion */
+.ayova-figma-pdp .pdp-details-accordion-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+.ayova-figma-pdp .pdp-details-heading {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: #161B15 !important;
+  margin: 0 !important;
+  line-height: 1.25 !important;
+}
+.ayova-figma-pdp .pdp-unified-accordion {
+  border: 1px solid #DCE1D5 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: #FFFFFF !important;
+}
+.ayova-figma-pdp .pdp-unified-accordion .faq-row {
+  border-bottom: 1px solid #DCE1D5 !important;
+  background: #FFFFFF !important;
+  margin: 0 !important;
+}
+.ayova-figma-pdp .pdp-unified-accordion .faq-row:last-child {
+  border-bottom: none !important;
+}
+.ayova-figma-pdp .pdp-unified-accordion .faq-row.active {
+  background: #F8FAF5 !important;
+}
+.ayova-figma-pdp .pdp-unified-accordion .faq-header {
+  width: 100% !important;
+  padding: 14px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  text-align: left !important;
+}
+.ayova-figma-pdp .faq-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ayova-figma-pdp .faq-icon-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #E8EEDB;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ayova-figma-pdp .pdp-unified-accordion .faq-header strong {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #161B15 !important;
+}
+.ayova-figma-pdp .pdp-unified-accordion .faq-icon {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #344928 !important;
+}
+.ayova-figma-pdp .pdp-unified-accordion .faq-body {
+  padding: 0 16px 14px !important;
+  font-size: 13.5px !important;
+  color: #62695F !important;
+  line-height: 1.55 !important;
+}
+.ayova-figma-pdp .pdp-ing-box {
+  background: #FFFFFF;
+  border: 1px solid #DCE1D5;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.ayova-figma-pdp .pdp-ing-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #EEF2E8;
+  font-size: 14px;
+}
+.ayova-figma-pdp .pdp-ing-row strong { color: #161B15; }
+.ayova-figma-pdp .pdp-ing-row span { color: #344928; font-weight: 700; }
+.ayova-figma-pdp .pdp-ing-note {
+  margin: 8px 0 0 !important;
+  font-size: 12px !important;
+  color: #62695F !important;
+}
+.ayova-figma-pdp .pdp-acc-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Right Column: Title, Subtitle, Rating */
+.ayova-figma-pdp .pdp-header-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ayova-figma-pdp h1 {
+  font-size: 40px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  color: #161B15 !important;
+  margin: 0 !important;
+  letter-spacing: -0.02em !important;
+}
+.ayova-figma-pdp .pdp-subtitle {
+  font-size: 19px !important;
+  font-weight: 400 !important;
+  color: #62695F !important;
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+.ayova-figma-pdp .pdp-rating-row {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  margin: 0 !important;
+}
+.ayova-figma-pdp .pdp-rating-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: #FF9500;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ayova-figma-pdp .pdp-rating-link:hover { text-decoration: underline; }
+.ayova-figma-pdp .write-review-btn {
+  background: #F8FAF5 !important;
+  border: 1px solid #DCE1D5 !important;
+  color: #344928 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+}
+
+/* 2x2 Numbered Benefit Matrix */
+.ayova-figma-pdp .pdp-benefits-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 4px 0;
+}
+.ayova-figma-pdp .pdp-benefit-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ayova-figma-pdp .pdp-benefit-num {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 50%;
+  background: #344928;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ayova-figma-pdp .pdp-benefit-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ayova-figma-pdp .pdp-benefit-copy strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: #161B15;
+  line-height: 1.2;
+}
+.ayova-figma-pdp .pdp-benefit-copy span {
+  font-size: 13px;
+  color: #62695F;
+  line-height: 1.3;
+}
+
+/* Price Summary Card */
+.ayova-figma-pdp .pdp-price-summary-card {
+  background: #F8FAF5;
+  border: 1px solid #DCE1D5;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ayova-figma-pdp .pdp-price-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ayova-figma-pdp .pdp-price-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ayova-figma-pdp .pdp-price-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #62695F;
+}
+.ayova-figma-pdp .pdp-price-numbers {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.ayova-figma-pdp .pdp-price-numbers strong {
+  font-size: 36px;
+  font-weight: 700;
+  color: #161B15;
+  line-height: 1;
+}
+.ayova-figma-pdp .pdp-price-numbers s {
+  font-size: 18px;
+  color: #62695F;
+}
+.ayova-figma-pdp .pdp-savings-highlight {
+  background: #E8EEDB;
+  border-radius: 8px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.ayova-figma-pdp .pdp-savings-pct {
+  font-size: 11px;
+  font-weight: 700;
+  color: #344928;
+}
+.ayova-figma-pdp .pdp-savings-amt {
+  font-size: 16px;
+  font-weight: 700;
+  color: #344928;
+}
+.ayova-figma-pdp .pdp-price-divider {
+  height: 1px;
+  width: 100%;
+  background: #DCE1D5;
+}
+.ayova-figma-pdp .pdp-price-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.ayova-figma-pdp .pdp-taxes-note { color: #62695F; }
+.ayova-figma-pdp .pdp-pack-cap-note { color: #344928; font-weight: 700; }
+
+/* Choose your Pack (3-Column Banded Cards) */
+.ayova-figma-pdp .pack-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px !important;
+}
+.ayova-figma-pdp .pack-heading h2 {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: #161B15 !important;
+  margin: 0 !important;
+}
+.ayova-figma-pdp .pdp-banded-pack-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 15px !important;
+  margin-bottom: 14px !important;
+}
+.ayova-figma-pdp .pdp-banded-pack-grid .pack-card {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  background: #FFFFFF !important;
+  border: 1px solid #DCE1D5 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  text-align: center !important;
+  transition: all 0.2s ease !important;
+}
+.ayova-figma-pdp .pdp-banded-pack-grid .pack-card.selected {
+  background: #E8EEDB !important;
+  border: 2px solid #344928 !important;
+}
+.ayova-figma-pdp .pdp-pack-banner {
+  width: 100%;
+  height: 32px;
+  background: #344928;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ayova-figma-pdp .pdp-pack-body {
+  padding: 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.ayova-figma-pdp .pdp-banded-pack-grid .pack-name-title {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #161B15 !important;
+}
+.ayova-figma-pdp .pdp-pack-thumb {
+  width: 82px;
+  height: 82px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #F5EDE1;
+}
+.ayova-figma-pdp .pdp-pack-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ayova-figma-pdp .pdp-pack-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #161B15;
+  line-height: 1.1;
+}
+.ayova-figma-pdp .pdp-pack-caps {
+  font-size: 12px;
+  color: #62695F;
+}
+.ayova-figma-pdp .pdp-banded-pack-grid .pack-save-side {
+  background: #E8EEDB !important;
+  color: #344928 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  width: 100% !important;
+  display: block !important;
+}
+.ayova-figma-pdp .pdp-banded-pack-grid .pack-card.selected .pack-save-side {
+  background: #FFFFFF !important;
+}
+
+/* Order Quantity & Purchase Action Strip */
+.ayova-figma-pdp .pdp-qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.ayova-figma-pdp .pdp-qty-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #161B15;
+}
+.ayova-figma-pdp .stepper {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+  border: 1px solid #DCE1D5 !important;
+  border-radius: 8px !important;
+  padding: 6px 14px !important;
+  background: #FFFFFF !important;
+}
+.ayova-figma-pdp .stepper button {
+  background: none !important;
+  border: none !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #344928 !important;
+  cursor: pointer !important;
+  padding: 0 4px !important;
+}
+.ayova-figma-pdp .pdp-action-strip {
+  border: 1px solid #DCE1D5;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+.ayova-figma-pdp .pdp-delivery-reassurance {
+  background: #191C19;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  padding: 7px 12px;
+}
+.ayova-figma-pdp .pdp-cta-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px;
+}
+.ayova-figma-pdp .add-button,
+.ayova-figma-pdp .buy-button {
+  height: 52px !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  cursor: pointer !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+.ayova-figma-pdp .add-button {
+  background: #191C19 !important;
+  color: #FFFFFF !important;
+}
+.ayova-figma-pdp .buy-button {
+  background: #344928 !important;
+  color: #FFFFFF !important;
+}
+
+/* Pincode Card */
+.ayova-figma-pdp .pin-card {
+  border: 1px solid #DCE1D5 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  background: #FFFFFF !important;
+}
+.ayova-figma-pdp .pin-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #161B15 !important;
+  margin-bottom: 10px !important;
+}
+.ayova-figma-pdp .pin-input-row {
+  display: flex !important;
+  gap: 10px !important;
+}
+.ayova-figma-pdp .pin-input-row input {
+  flex: 1 !important;
+  height: 44px !important;
+  border: 1px solid #DCE1D5 !important;
+  border-radius: 8px !important;
+  padding: 0 12px !important;
+  font-size: 14px !important;
+}
+.ayova-figma-pdp .pin-input-row button {
+  height: 44px !important;
+  padding: 0 22px !important;
+  background: #344928 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+/* Ticket-Style Available Offers */
+.ayova-figma-pdp .coupon-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ayova-figma-pdp .coupon-heading h2 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #161B15 !important;
+  margin: 0 !important;
+}
+.ayova-figma-pdp .pdp-coupon-tickets-rail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ayova-figma-pdp .pdp-coupon-ticket {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: #F6F3EE;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  min-height: 86px;
+  border: 1px solid #E6E1D8;
+  transition: transform 0.15s ease;
+}
+.ayova-figma-pdp .pdp-coupon-ticket:hover { transform: translateY(-1px); }
+.ayova-figma-pdp .pdp-ticket-left {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.ayova-figma-pdp .pdp-ticket-left strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: #161B15;
+}
+.ayova-figma-pdp .pdp-ticket-left span {
+  font-size: 11px;
+  color: #62695F;
+}
+.ayova-figma-pdp .pdp-ticket-left code {
+  font-size: 13px;
+  font-weight: 700;
+  color: #344928;
+  background: none;
+  padding: 0;
+}
+.ayova-figma-pdp .pdp-ticket-copy {
+  width: 42px;
+  background: #344928;
+  color: #FFFFFF;
+  border: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ayova-figma-pdp .pdp-ticket-copy::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.ayova-figma-pdp .pdp-ticket-copy span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* 3 Trust Pills */
+.ayova-figma-pdp .pdp-trust-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+.ayova-figma-pdp .pdp-trust-pill {
+  height: 54px;
+  border: 1px solid #DCE1D5;
+  border-radius: 8px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #161B15;
+  background: #FFFFFF;
+}
+
+/* ─── MOBILE 390px EXACT ORDER & PIXEL SPECS ─── */
+@media (max-width: 768px) {
+  .ayova-redesign-scope.ayova-figma-pdp {
+    padding: 10px 14px 80px !important;
+  }
+  .ayova-figma-pdp .breadcrumb {
+    display: none !important;
+  }
+  .ayova-figma-pdp .product-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  .ayova-figma-pdp .gallery-column,
+  .ayova-figma-pdp .purchase-column {
+    display: contents !important;
+  }
+  .ayova-figma-pdp .pdp-gallery-block { order: 1; width: 100%; }
+  .ayova-figma-pdp .pdp-header-price-block { order: 2; width: 100%; gap: 10px; }
+  .ayova-figma-pdp .pdp-details-accordion-block { order: 3; width: 100%; margin-top: 2px; }
+  .ayova-figma-pdp .pdp-purchase-form-block { order: 4; width: 100%; }
+  .ayova-figma-pdp .pdp-pincode-block { order: 5; width: 100%; }
+  .ayova-figma-pdp .pdp-offers-trust-block { order: 6; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+  .ayova-figma-pdp .main-photo {
+    aspect-ratio: 362 / 430 !important;
+    border-radius: 12px !important;
+  }
+  .ayova-figma-pdp .thumb-item {
+    width: 82px !important;
+    min-width: 82px !important;
+    height: 68px !important;
+    border-radius: 7px !important;
+  }
+  .ayova-figma-pdp .thumbs-list {
+    gap: 8px !important;
+  }
+  .ayova-figma-pdp h1 {
+    font-size: 23px !important;
+  }
+  .ayova-figma-pdp .pdp-subtitle {
+    font-size: 13px !important;
+  }
+  .ayova-figma-pdp .pdp-rating-link {
+    font-size: 12px !important;
+  }
+  .ayova-figma-pdp .pdp-benefits-matrix {
+    gap: 8px 10px;
+  }
+  .ayova-figma-pdp .pdp-benefit-num {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 12px;
+  }
+  .ayova-figma-pdp .pdp-benefit-copy strong { font-size: 13px; }
+  .ayova-figma-pdp .pdp-benefit-copy span { font-size: 11px; }
+  .ayova-figma-pdp .pdp-price-numbers strong { font-size: 27px; }
+  .ayova-figma-pdp .pdp-price-numbers s { font-size: 14px; }
+  .ayova-figma-pdp .pdp-details-heading { font-size: 20px !important; }
+
+  .ayova-figma-pdp .pdp-banded-pack-grid {
+    gap: 8px !important;
+  }
+  .ayova-figma-pdp .pdp-pack-banner {
+    height: 24px;
+    font-size: 10px;
+  }
+  .ayova-figma-pdp .pdp-pack-thumb {
+    width: 58px;
+    height: 58px;
+  }
+  .ayova-figma-pdp .pdp-pack-price { font-size: 16px; }
+  .ayova-figma-pdp .pdp-pack-caps { font-size: 10px; }
+  .ayova-figma-pdp .pdp-banded-pack-grid .pack-save-side { font-size: 10px !important; padding: 3px 6px !important; }
+
+  .ayova-figma-pdp .pdp-coupon-tickets-rail {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    scroll-snap-type: x mandatory;
+  }
+  .ayova-figma-pdp .pdp-coupon-ticket {
+    min-width: 240px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  .ayova-figma-pdp .pdp-trust-pill {
+    font-size: 11px;
+    padding: 0 6px;
+    gap: 4px;
   }
 }
 </style>

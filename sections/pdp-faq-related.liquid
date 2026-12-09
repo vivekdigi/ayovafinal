@@ -1,0 +1,343 @@
+{% comment %}
+  AYOVA PDP FAQ + YOU MAY ALSO LIKE (06 & 07)
+  - Clean rounded FAQ accordion + Related Products grid with Add to Cart
+{% endcomment %}
+
+<section class="ayova-pdp-faq-section" id="AyovaPdpFaq-{{ section.id }}">
+  <div class="ayova-pdp-faq-container">
+    <h2>{{ section.settings.faq_heading | default: "Frequently Asked Questions" }}</h2>
+
+    <div class="ayova-pdp-faq-box">
+      {%- assign has_faq_blocks = false -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'faq' -%}
+          {%- assign has_faq_blocks = true -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- if has_faq_blocks -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'faq' -%}
+            <div class="ayova-pdp-faq-item {% if forloop.first %}is-open{% endif %}" {{ block.shopify_attributes }}>
+              <button type="button" class="ayova-pdp-faq-q" onclick="window.toggleAyovaPdpFaq(this)">
+                <span>{{ block.settings.question }}</span>
+                <span class="ayova-pdp-faq-plus">{% if forloop.first %}−{% else %}+{% endif %}</span>
+              </button>
+              <div class="ayova-pdp-faq-a" {% if forloop.first %}style="display:block;"{% endif %}>
+                {{ block.settings.answer }}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        <div class="ayova-pdp-faq-item is-open">
+          <button type="button" class="ayova-pdp-faq-q" onclick="window.toggleAyovaPdpFaq(this)">
+            <span>What is included in the pack?</span>
+            <span class="ayova-pdp-faq-plus">−</span>
+          </button>
+          <div class="ayova-pdp-faq-a" style="display:block;">
+            <p>Each bottle contains 60 capsules.</p>
+          </div>
+        </div>
+        <div class="ayova-pdp-faq-item">
+          <button type="button" class="ayova-pdp-faq-q" onclick="window.toggleAyovaPdpFaq(this)">
+            <span>How should I take this supplement?</span>
+            <span class="ayova-pdp-faq-plus">+</span>
+          </button>
+          <div class="ayova-pdp-faq-a">
+            <p>Take 1–2 capsules daily with lukewarm water or milk after meals, or as directed by your healthcare professional.</p>
+          </div>
+        </div>
+        <div class="ayova-pdp-faq-item">
+          <button type="button" class="ayova-pdp-faq-q" onclick="window.toggleAyovaPdpFaq(this)">
+            <span>Can I combine it with other supplements?</span>
+            <span class="ayova-pdp-faq-plus">+</span>
+          </button>
+          <div class="ayova-pdp-faq-a">
+            <p>Yes, Ayova formulations are pure herbal extracts and can be paired with other daily supplements. Consult a physician if you have any medical conditions.</p>
+          </div>
+        </div>
+        <div class="ayova-pdp-faq-item">
+          <button type="button" class="ayova-pdp-faq-q" onclick="window.toggleAyovaPdpFaq(this)">
+            <span>When is shipping free?</span>
+            <span class="ayova-pdp-faq-plus">+</span>
+          </button>
+          <div class="ayova-pdp-faq-a">
+            <p>Free shipping is available across India on all orders above ₹499.</p>
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{%- if section.settings.show_related != false -%}
+<section class="ayova-related-section" id="AyovaRelated-{{ section.id }}">
+  <div class="ayova-related-container">
+    <h2>{{ section.settings.related_heading | default: "You may also like" }}</h2>
+
+    <div class="ayova-related-grid">
+      {%- assign rel_count = 0 -%}
+      {%- assign rel_collection = section.settings.related_collection | default: 'all' -%}
+      {%- for item in collections[rel_collection].products limit: 8 -%}
+        {%- if item.id != product.id and rel_count < 2 -%}
+          {%- assign rel_count = rel_count | plus: 1 -%}
+          {%- assign rel_var = item.selected_or_first_available_variant -%}
+          {%- assign rel_price = rel_var.price | divided_by: 100.0 | round -%}
+          <div class="ayova-related-card">
+            <a href="{{ item.url }}" class="ayova-related-img">
+              {%- if item.featured_image != blank -%}
+                <img src="{{ item.featured_image | image_url: width: 600 }}" alt="{{ item.title | escape }}" loading="lazy">
+              {%- endif -%}
+            </a>
+            <a href="{{ item.url }}" class="ayova-related-title">{{ item.title | truncate: 44 }}</a>
+            <strong class="ayova-related-price">₹{{ rel_price }}</strong>
+            <button type="button" class="ayova-related-add-btn" onclick="window.addRelatedProductToCart({{ rel_var.id }}, this)">
+              ADD TO CART
+            </button>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+<style>
+.ayova-pdp-faq-section {
+  background: #FFFFFF;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 48px 0;
+}
+.ayova-pdp-faq-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.ayova-pdp-faq-container h2 {
+  font-size: 34px;
+  font-weight: 700;
+  color: #161B15;
+  text-align: center;
+  margin: 0 0 24px;
+}
+.ayova-pdp-faq-box {
+  border: 1px solid #DCE1D5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+.ayova-pdp-faq-item {
+  border-bottom: 1px solid #DCE1D5;
+  background: #FFFFFF;
+}
+.ayova-pdp-faq-item:last-child { border-bottom: none; }
+.ayova-pdp-faq-item.is-open { background: #F8FAF5; }
+.ayova-pdp-faq-q {
+  width: 100%;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  color: #161B15;
+}
+.ayova-pdp-faq-plus {
+  font-size: 18px;
+  font-weight: 700;
+  color: #344928;
+  flex-shrink: 0;
+}
+.ayova-pdp-faq-a {
+  display: none;
+  padding: 0 18px 18px;
+  font-size: 14px;
+  color: #62695F;
+  line-height: 1.55;
+}
+.ayova-pdp-faq-a p { margin: 0; }
+
+.ayova-related-section {
+  background: #F8F8F6;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 48px 0;
+}
+.ayova-related-container {
+  max-width: 1296px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.ayova-related-container h2 {
+  font-size: 34px;
+  font-weight: 700;
+  color: #161B15;
+  text-align: center;
+  margin: 0 0 24px;
+}
+.ayova-related-grid {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.ayova-related-card {
+  width: 360px;
+  background: #FFFFFF;
+  border: 1px solid #DCE1D5;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ayova-related-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #F5EDE1;
+  display: block;
+}
+.ayova-related-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ayova-related-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #161B15;
+  text-decoration: none;
+}
+.ayova-related-price {
+  font-size: 18px;
+  font-weight: 700;
+  color: #161B15;
+}
+.ayova-related-add-btn {
+  width: 100%;
+  height: 44px;
+  background: #344928;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .ayova-pdp-faq-section, .ayova-related-section { padding: 24px 0; }
+  .ayova-pdp-faq-container, .ayova-related-container { padding: 0 14px; }
+  .ayova-pdp-faq-container h2, .ayova-related-container h2 { font-size: 22px; margin-bottom: 14px; }
+  .ayova-pdp-faq-q { padding: 14px; font-size: 14px; }
+  .ayova-related-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ayova-related-card {
+    width: 100%;
+    padding: 10px;
+    gap: 6px;
+  }
+  .ayova-related-title { font-size: 13px; }
+  .ayova-related-price { font-size: 15px; }
+  .ayova-related-add-btn { height: 38px; font-size: 11px; }
+}
+</style>
+
+<script>
+window.toggleAyovaPdpFaq = function(btn) {
+  var item = btn.closest('.ayova-pdp-faq-item');
+  var body = item.querySelector('.ayova-pdp-faq-a');
+  var plus = item.querySelector('.ayova-pdp-faq-plus');
+  var isOpen = item.classList.contains('is-open');
+  item.classList.toggle('is-open');
+  if (body) body.style.display = isOpen ? 'none' : 'block';
+  if (plus) plus.textContent = isOpen ? '+' : '−';
+};
+
+window.addRelatedProductToCart = function(variantId, btn) {
+  if (!variantId) return;
+  var orig = btn.textContent;
+  btn.textContent = 'ADDING...';
+  btn.disabled = true;
+  fetch('/cart/add.js', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items: [{ id: Number(variantId), quantity: 1 }] })
+  }).then(function() {
+    btn.textContent = '✓ ADDED';
+    document.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true }));
+    document.dispatchEvent(new CustomEvent('cart:build', { bubbles: true }));
+    setTimeout(function() { btn.textContent = orig; btn.disabled = false; }, 1600);
+  }).catch(function() {
+    btn.textContent = orig; btn.disabled = false;
+  });
+};
+</script>
+
+{% schema %}
+{
+  "name": "PDP FAQ & Related",
+  "settings": [
+    {
+      "type": "text",
+      "id": "faq_heading",
+      "label": "FAQ Heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_related",
+      "label": "Show Related Products",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "related_heading",
+      "label": "Related Heading",
+      "default": "You may also like"
+    },
+    {
+      "type": "collection",
+      "id": "related_collection",
+      "label": "Related Collection"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "What is included in the pack?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Each bottle contains 60 capsules.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PDP FAQ & Related"
+    }
+  ]
+}
+{% endschema %}
