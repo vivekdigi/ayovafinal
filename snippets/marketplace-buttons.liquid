@@ -45,7 +45,8 @@
   {%- endif -%}
 {%- endif -%}
 
-{%- if allow_mkt and (m_amazon != blank or m_flipkart != blank) -%}
+{%- if allow_mkt -%}
+  {%- if m_amazon != blank or m_flipkart != blank -%}
   {%- assign mkt_label = label_text | default: settings.marketplace_buy_label | default: 'Buy now' -%}
   {%- assign mkt_amazon_logo = settings.amazon_logo -%}
   {%- assign mkt_flipkart_logo = settings.flipkart_logo -%}
@@ -74,4 +75,5 @@
       {%- endif -%}
     </div>
   </div>
+  {%- endif -%}
 {%- endif -%}
