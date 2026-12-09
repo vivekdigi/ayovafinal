@@ -229,8 +229,8 @@
       <div class="pdp-details-accordion-block">
         <h2 class="pdp-details-heading">Product details</h2>
         <div class="pdp-unified-accordion">
-          <!-- 1. Key ingredients (Expanded by default) -->
-          <div class="faq-row active">
+          <!-- 1. Key ingredients (Collapsed by default) -->
+          <div class="faq-row">
             <button type="button" class="faq-header" onclick="toggleFaq(this)">
               <span class="faq-title-wrap">
                 <span class="faq-icon-badge">
@@ -238,9 +238,9 @@
                 </span>
                 <strong>Key ingredients</strong>
               </span>
-              <span class="faq-icon">−</span>
+              <span class="faq-icon">+</span>
             </button>
-            <div class="faq-body" style="display:block;">
+            <div class="faq-body">
               {%- assign raw_ing = product.metafields.custom.key_ingredients.value | default: product.metafields.custom.key_ingredients -%}
               {%- if raw_ing != blank -%}
                 <div class="pdp-ing-box">{{ raw_ing | metafield_tag }}</div>
@@ -346,8 +346,6 @@
             assign pdp_subtitle = product.metafields.custom.short_description.value | default: product.metafields.custom.short_description
           elsif product.metafields.descriptors.subtitle != blank
             assign pdp_subtitle = product.metafields.descriptors.subtitle.value | default: product.metafields.descriptors.subtitle
-          elsif product.description != blank
-            assign pdp_subtitle = product.description | strip_html | truncatewords: 10
           else
             assign pdp_subtitle = 'Everyday vitality, rooted in tradition.'
           endif
@@ -750,8 +748,16 @@
       <div class="coupon-section">
         <div class="coupon-heading">
           <h2>{{ section.settings.available_offers_title | default: "Available Offers" }}:</h2>
+          <div class="coupon-arrows">
+            <button type="button" onclick="scrollTicketOffers(-1)" aria-label="Previous offer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" onclick="scrollTicketOffers(1)" aria-label="Next offer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
         </div>
-        <div class="pdp-coupon-tickets-rail">
+        <div class="pdp-coupon-tickets-rail" id="pdpCouponTicketsRail">
           {%- assign shown_tickets = 0 -%}
           {%- if section.settings.offer_1_code != blank -%}
             {%- assign shown_tickets = shown_tickets | plus: 1 -%}
@@ -1294,6 +1300,13 @@
       if (mainImg) mainImg.src = img;
     }
   }
+
+  window.scrollTicketOffers = function(dir) {
+    var rail = document.getElementById('pdpCouponTicketsRail');
+    if (!rail) return;
+    var step = Math.max(260, Math.floor(rail.clientWidth / 2));
+    rail.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
 
   window.copyTicketCoupon = function(ticketEl, code) {
     if (!code) return;
@@ -4608,10 +4621,16 @@
   font-weight: 700 !important;
   color: #161B15 !important;
 }
+.ayova-figma-pdp .pdp-unified-accordion .faq-header::after,
+.ayova-figma-pdp .pdp-unified-accordion .faq-header::before {
+  content: none !important;
+  display: none !important;
+}
 .ayova-figma-pdp .pdp-unified-accordion .faq-icon {
   font-size: 18px !important;
   font-weight: 600 !important;
   color: #344928 !important;
+  line-height: 1 !important;
 }
 .ayova-figma-pdp .pdp-unified-accordion .faq-body {
   padding: 0 16px 14px !important;
@@ -4652,19 +4671,26 @@
   gap: 12px;
 }
 .ayova-figma-pdp h1 {
-  font-size: 40px !important;
+  font-size: 36px !important;
   font-weight: 700 !important;
-  line-height: 1.15 !important;
+  line-height: 1.2 !important;
   color: #161B15 !important;
   margin: 0 !important;
   letter-spacing: -0.02em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
 }
 .ayova-figma-pdp .pdp-subtitle {
-  font-size: 19px !important;
+  font-size: 18px !important;
   font-weight: 400 !important;
   color: #62695F !important;
   margin: 0 !important;
   line-height: 1.4 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 .ayova-figma-pdp .pdp-rating-row {
   display: flex !important;
@@ -5034,12 +5060,43 @@
   color: #161B15 !important;
   margin: 0 !important;
 }
+.ayova-figma-pdp .coupon-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+.ayova-figma-pdp .coupon-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ayova-figma-pdp .coupon-arrows button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #DCE1D5;
+  background: #FFFFFF;
+  color: #161B15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
 .ayova-figma-pdp .pdp-coupon-tickets-rail {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.ayova-figma-pdp .pdp-coupon-tickets-rail::-webkit-scrollbar {
+  display: none;
 }
 .ayova-figma-pdp .pdp-coupon-ticket {
+  flex: 0 0 calc(50% - 6px);
+  min-width: calc(50% - 6px);
+  scroll-snap-align: start;
   display: flex;
   align-items: stretch;
   justify-content: space-between;
