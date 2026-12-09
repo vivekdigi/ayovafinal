@@ -1,0 +1,1833 @@
+{% comment %}
+  AYOVA CART MAIN SECTION - Pixel-Perfect Mobile & Desktop Design Spec
+{% endcomment %}
+
+{% assign free_delivery_threshold = 49900 %}
+{% assign items_subtotal = 0 %}
+{% for item in cart.items %}
+  {% assign unit_price = item.variant.price | default: item.original_price %}
+  {% assign line_price = unit_price | times: item.quantity %}
+  {% assign items_subtotal = items_subtotal | plus: line_price %}
+{% endfor %}
+{% assign cart_total = items_subtotal %}
+
+<!-- Mobile App Bar Header (Matches Mobile Design Spec) -->
+<div class="cart-mobile-top-header">
+  <a href="{{ routes.all_products_collection_url }}" class="mobile-back-icon-btn" aria-label="Go back">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </a>
+  <div class="mobile-header-title-box">
+    <span class="mobile-header-main-title">My Cart</span>
+    <span class="mobile-header-sub-title">{{ cart.item_count }} {% if cart.item_count == 1 %}product{% else %}products{% endif %} added</span>
+  </div>
+  <div class="mobile-header-bag-pill">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <path d="M16 10a4 4 0 0 1-8 0"></path>
+    </svg>
+  </div>
+</div>
+
+<div class="ayova-cart-wrapper">
+  <div class="ayova-cart-container">
+
+    {% if cart.item_count > 0 %}
+      <form action="{{ routes.cart_url }}" method="post" novalidate id="cart-form" class="ayova-cart-form">
+        
+        <!-- Cart Subhead Row (Matches Design on Desktop & Mobile) -->
+        <div class="cart-subhead-row">
+          <span class="cart-bag-count-label">Your bag ({{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %})</span>
+          <a href="{{ routes.all_products_collection_url }}" class="cart-continue-shop-link">Continue shopping &rsaquo;</a>
+        </div>
+
+        <div class="ayova-cart-grid">
+          
+          <!-- LEFT COLUMN: Items & Service Cards -->
+          <div class="ayova-cart-left-col">
+            
+            <!-- Cart Items List -->
+            <div class="cart-items-list">
+              {% for item in cart.items %}
+                {% assign item_selling_price = item.variant.price | default: item.original_price %}
+                {% if item.variant.compare_at_price and item.variant.compare_at_price > item_selling_price %}
+                  {% assign item_unit_mrp = item.variant.compare_at_price %}
+                  {% assign item_savings = item_unit_mrp | minus: item_selling_price %}
+                {% elsif item.original_price > item_selling_price %}
+                  {% assign item_unit_mrp = item.original_price %}
+                  {% assign item_savings = item_unit_mrp | minus: item_selling_price %}
+                {% else %}
+                  {% assign item_unit_mrp = item_selling_price %}
+                  {% assign item_savings = 0 %}
+                {% endif %}
+
+                <div class="cart-item-card" data-cart-item-id="{{ item.id }}">
+                  <div class="cart-item-top-row">
+                    <!-- Product Image -->
+                    <div class="cart-item-img-wrap">
+                      <a href="{{ item.url }}">
+                        {% if item.image %}
+                          <img src="{{ item.image | image_url: width: 280 }}" alt="{{ item.title | escape }}" class="cart-item-img" loading="lazy">
+                        {% else %}
+                          <div class="cart-item-placeholder"></div>
+                        {% endif %}
+                      </a>
+                    </div>
+
+                    <!-- Product Details -->
+                    <div class="cart-item-details">
+                      <div class="cart-item-head-line">
+                        <h2 class="cart-item-title">
+                          <a href="{{ item.url }}">{{ item.product.title }}</a>
+                        </h2>
+                        <button type="button" class="cart-trash-btn" data-cart-qty-change data-line="{{ forloop.index }}" data-qty="0" aria-label="Remove item">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9aa19e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                          </svg>
+                        </button>
+                      </div>
+
+                      <!-- Price & Badges Row (Directly below Title with minimal gap; In stock before Off) -->
+                      <div class="cart-item-price-row">
+                        <div class="cart-item-prices-left">
+                          <span class="cart-item-price-now">₹{{ item_selling_price | money_without_currency | remove: '.00' | strip }}</span>
+                          {% if item_savings > 0 %}
+                            <span class="cart-item-price-mrp">₹{{ item_unit_mrp | money_without_currency | remove: '.00' | strip }}</span>
+                          {% endif %}
+                        </div>
+                        <div class="cart-item-badges-right">
+                          <span class="cart-item-stock-pill"><span class="stock-dot"></span> In stock</span>
+                          {% if item_savings > 0 %}
+                            {% assign percent_off = item_savings | times: 100 | divided_by: item_unit_mrp %}
+                            <span class="cart-item-percent-badge">{{ percent_off }}% Off</span>
+                          {% endif %}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Item Actions Row -->
+                  <div class="cart-item-bottom-row">
+                    <div class="cart-qty-pill">
+                      <button type="button" class="qty-btn minus-btn" data-cart-qty-change data-line="{{ forloop.index }}" data-qty="{{ item.quantity | minus: 1 }}" aria-label="Decrease quantity">−</button>
+                      <span class="qty-number">{{ item.quantity }}</span>
+                      <button type="button" class="qty-btn plus-btn" data-cart-qty-change data-line="{{ forloop.index }}" data-qty="{{ item.quantity | plus: 1 }}" aria-label="Increase quantity">+</button>
+                    </div>
+
+                    {% if item_savings > 0 %}
+                      {% assign line_savings = item_savings | times: item.quantity %}
+                      <div class="cart-item-save-text">You save ₹{{ line_savings | money_without_currency | remove: '.00' | strip }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+
+            <!-- Free Delivery Card -->
+            <div class="cart-service-card cart-free-delivery-card">
+              <div class="service-card-icon-wrap truck-icon-wrap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#173e34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1" y="3" width="15" height="13"></rect>
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
+                  <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                  <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                </svg>
+              </div>
+              <div class="service-card-text">
+                <span class="service-card-title">Free delivery on your order</span>
+                <span class="service-card-sub">Dispatch within 72 hours</span>
+              </div>
+            </div>
+
+            <!-- Apply Coupon Trigger Card (Inline on Desktop, Modal on Mobile) -->
+            <div class="cart-service-card cart-coupon-trigger-card">
+              <div class="coupon-trigger-header" id="coupon-trigger-header-bar" role="button" tabindex="0">
+                <div class="service-card-icon-wrap coupon-icon-wrap">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#173e34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                  </svg>
+                </div>
+                <div class="service-card-text">
+                  <span class="service-card-title">Apply coupon</span>
+                  <span class="service-card-sub" id="desktop-coupon-sub">Have a promo code?</span>
+                </div>
+                <span class="service-card-arrow" id="desktop-coupon-arrow">&rsaquo;</span>
+              </div>
+
+              <!-- Desktop Inline Coupon Box (Shows inline on Desktop when clicked) -->
+              <div class="desktop-coupon-inline-wrap" id="desktop-coupon-inline" style="display: none;">
+                <div class="coupon-drawer-input-row" style="margin: 10px 0 0;">
+                  <div class="coupon-drawer-input-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                      <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                    </svg>
+                    <input type="text" id="desktop-coupon-input" placeholder="Enter coupon code" autocomplete="off">
+                  </div>
+                  <button type="button" id="btn-desktop-apply-coupon" class="btn-drawer-apply">APPLY</button>
+                </div>
+                <div id="desktop-coupon-message" class="drawer-coupon-msg" style="display:none; margin-top: 8px;"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN: Price Details & Checkout -->
+          <div class="ayova-cart-right-col">
+            
+            <!-- Price Details Card -->
+            <div class="cart-card cart-price-details-card">
+              <h2 class="price-details-title">Price details</h2>
+
+              <div class="price-details-rows">
+                <div class="price-row">
+                  <span class="row-label">Price ({{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %})</span>
+                  <span class="row-value" id="cart-subtotal-val">₹{{ items_subtotal | money_without_currency | remove: '.00' | strip }}</span>
+                </div>
+
+                <div class="price-row">
+                  <span class="row-label">Delivery charges</span>
+                  <span class="row-value">
+                    <span class="text-free">FREE</span>
+                  </span>
+                </div>
+
+                <div class="price-divider"></div>
+
+                <div class="price-row total-estimated-row">
+                  <span class="estimated-total-label">Total amount</span>
+                  <span class="estimated-total-value">₹{{ cart_total | money_without_currency | remove: '.00' | strip }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Savings Banner (Hidden as per user request: "mrp show mat karo and discount only jo toal price ha i wahi aana chhaiye") -->
+
+            <!-- Trust Badges Row -->
+            <div class="cart-trust-badges-row">
+              <div class="trust-badge-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+                <span>Secure checkout</span>
+              </div>
+              <span class="trust-dot">&bull;</span>
+              <div class="trust-badge-item">
+                <span>Easy returns</span>
+              </div>
+              <span class="trust-dot">&bull;</span>
+              <div class="trust-badge-item">
+                <span>Expert support</span>
+              </div>
+            </div>
+
+            <!-- Desktop Bottom Checkout Action -->
+            <div class="cart-desktop-checkout-box">
+              <button type="submit" name="checkout" class="btn-ayova-checkout">
+                <span>PROCEED TO CHECKOUT</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- MOBILE STICKY CHECKOUT BAR -->
+        <div class="cart-mobile-sticky-bar">
+          <div class="mobile-sticky-inner">
+            <button type="submit" name="checkout" class="btn-ayova-checkout">
+              <span>PROCEED TO CHECKOUT</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- APPLY COUPON BOTTOM SHEET MODAL / DRAWER -->
+        <div class="cart-coupon-drawer-overlay" id="coupon-drawer-overlay"></div>
+        <div class="cart-coupon-drawer" id="coupon-drawer">
+          <div class="coupon-drawer-handle"></div>
+          
+          <div class="coupon-drawer-header">
+            <div>
+              <h3 class="coupon-drawer-title">Apply coupon</h3>
+              <p class="coupon-drawer-subtitle">Save more on your order</p>
+            </div>
+            <button type="button" class="coupon-drawer-close-btn" id="close-coupon-drawer-btn" aria-label="Close coupon drawer">
+              &times;
+            </button>
+          </div>
+
+          <div class="coupon-drawer-body">
+            <!-- Coupon Input Section -->
+            <div class="coupon-input-section">
+              <label class="coupon-input-label" for="drawer-coupon-input">Have a coupon code?</label>
+              <div class="coupon-drawer-input-row">
+                <div class="coupon-drawer-input-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                  </svg>
+                  <input type="text" id="drawer-coupon-input" name="discount" placeholder="Enter coupon code" autocomplete="off">
+                </div>
+                <button type="button" id="btn-drawer-apply-coupon" class="btn-drawer-apply">APPLY</button>
+              </div>
+              <div id="drawer-coupon-message" class="drawer-coupon-msg" style="display:none;"></div>
+            </div>
+
+            <!-- Order Summary Section -->
+            <div class="coupon-summary-card">
+              <h4 class="summary-card-title">Your order summary</h4>
+              {%- comment -%} Hidden as per user request: "discount show mat karo" {%- endcomment -%}
+              <div class="summary-line" style="display: none !important;">
+                <span>Existing product discount</span>
+                <span class="summary-discount">- ₹{{ total_discount | money_without_currency | remove: '.00' | strip }}</span>
+              </div>
+              <div class="summary-line summary-payable-line">
+                <span class="summary-payable-label">Payable amount</span>
+                <span class="summary-payable-val" id="drawer-payable-total" data-base-total="{{ cart_total | divided_by: 100.0 }}">₹{{ cart_total | money_without_currency | remove: '.00' | strip }}</span>
+              </div>
+            </div>
+
+            <!-- EXACT REQUIREMENT: PROCEED TO CHECKOUT INSTEAD OF CONTINUE TO CART -->
+            <button type="submit" name="checkout" class="btn-drawer-proceed-checkout">
+              <span>PROCEED TO CHECKOUT</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+
+            <!-- Savings Inclusion Note: Hidden as per user request: "discount show mat karo" -->
+            <div class="drawer-savings-note" style="display: none !important;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <span>Existing ₹{{ total_discount | money_without_currency | remove: '.00' | strip }} savings are already included</span>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    {% else %}
+      <!-- Empty Cart State -->
+      <div class="ayova-empty-cart">
+        <div class="empty-cart-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#173e34" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <h2 class="empty-cart-title">Your bag is empty</h2>
+        <p class="empty-cart-text">Looks like you haven't added anything to your bag yet.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="btn-ayova-checkout empty-shop-btn">Start Shopping</a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<style>
+/* ─── AYOVA CART STYLING - PIXEL PERFECT DESIGN SPEC ─── */
+.ayova-cart-wrapper {
+  background: #fbfcfb;
+  padding: 16px 0 20px;
+  color: #173e34;
+  font-family: inherit;
+}
+.ayova-cart-container {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+/* Mobile App Bar Header */
+.cart-mobile-top-header {
+  display: none;
+}
+@media (max-width: 768px) {
+  .cart-mobile-top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f362a;
+    padding: 14px 16px;
+    color: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 99;
+  }
+  .mobile-back-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 4px;
+  }
+  .mobile-header-title-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .mobile-header-main-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .mobile-header-sub-title {
+    font-size: 11px;
+    color: #b7d6cb;
+    margin-top: 1px;
+  }
+  .mobile-header-bag-pill {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Breadcrumbs (Desktop) */
+.ayova-cart-breadcrumbs {
+  font-size: 13px;
+  color: #717775;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ayova-cart-breadcrumbs a {
+  color: #717775;
+  text-decoration: none;
+}
+.ayova-cart-breadcrumbs .bc-sep {
+  color: #a4aca7;
+}
+.ayova-cart-breadcrumbs .bc-current {
+  color: #173e34;
+  font-weight: 600;
+}
+
+/* Subhead Row */
+.cart-subhead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.cart-bag-count-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #173e34;
+}
+.cart-continue-shop-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #173e34;
+  text-decoration: none;
+}
+
+/* Cart Items Card - Exact Design Spec for Desktop & Mobile */
+.cart-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.cart-item-card {
+  background: #ffffff;
+  border: 1px solid #e7eee9;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+}
+.cart-item-top-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.cart-item-img-wrap {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #f7faf8;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  box-sizing: border-box;
+}
+.cart-item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 10px;
+}
+.cart-item-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #f0f2f0;
+}
+.cart-item-details {
+  flex: 1;
+  min-width: 0;
+}
+.cart-item-head-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cart-item-title {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #173e34;
+  margin: 0;
+  line-height: 1.25;
+}
+.cart-item-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.cart-trash-btn {
+  background: transparent;
+  border: none;
+  color: #9aa19e;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s;
+}
+.cart-trash-btn:hover {
+  color: #d32f2f;
+}
+.cart-item-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  gap: 8px;
+}
+.cart-item-prices-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.cart-item-price-now {
+  font-size: 21px;
+  font-weight: 800;
+  color: #173e34;
+  letter-spacing: -0.3px;
+}
+.cart-item-price-mrp {
+  font-size: 13.5px;
+  color: #9ea5a1;
+  text-decoration: line-through;
+  font-weight: 400;
+}
+.cart-item-badges-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.cart-item-stock-pill {
+  font-size: 11px;
+  color: #1f6b43;
+  background: #ebf5ee;
+  padding: 2.5px 9px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+.stock-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1f6b43;
+}
+.cart-item-percent-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b8621b;
+  background: #fdf1e2;
+  padding: 2.5px 9px;
+  border-radius: 12px;
+}
+.cart-item-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 4px;
+}
+.cart-qty-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e0eae3;
+  border-radius: 10px;
+  height: 34px;
+  background: #f6faf7;
+  padding: 0 4px;
+}
+.qty-btn {
+  border: none;
+  background: transparent;
+  color: #173e34;
+  width: 28px;
+  height: 100%;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qty-number {
+  min-width: 26px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #173e34;
+}
+.cart-item-save-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #173e34;
+}
+
+/* Service Cards (Delivery & Coupon Trigger) */
+.cart-service-card {
+  background: #ffffff;
+  border: 1px solid #e7eee9;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.service-card-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #eaf6ef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.service-card-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.service-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #173e34;
+}
+.service-card-sub {
+  font-size: 11.5px;
+  color: #717775;
+  margin-top: 2px;
+}
+.cart-coupon-trigger-card {
+  cursor: pointer;
+  flex-direction: column;
+  align-items: stretch;
+}
+.coupon-trigger-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.service-card-arrow {
+  font-size: 20px;
+  color: #8c918e;
+  line-height: 1;
+  transition: transform 0.25s ease;
+}
+.service-card-arrow.open {
+  transform: rotate(90deg);
+}
+.desktop-coupon-inline-wrap {
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid #edf2ee;
+}
+@media (max-width: 768px) {
+  .desktop-coupon-inline-wrap {
+    display: none !important;
+  }
+}
+
+/* Price Details Card */
+.cart-price-details-card {
+  background: #ffffff;
+  border: 1px solid #e7eee9;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.price-details-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #173e34;
+  margin: 0 0 14px 0;
+}
+.price-details-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.row-label {
+  color: #555555;
+}
+.row-value {
+  font-weight: 600;
+  color: #173e34;
+}
+.text-discount {
+  color: #1f6b43;
+  font-weight: 700;
+}
+.text-free {
+  color: #1f6b43;
+  font-weight: 700;
+}
+.price-divider {
+  height: 1px;
+  border-bottom: 1px dashed #dbe2de;
+  margin: 4px 0;
+}
+.total-estimated-row {
+  margin-top: 2px;
+}
+.estimated-total-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #173e34;
+}
+.estimated-total-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #173e34;
+}
+
+/* Savings Highlight Banner */
+.cart-savings-highlight-banner {
+  background: #eaf6ef;
+  border: 1px solid #cfead7;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.savings-star-icon {
+  color: #1f6b43;
+  font-size: 16px;
+}
+.savings-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #173e34;
+}
+
+/* Trust Badges */
+.cart-trust-badges-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 0 16px;
+  color: #666666;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.trust-badge-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.trust-dot {
+  color: #a4aca7;
+}
+
+/* Button Ayova Checkout */
+.btn-ayova-checkout {
+  width: 100% !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 0 16px !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  background: #173e34;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(23, 62, 52, 0.2);
+}
+.btn-ayova-checkout:hover {
+  background: #112d26;
+}
+
+/* ─── COUPON BOTTOM SHEET MODAL / DRAWER ─── */
+.cart-coupon-drawer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.cart-coupon-drawer-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cart-coupon-drawer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  width: 92%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 16px;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.cart-coupon-drawer.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+.coupon-drawer-handle {
+  display: none;
+}
+.coupon-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 20px 8px;
+}
+.coupon-drawer-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #173e34;
+  margin: 0;
+}
+.coupon-drawer-subtitle {
+  font-size: 12px;
+  color: #717775;
+  margin: 2px 0 0;
+}
+.coupon-drawer-close-btn {
+  background: #f1f4f2;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 18px;
+  color: #333333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.coupon-drawer-body {
+  padding: 12px 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.coupon-input-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #173e34;
+  margin-bottom: 6px;
+  display: block;
+}
+.coupon-drawer-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.coupon-drawer-input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f6f8f7;
+  border: 1px solid #dce2df;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.coupon-drawer-input-wrap input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 13px;
+  color: #173e34;
+  text-transform: uppercase;
+}
+.btn-drawer-apply {
+  background: #173e34;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+.drawer-coupon-msg {
+  font-size: 12px;
+  color: #173e34;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.coupon-summary-card {
+  background: #ffffff;
+  border: 1px solid #e7eee9;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.summary-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #173e34;
+  margin: 0 0 4px 0;
+}
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: #555555;
+}
+.summary-discount {
+  color: #1f6b43;
+  font-weight: 700;
+}
+.summary-payable-line {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed #dbe2de;
+}
+.summary-payable-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #173e34;
+}
+.summary-payable-val {
+  font-size: 17px;
+  font-weight: 800;
+  color: #173e34;
+}
+.btn-drawer-proceed-checkout {
+  width: 100% !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 0 16px !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  background: #173e34;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(23, 62, 52, 0.2);
+  margin-top: 4px;
+}
+.btn-drawer-proceed-checkout:hover {
+  background: #112d26;
+}
+.drawer-savings-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #666666;
+  text-align: center;
+}
+
+/* Desktop vs Mobile Layout Rules */
+@media (min-width: 769px) {
+  .ayova-cart-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 32px;
+    align-items: start;
+  }
+  .ayova-cart-right-col {
+    position: sticky;
+    top: 90px;
+  }
+  .cart-mobile-sticky-bar {
+    display: none !important;
+  }
+  .cart-coupon-drawer,
+  .cart-coupon-drawer-overlay {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .ayova-cart-breadcrumbs {
+    display: none;
+  }
+  .ayova-cart-container {
+    max-width: 480px;
+    padding: 0 12px;
+  }
+  .ayova-cart-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .cart-desktop-checkout-box {
+    display: none !important;
+  }
+  /* Mobile Sticky Bottom Bar */
+  .cart-mobile-sticky-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: #ffffff;
+    border-top: 1px solid #ebf0ec;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 998;
+    box-sizing: border-box;
+  }
+  .cart-mobile-sticky-bar .btn-ayova-checkout {
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    flex-shrink: 0 !important;
+    font-size: 13px !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* Empty Cart State */
+.ayova-empty-cart {
+  text-align: center;
+  padding: 80px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.empty-cart-icon {
+  margin-bottom: 20px;
+  opacity: 0.85;
+}
+.empty-cart-title {
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  color: #173e34;
+  margin: 0 0 8px 0;
+}
+.empty-cart-text {
+  font-size: 14px;
+  color: #767676;
+  margin: 0 0 24px 0;
+}
+.empty-shop-btn {
+  max-width: 240px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Coupon Drawer & Desktop Inline Toggle Logic
+  var triggerHeader = document.getElementById('coupon-trigger-header-bar');
+  var closeBtn = document.getElementById('close-coupon-drawer-btn');
+  var drawer = document.getElementById('coupon-drawer');
+  var overlay = document.getElementById('coupon-drawer-overlay');
+
+  var desktopInline = document.getElementById('desktop-coupon-inline');
+  var desktopArrow = document.getElementById('desktop-coupon-arrow');
+  var desktopInput = document.getElementById('desktop-coupon-input');
+  var desktopApplyBtn = document.getElementById('btn-desktop-apply-coupon');
+  var desktopMsg = document.getElementById('desktop-coupon-message');
+  var desktopSub = document.getElementById('desktop-coupon-sub');
+
+  function openDrawer() {
+    if (drawer && overlay) {
+      drawer.classList.add('active');
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeDrawer() {
+    if (drawer && overlay) {
+      drawer.classList.remove('active');
+      overlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  }
+
+  if (triggerHeader) {
+    triggerHeader.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (window.innerWidth <= 768) {
+        // Mobile screen: open centered popup modal
+        openDrawer();
+      } else {
+        // Desktop screen: expand/collapse inline text box right here
+        if (desktopInline) {
+          var isExpanded = (desktopInline.style.display !== 'none');
+          if (isExpanded) {
+            desktopInline.style.display = 'none';
+            if (desktopArrow) desktopArrow.classList.remove('open');
+          } else {
+            desktopInline.style.display = 'block';
+            if (desktopArrow) desktopArrow.classList.add('open');
+            if (desktopInput) {
+              setTimeout(function() { desktopInput.focus(); }, 60);
+            }
+          }
+        }
+      }
+    });
+  }
+
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+
+  // ─── LIVE DYNAMIC COUPON CALCULATION & PENGUIN COD SYNC ───
+  var rawBasePrice = {{ items_subtotal | divided_by: 100.0 }};
+  var drawerApplyBtn = document.getElementById('btn-drawer-apply-coupon');
+  var drawerInput = document.getElementById('drawer-coupon-input');
+  var drawerMsg = document.getElementById('drawer-coupon-message');
+
+  function formatInr(num) {
+    if (num % 1 !== 0) {
+      return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    return '₹' + Math.round(num).toLocaleString('en-IN');
+  }
+
+  // ─── DYNAMIC STORE COUPON SYSTEM WITH LIVE PRICE UPDATE ───
+  var currentCustomerLoggedIn = {% if customer %}true{% else %}false{% endif %};
+  var currentCustomerOrdersCount = {% if customer %}{{ customer.orders_count | default: 0 }}{% else %}null{% endif %};
+  var currentCartItemCount = {{ cart.item_count | default: 0 }};
+
+  var knownCoupons = {
+    {%- assign first_coupon = true -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'coupon' and block.settings.enabled -%}
+        {%- assign c_code = block.settings.code | strip | upcase -%}
+        {%- if c_code != blank -%}
+          {%- unless first_coupon -%},{%- endunless -%}
+          {%- assign first_coupon = false -%}
+    {{ c_code | json }}: {
+      type: {{ block.settings.discount_type | default: 'percent' | json }},
+      val: {{ block.settings.discount_value | default: 0 }},
+      min: {{ block.settings.min_amount | default: 0 }},
+      minQty: {{ block.settings.min_qty | default: 0 }},
+      minOrders: {{ block.settings.min_orders | default: 0 }}
+    }
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  };
+
+  function computeCouponDiscount(code, total) {
+    code = (code || '').toUpperCase().trim();
+    if (!code) return null;
+
+    // Check only against valid store coupons
+    if (knownCoupons[code]) {
+      var item = knownCoupons[code];
+      if (item.minOrders && item.minOrders > 0 && currentCustomerLoggedIn && currentCustomerOrdersCount < item.minOrders) {
+        return { error: 'Coupon code "' + code + '" is only valid for repeat customers (2nd order onwards).' };
+      }
+      if (item.minQty && item.minQty > 0 && currentCartItemCount < item.minQty) {
+        return { error: 'Minimum ' + item.minQty + ' items required to use coupon "' + code + '".' };
+      }
+      if (item.min && item.min > 0 && total < item.min) {
+        return { error: 'Minimum order amount for coupon ' + code + ' is ₹' + item.min + '.' };
+      }
+      var disc = item.type === 'percent' ? parseFloat(((total * item.val) / 100).toFixed(2)) : item.val;
+      var newTotal = parseFloat(Math.max(0, total - disc).toFixed(2));
+      return { code: code, discount: disc, newTotal: newTotal, pct: item.val };
+    }
+
+    // Invalid coupon code
+    return { error: 'Coupon code "' + code + '" is not valid.' };
+  }
+
+  function handleApplyCoupon(inputEl, msgEl, btnEl) {
+    var code = (inputEl ? inputEl.value : '').trim();
+    if (!code) {
+      if (msgEl) {
+        msgEl.style.display = 'block';
+        msgEl.style.color = '#c62828';
+        msgEl.style.background = '#ffebee';
+        msgEl.style.padding = '8px 12px';
+        msgEl.style.borderRadius = '6px';
+        msgEl.style.marginTop = '10px';
+        msgEl.style.fontSize = '13px';
+        msgEl.style.fontWeight = '600';
+        msgEl.textContent = 'Please enter a coupon code.';
+      }
+      if (inputEl) inputEl.focus();
+      return;
+    }
+
+    var res = computeCouponDiscount(code, rawBasePrice);
+    if (res && res.error) {
+      if (msgEl) {
+        msgEl.style.display = 'block';
+        msgEl.style.color = '#c62828';
+        msgEl.style.background = '#ffebee';
+        msgEl.style.padding = '8px 12px';
+        msgEl.style.borderRadius = '6px';
+        msgEl.style.marginTop = '10px';
+        msgEl.style.fontSize = '13px';
+        msgEl.style.fontWeight = '600';
+        msgEl.textContent = res.error;
+      }
+      return;
+    }
+
+    applyDiscountState(res);
+  }
+
+  function applyDiscountState(data) {
+    if (!data || !data.code) return;
+
+    var formattedTotal = formatInr(data.newTotal);
+
+    // 1. Update Drawer Payable Amount & input/button inside Apply Coupon popup
+    var drawerPayable = document.getElementById('drawer-payable-total');
+    if (drawerPayable) {
+      drawerPayable.textContent = formattedTotal;
+    }
+    if (drawerApplyBtn) {
+      drawerApplyBtn.textContent = 'APPLIED';
+      drawerApplyBtn.style.background = '#173e34';
+      drawerApplyBtn.style.borderColor = '#173e34';
+    }
+    if (drawerInput) {
+      drawerInput.value = data.code;
+    }
+    if (drawerMsg) {
+      drawerMsg.style.display = 'block';
+      drawerMsg.style.color = '#173e34';
+      drawerMsg.style.background = '#eef5f1';
+      drawerMsg.style.padding = '8px 12px';
+      drawerMsg.style.borderRadius = '6px';
+      drawerMsg.style.marginTop = '10px';
+      drawerMsg.style.fontSize = '13px';
+      drawerMsg.style.fontWeight = '600';
+      drawerMsg.innerHTML = '✓ Coupon "' + data.code + '" applied! Final Payable: ' + formattedTotal + ' <button type="button" class="btn-remove-coupon-action" style="background:none;border:none;color:#d32f2f;cursor:pointer;text-decoration:underline;margin-left:8px;font-size:12px;font-weight:600;">Remove</button>';
+    }
+
+    // 2. Update Desktop Inline Coupon box
+    if (desktopApplyBtn) {
+      desktopApplyBtn.textContent = 'APPLIED';
+      desktopApplyBtn.style.background = '#173e34';
+      desktopApplyBtn.style.borderColor = '#173e34';
+    }
+    if (desktopInput) {
+      desktopInput.value = data.code;
+    }
+    if (desktopSub) {
+      desktopSub.textContent = 'Coupon "' + data.code + '" applied (' + formattedTotal + ')';
+    }
+    if (desktopMsg) {
+      desktopMsg.style.display = 'block';
+      desktopMsg.style.color = '#173e34';
+      desktopMsg.style.background = '#eef5f1';
+      desktopMsg.style.padding = '8px 12px';
+      desktopMsg.style.borderRadius = '6px';
+      desktopMsg.style.marginTop = '10px';
+      desktopMsg.style.fontSize = '13px';
+      desktopMsg.style.fontWeight = '600';
+      desktopMsg.innerHTML = '✓ Coupon "' + data.code + '" applied! Final Payable: ' + formattedTotal + ' <button type="button" class="btn-remove-coupon-action" style="background:none;border:none;color:#d32f2f;cursor:pointer;text-decoration:underline;margin-left:8px;font-size:12px;font-weight:600;">Remove</button>';
+    }
+
+    // Reattach remove coupon event listener
+    document.querySelectorAll('.btn-remove-coupon-action').forEach(function(rmBtn) {
+      rmBtn.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        removeCoupon();
+      });
+    });
+
+    window.ayovaAppliedDiscount = data;
+
+    // Tell Shopify backend about the discount code dynamically
+    fetch('/discount/' + encodeURIComponent(data.code)).catch(function(){});
+    if (typeof window.triggerAyovaCodSync === 'function') window.triggerAyovaCodSync();
+  }
+
+  // ─── SAFE PENGUIN COD POPUP SYNC (NEVER TOUCHES BACKGROUND CART) ───
+  var _isSyncingCod = false;
+  window.syncPenguinCodModal = function() {
+    if (_isSyncingCod) return;
+    _isSyncingCod = true;
+
+    try {
+      var data = window.ayovaAppliedDiscount;
+      // If discount is active, use newTotal; if discount is removed, use original cart total (e.g. ₹1,598 or ₹299)
+      var targetTotal = (data && data.newTotal) ? data.newTotal : rawBasePrice;
+
+      var formattedTotal = formatInr(targetTotal);
+      var fullPayAmt = formatInr(Math.max(0, targetTotal - 20));
+      var codRemainder = formatInr(Math.max(0, targetTotal - 50));
+      var codFullAmt = formatInr(targetTotal + 20);
+
+      // Search all elements on page for Penguin COD unique landmarks
+      var all = document.querySelectorAll('*');
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+
+        // ABSOLUTE EXCLUSION: Never touch background cart items, background summary, or coupon drawer
+        if (el.closest('.ayova-cart-items') || el.closest('.ayova-cart-summary') || el.closest('#coupon-drawer') || el.id === 'coupon-drawer') {
+          continue;
+        }
+
+        var t = (el.textContent || '').trim();
+
+        // 1. EXACT ORDER SUMMARY / CART TOTAL:
+        // Find the "CART TOTAL" label and update its price to formattedTotal (e.g. ₹1,598 or ₹1,518.10)
+        if (el.children.length === 0 && t.toUpperCase() === 'CART TOTAL') {
+          var pBox = el.parentElement;
+          if (pBox) {
+            var pChildren = pBox.querySelectorAll('*');
+            for (var c = 0; c < pChildren.length; c++) {
+              var ch = pChildren[c];
+              if (ch !== el && ch.children.length === 0 && /^₹\s*[\d,]+(\.\d+)?$/.test((ch.textContent || '').trim())) {
+                if (ch.textContent !== formattedTotal) ch.textContent = formattedTotal;
+              }
+            }
+            var prev = el.previousElementSibling;
+            if (prev && /^₹\s*[\d,]+(\.\d+)?$/.test((prev.textContent || '').trim())) {
+              if (prev.textContent !== formattedTotal) prev.textContent = formattedTotal;
+            }
+          }
+        }
+
+        // 2. FULL PAYMENT OPTION PRICE:
+        // Located right above the "Includes ₹20 OFF" badge
+        if (el.children.length === 0 && t.includes('Includes ₹20 OFF')) {
+          var prevEl = el.previousElementSibling;
+          if (prevEl && /^₹\s*[\d,]+(\.\d+)?$/.test((prevEl.textContent || '').trim())) {
+            if (prevEl.textContent !== fullPayAmt) prevEl.textContent = fullPayAmt;
+          } else if (el.parentElement) {
+            var siblings = el.parentElement.children;
+            for (var s = 0; s < siblings.length; s++) {
+              var sib = siblings[s];
+              if (sib !== el && sib.children.length === 0 && /^₹\s*[\d,]+(\.\d+)?$/.test((sib.textContent || '').trim())) {
+                if (sib.textContent !== fullPayAmt) sib.textContent = fullPayAmt;
+              }
+            }
+          }
+        }
+
+        // 3. PARTIAL PREPAID REMAINDER (+₹... COD):
+        // Located right below "₹50 Now"
+        if (el.children.length === 0 && t.includes('₹50 Now')) {
+          var nextEl = el.nextElementSibling;
+          var newCodRem = '+ ' + codRemainder + ' COD';
+          if (nextEl && nextEl.textContent.includes('COD')) {
+            if (nextEl.textContent !== newCodRem) nextEl.textContent = newCodRem;
+          } else if (el.parentElement) {
+            var sibs2 = el.parentElement.children;
+            for (var s2 = 0; s2 < sibs2.length; s2++) {
+              var sib2 = sibs2[s2];
+              if (sib2 !== el && sib2.textContent.includes('COD')) {
+                if (sib2.textContent !== newCodRem) sib2.textContent = newCodRem;
+              }
+            }
+          }
+        }
+
+        // 4. CASH ON DELIVERY OPTION PRICE:
+        // Located right above "COD Shipping Fee ₹20"
+        if (el.children.length === 0 && t.includes('COD Shipping Fee')) {
+          var prevCod = el.previousElementSibling;
+          var newCodTotal = codFullAmt + ' COD';
+          if (prevCod && prevCod.textContent.includes('COD')) {
+            if (prevCod.textContent !== newCodTotal) prevCod.textContent = newCodTotal;
+          } else if (el.parentElement) {
+            var sibs3 = el.parentElement.children;
+            for (var s3 = 0; s3 < sibs3.length; s3++) {
+              var sib3 = sibs3[s3];
+              if (sib3 !== el && sib3.textContent.includes('COD')) {
+                if (sib3.textContent !== newCodTotal) sib3.textContent = newCodTotal;
+              }
+            }
+          }
+        }
+      }
+    } finally {
+      _isSyncingCod = false;
+    }
+  };
+
+  var _codSyncTimer = null;
+  window.triggerAyovaCodSync = function() {
+    if (_codSyncTimer) clearInterval(_codSyncTimer);
+    window.syncPenguinCodModal();
+    var count = 0;
+    _codSyncTimer = setInterval(function() {
+      window.syncPenguinCodModal();
+      count++;
+      if (count > 12) {
+        clearInterval(_codSyncTimer);
+        _codSyncTimer = null;
+      }
+    }, 200);
+  };
+
+  // Direct click listener on drawer Proceed to Checkout button
+  var drawerProceedBtn = document.querySelector('.btn-drawer-proceed-checkout');
+  if (drawerProceedBtn) {
+    drawerProceedBtn.addEventListener('click', function() {
+      window.triggerAyovaCodSync();
+    });
+  }
+
+  // Mobile Drawer Coupon Form Interactions
+  if (drawerApplyBtn && drawerInput) {
+    drawerApplyBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      handleApplyCoupon(drawerInput, drawerMsg, drawerApplyBtn);
+    });
+
+    drawerInput.addEventListener('input', function() {
+      if (drawerMsg && drawerApplyBtn.textContent !== 'APPLIED') {
+        drawerMsg.style.display = 'none';
+        drawerMsg.textContent = '';
+      }
+    });
+
+    drawerInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        drawerApplyBtn.click();
+      }
+    });
+  }
+
+  // Desktop Inline Coupon Form Interactions
+  if (desktopApplyBtn && desktopInput) {
+    desktopApplyBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      handleApplyCoupon(desktopInput, desktopMsg, desktopApplyBtn);
+    });
+
+    desktopInput.addEventListener('input', function() {
+      if (desktopMsg && desktopApplyBtn.textContent !== 'APPLIED') {
+        desktopMsg.style.display = 'none';
+        desktopMsg.textContent = '';
+      }
+    });
+
+    desktopInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        desktopApplyBtn.click();
+      }
+    });
+  }
+
+  function removeCoupon() {
+    window.ayovaAppliedDiscount = null;
+    try {
+      sessionStorage.removeItem('ayova_coupon_data');
+    } catch(e) {}
+    fetch('/discount/CLEAR').catch(function(){});
+
+    var formattedRaw = formatInr(rawBasePrice);
+
+    // Reset Drawer state
+    var drawerPayable = document.getElementById('drawer-payable-total');
+    if (drawerPayable) drawerPayable.textContent = formattedRaw;
+    if (drawerApplyBtn) {
+      drawerApplyBtn.textContent = 'APPLY';
+      drawerApplyBtn.style.background = '';
+      drawerApplyBtn.style.borderColor = '';
+    }
+    if (drawerInput) drawerInput.value = '';
+    if (drawerMsg) {
+      drawerMsg.style.display = 'none';
+      drawerMsg.textContent = '';
+    }
+
+    // Reset Desktop state
+    if (desktopApplyBtn) {
+      desktopApplyBtn.textContent = 'APPLY';
+      desktopApplyBtn.style.background = '';
+      desktopApplyBtn.style.borderColor = '';
+    }
+    if (desktopInput) desktopInput.value = '';
+    if (desktopMsg) {
+      desktopMsg.style.display = 'none';
+      desktopMsg.textContent = '';
+    }
+    if (desktopSub) {
+      desktopSub.textContent = 'Have a promo code?';
+    }
+
+    if (typeof window.triggerAyovaCodSync === 'function') {
+      window.triggerAyovaCodSync();
+    } else {
+      window.syncPenguinCodModal();
+    }
+  }
+
+  // Auto-clear coupon on page refresh / load
+  window.ayovaAppliedDiscount = null;
+  try {
+    sessionStorage.removeItem('ayova_coupon_data');
+    fetch('/discount/CLEAR').catch(function(){});
+  } catch(e) {}
+
+  if (drawerInput) drawerInput.value = '';
+  if (drawerApplyBtn) {
+    drawerApplyBtn.textContent = 'APPLY';
+    drawerApplyBtn.style.background = '';
+    drawerApplyBtn.style.borderColor = '';
+  }
+  if (drawerMsg) {
+    drawerMsg.style.display = 'none';
+    drawerMsg.textContent = '';
+  }
+  var drawerPayable = document.getElementById('drawer-payable-total');
+  if (drawerPayable) drawerPayable.textContent = formatInr(rawBasePrice);
+
+  if (desktopInput) desktopInput.value = '';
+  if (desktopApplyBtn) {
+    desktopApplyBtn.textContent = 'APPLY';
+    desktopApplyBtn.style.background = '';
+    desktopApplyBtn.style.borderColor = '';
+  }
+  if (desktopMsg) {
+    desktopMsg.style.display = 'none';
+    desktopMsg.textContent = '';
+  }
+  if (desktopSub) {
+    desktopSub.textContent = 'Have a promo code?';
+  }
+
+  // Hook into checkout button clicks to check auth and sync popup
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('button, a, [role="button"], input[type="submit"]');
+    if (btn) {
+      var t = (btn.textContent || btn.value || '').toLowerCase();
+      if (t.includes('checkout') || t.includes('proceed') || btn.name === 'checkout') {
+        if (typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation && e.stopImmediatePropagation();
+          window.triggerAyovaAuthPrompt();
+          return false;
+        }
+        if (typeof window.triggerAyovaCodSync === 'function') {
+          window.triggerAyovaCodSync();
+        }
+      }
+    }
+  }, true);
+
+  var cartForm = document.getElementById('cart-form');
+  if (cartForm) {
+    cartForm.addEventListener('submit', function(e) {
+      if (typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation && e.stopImmediatePropagation();
+        window.triggerAyovaAuthPrompt();
+        return false;
+      }
+    });
+  }
+
+  // Cart Quantity Live Update Listener
+  document.querySelectorAll('[data-cart-qty-change]').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var line = this.dataset.line;
+      var qty = parseInt(this.dataset.qty);
+      if (isNaN(qty)) qty = 0;
+
+      btn.style.opacity = '0.5';
+      btn.style.pointerEvents = 'none';
+
+      fetch('/cart/change.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ line: parseInt(line), quantity: qty })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function() { location.reload(); })
+      .catch(function(err) {
+        console.error(err);
+        location.reload();
+      });
+    });
+  });
+});
+</script>
+
+
+<!-- Auto-Select +91 (India) in OTP Verification Modal -->
+<script>
+(function() {
+  if (window.__ayovaOtpDefaultIndiaSet) return;
+  window.__ayovaOtpDefaultIndiaSet = true;
+
+  var isRunning = false;
+
+  function autoSelectIndia() {
+    // 1. Check if phone input is present on screen
+    var phoneInput = document.querySelector('input[placeholder*="Phone number" i], input[placeholder*="phone" i], input[type="tel"]');
+    if (!phoneInput) return;
+
+    // 2. Check if India (+91) is already selected in the input container
+    var container = phoneInput.parentElement;
+    if (container) {
+      var cText = (container.textContent || '').trim();
+      if (cText.includes('+91') || cText.includes('91') || container.innerHTML.includes('🇮🇳')) {
+        return; // Already selected! Do nothing.
+      }
+    }
+
+    // 3. Find the Country trigger button (shows "Country ∨" or "Country")
+    var countryBtn = null;
+    var all = document.querySelectorAll('button, [role="button"], div, span');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.contains(phoneInput) || el.querySelector('input')) continue;
+      var txt = (el.textContent || '').trim();
+      if (/^country\b/i.test(txt)) {
+        countryBtn = el;
+        break;
+      }
+    }
+
+    if (!countryBtn) return;
+
+    // Check if country button itself already shows +91
+    var bText = (countryBtn.textContent || '').trim();
+    if (bText.includes('+91') || bText.includes('91') || countryBtn.innerHTML.includes('🇮🇳')) {
+      return;
+    }
+
+    if (isRunning) return;
+    isRunning = true;
+
+    // 4. Open dropdown if not already open
+    var searchBox = document.querySelector('input[placeholder*="Search country" i]');
+    if (!searchBox) {
+      countryBtn.focus && countryBtn.focus();
+      countryBtn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+      countryBtn.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+      countryBtn.click();
+    }
+
+    // 5. Poll for India +91 option in the open dropdown and click it
+    var pollCount = 0;
+    var pollInterval = setInterval(function() {
+      pollCount++;
+
+      var allElems = document.querySelectorAll('*');
+      var indiaTarget = null;
+
+      for (var j = allElems.length - 1; j >= 0; j--) {
+        var item = allElems[j];
+        if (item.tagName === 'SCRIPT' || item.tagName === 'STYLE' || item.tagName === 'INPUT') continue;
+        var text = (item.textContent || '').trim();
+        if (text.includes('India') && (text.includes('+91') || text.includes('91'))) {
+          indiaTarget = item.closest('li, [role="option"], button, div[role="button"]') || item;
+          break;
+        }
+      }
+
+      if (indiaTarget) {
+        clearInterval(pollInterval);
+
+        // Click India option cleanly
+        indiaTarget.focus && indiaTarget.focus();
+        indiaTarget.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        indiaTarget.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+        indiaTarget.click();
+
+        setTimeout(function() {
+          phoneInput.focus();
+          isRunning = false;
+        }, 120);
+      } else if (pollCount >= 25) {
+        clearInterval(pollInterval);
+        isRunning = false;
+      }
+    }, 40);
+  }
+
+
+
+  // Watch for popup rendering in DOM
+  var debounceTimer = null;
+  var observer = new MutationObserver(function() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(autoSelectIndia, 60);
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  // Initial run
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', autoSelectIndia);
+  } else {
+    autoSelectIndia();
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Cart Page",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "coupon",
+      "name": "Coupon Code",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "enabled",
+          "label": "Enable Coupon",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "Coupon Code (e.g. BULK10)",
+          "default": "AYOVA10"
+        },
+        {
+          "type": "select",
+          "id": "discount_type",
+          "label": "Discount Type",
+          "options": [
+            { "value": "percent", "label": "Percentage (%)" },
+            { "value": "fixed", "label": "Fixed Amount (₹)" }
+          ],
+          "default": "percent"
+        },
+        {
+          "type": "number",
+          "id": "discount_value",
+          "label": "Discount Value (% or ₹)",
+          "default": 10
+        },
+        {
+          "type": "number",
+          "id": "min_amount",
+          "label": "Minimum Order Amount (₹) (0 = no limit)",
+          "default": 0
+        },
+        {
+          "type": "number",
+          "id": "min_qty",
+          "label": "Minimum Product Quantity (0 = no limit)",
+          "default": 0
+        },
+        {
+          "type": "number",
+          "id": "min_orders",
+          "label": "Minimum Previous Orders (0 = all customers, 1 = repeat only)",
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart Page"
+    }
+  ]
+}
+{% endschema %}

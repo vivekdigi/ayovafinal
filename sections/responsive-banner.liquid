@@ -1,0 +1,1469 @@
+{% comment %}
+  AYOVA RESPONSIVE BANNER & SLIDER SECTION (Desktop & Mobile)
+  - Single Banner OR Interactive Carousel / Slider
+  - Multiple Sources Supported:
+    1. Product Metaobjects (e.g. custom.product_banners, custom.banners, custom.banner_slider)
+       - List of Metaobjects (each entry = 1 slide with desktop/mobile image, link, text)
+       - Single Metaobject with 'images' list (list of files inside metaobject)
+    2. Global Metaobjects in shop.metaobjects (e.g. product_banner, product_banners, banner_slide)
+       - Metaobjects linking to product reference
+    3. Product Metafields:
+       - List of image files: product.metafields.custom.desktop_banners, banners, product_banners
+       - Numbered metafields: desktop_banner, desktop_banner_2, desktop_banner_3, desktop_banner_4, desktop_banner_5
+       - Single metafield: desktop_banner (with mobile fallback)
+    4. Theme Customizer Blocks:
+       - Multiple banner slides per product or general slides
+    5. Section Fallback Images:
+       - Used if no product-specific banners are found
+  - Features: Touch swipe, Autoplay, Glassmorphic navigation arrows, Dots, Responsive <picture> loading
+{% endcomment %}
+
+{% liquid
+  assign is_product_page = false
+  if template.name == 'product' and product != blank
+    assign is_product_page = true
+  endif
+
+  assign total_slides = 0
+  assign slide_source = 'none'
+
+  comment
+    Source 1: Customizer Blocks matching this product
+  endcomment
+  assign product_blocks_count = 0
+  if is_product_page and section.blocks.size > 0
+    for block in section.blocks
+      if block.type == 'product_banner' and block.settings.product != blank
+        if block.settings.product.handle == product.handle or block.settings.product.id == product.id
+          assign product_blocks_count = product_blocks_count | plus: 1
+        endif
+      endif
+    endfor
+  endif
+
+  if product_blocks_count > 0
+    assign total_slides = product_blocks_count
+    assign slide_source = 'product_blocks'
+  endif
+
+  comment
+    Source 2: Direct Product Metafield List of Files (list.file_reference)
+    Supports: custom.product_banner, custom.product_banners, custom.desktop_banners, custom.banners
+  endcomment
+  if total_slides == 0 and is_product_page
+    assign potential_list = product.metafields.custom.product_banner.value
+    if potential_list == blank
+      assign potential_list = product.metafields.custom.product_banners.value
+    endif
+    if potential_list == blank
+      assign potential_list = product.metafields.custom.desktop_banners.value
+    endif
+    if potential_list == blank
+      assign potential_list = product.metafields.custom.desktop_banner.value
+    endif
+    if potential_list == blank
+      assign potential_list = product.metafields.custom.banners.value
+    endif
+    if potential_list == blank
+      assign potential_list = product.metafields.custom.banner.value
+    endif
+
+    assign list_item_count = 0
+    if potential_list != blank
+      for test_item in potential_list
+        assign list_item_count = list_item_count | plus: 1
+      endfor
+    endif
+
+    if list_item_count > 0
+      assign total_slides = list_item_count
+      assign file_list = potential_list
+      assign slide_source = 'meta_list'
+    endif
+  endif
+
+  comment
+    Source 3: Product Metaobjects (via Product Metafield reference or list of metaobjects)
+  endcomment
+  assign mo_ref = nil
+  if total_slides == 0 and is_product_page
+    assign mo_ref = product.metafields.custom.product_banners.value | default: product.metafields.custom.banners.value | default: product.metafields.custom.product_banner.value | default: product.metafields.custom.banner_slider.value | default: product.metafields.custom.banner_object.value | default: product.metafields.custom.banner.value
+
+    if mo_ref != blank
+      comment
+        Check if mo_ref is a List of Metaobjects
+      endcomment
+      if mo_ref.first != blank and mo_ref.size > 0
+        assign is_metaobject_list = false
+        for item in mo_ref
+          if item.desktop_image != blank or item.image != blank or item.desktop_banner != blank or item.banner != blank or item.file != blank
+            assign is_metaobject_list = true
+            break
+          endif
+        endfor
+
+        if is_metaobject_list
+          assign total_slides = mo_ref.size
+          assign slide_source = 'metaobject_list'
+        endif
+      endif
+
+      comment
+        Check if mo_ref is a Single Metaobject containing a list of images (e.g. mo_ref.images or mo_ref.desktop_images)
+      endcomment
+      if total_slides == 0
+        assign mo_images_list = mo_ref.images.value | default: mo_ref.desktop_images.value | default: mo_ref.banners.value | default: mo_ref.desktop_banners.value | default: mo_ref.banner_images.value | default: mo_ref.files.value
+        if mo_images_list != blank and mo_images_list.size > 0
+          assign total_slides = mo_images_list.size
+          assign slide_source = 'metaobject_single_images'
+        endif
+      endif
+    endif
+  endif
+
+  comment
+    Source 4: Shop Metaobjects (Global metaobjects pointing to product reference)
+  endcomment
+  if total_slides == 0 and is_product_page
+    assign global_mo_count = 0
+    if shop.metaobjects.product_banner != blank
+      for entry in shop.metaobjects.product_banner.values
+        if entry.product.value.handle == product.handle or entry.product.value.id == product.id
+          assign global_mo_count = global_mo_count | plus: 1
+        endif
+      endfor
+    elsif shop.metaobjects.product_banners != blank
+      for entry in shop.metaobjects.product_banners.values
+        if entry.product.value.handle == product.handle or entry.product.value.id == product.id
+          assign global_mo_count = global_mo_count | plus: 1
+        endif
+      endfor
+    elsif shop.metaobjects.banner_slide != blank
+      for entry in shop.metaobjects.banner_slide.values
+        if entry.product.value.handle == product.handle or entry.product.value.id == product.id
+          assign global_mo_count = global_mo_count | plus: 1
+        endif
+      endfor
+    endif
+
+    if global_mo_count > 0
+      assign total_slides = global_mo_count
+      assign slide_source = 'shop_metaobjects'
+    endif
+  endif
+
+  comment
+    Source 5: Numbered or Single Product Metafields
+  endcomment
+  if total_slides == 0 and is_product_page
+    assign m1 = product.metafields.custom.desktop_banner.value | default: product.metafields.custom.desktop_banner
+    if m1 == blank
+      assign m1 = product.metafields.custom.banner.value | default: product.metafields.custom.banner
+    endif
+    if m1 == blank
+      assign m1 = product.metafields.custom.banner_image.value | default: product.metafields.custom.banner_image
+    endif
+    if m1 == blank
+      assign m1 = product.metafields.custom.desktop_banner_image.value | default: product.metafields.custom.desktop_banner_image
+    endif
+
+    assign m2 = product.metafields.custom.desktop_banner_2.value | default: product.metafields.custom.desktop_banner_2
+    assign m3 = product.metafields.custom.desktop_banner_3.value | default: product.metafields.custom.desktop_banner_3
+    assign m4 = product.metafields.custom.desktop_banner_4.value | default: product.metafields.custom.desktop_banner_4
+    assign m5 = product.metafields.custom.desktop_banner_5.value | default: product.metafields.custom.desktop_banner_5
+
+    if m1 != blank
+      assign total_slides = 1
+      assign slide_source = 'meta_numbered'
+      if m2 != blank
+        assign total_slides = total_slides | plus: 1
+      endif
+      if m3 != blank
+        assign total_slides = total_slides | plus: 1
+      endif
+      if m4 != blank
+        assign total_slides = total_slides | plus: 1
+      endif
+      if m5 != blank
+        assign total_slides = total_slides | plus: 1
+      endif
+    endif
+  endif
+
+  comment
+    Source 6: Generic Customizer Blocks (blocks with no product specified)
+  endcomment
+  if total_slides == 0 and section.blocks.size > 0
+    assign generic_blocks_count = 0
+    for block in section.blocks
+      if block.type == 'product_banner' and block.settings.product == blank and block.settings.desktop_image != blank
+        assign generic_blocks_count = generic_blocks_count | plus: 1
+      endif
+    endfor
+    if generic_blocks_count > 0
+      assign total_slides = generic_blocks_count
+      assign slide_source = 'generic_blocks'
+    endif
+  endif
+
+  comment
+    Source 7: Section Settings Fallback
+  endcomment
+  if total_slides == 0
+    if section.settings.desktop_image != blank or section.settings.desktop_image_url != blank
+      assign total_slides = 1
+      assign slide_source = 'section_settings'
+    endif
+  endif
+
+  comment
+    Check Hide condition
+  endcomment
+  assign skip_section = false
+  if is_product_page and section.settings.hide_if_no_product_banner
+    if slide_source == 'generic_blocks' or slide_source == 'section_settings' or slide_source == 'none'
+      assign skip_section = true
+    endif
+  endif
+%}
+
+{% unless skip_section %}
+
+<section id="banner-{{ section.id }}" class="ayova-banner-section {% if section.settings.full_width %}ayova-banner-section--full{% else %}container{% endif %}" style="--p-top: {{ section.settings.padding_top }}px; --p-bottom: {{ section.settings.padding_bottom }}px; --m-top: {{ section.settings.margin_top }}px; --m-bottom: {{ section.settings.margin_bottom }}px;">
+  <div class="ayova-banner-box {% if section.settings.border_radius > 0 %}ayova-banner-box--rounded{% endif %}" style="--border-rad: {{ section.settings.border_radius }}px;">
+
+    {% assign is_slider = false %}
+    {% if section.settings.layout_mode == 'slider' %}
+      {% assign is_slider = true %}
+    {% endif %}
+
+    <div class="{% if is_slider %}ayova-banner-slider-container{% else %}ayova-banner-stack-container{% endif %}" 
+         style="--stack-gap: {{ section.settings.stack_gap | default: 16 }}px;"
+         {% if is_slider %}
+           data-autoplay="{{ section.settings.slider_autoplay }}" 
+           data-speed="{{ section.settings.slider_speed | default: 5 | times: 1000 }}" 
+           data-total-slides="{{ total_slides }}"
+         {% endif %}>
+      
+      <div class="{% if is_slider %}ayova-banner-track{% else %}ayova-banner-stack{% endif %}">
+
+        {% comment %} CASE 1: PRODUCT BLOCKS {% endcomment %}
+        {% if slide_source == 'product_blocks' %}
+          {% for block in section.blocks %}
+            {% if block.type == 'product_banner' and block.settings.product != blank %}
+              {% if block.settings.product.handle == product.handle or block.settings.product.id == product.id %}
+                {% assign s_desk = block.settings.desktop_image %}
+                {% assign s_mob = block.settings.mobile_image | default: s_desk %}
+                {% assign s_link = block.settings.banner_link | default: section.settings.banner_link %}
+                {% assign s_heading = block.settings.heading | default: section.settings.heading %}
+                {% assign s_subheading = block.settings.subheading | default: section.settings.subheading %}
+                {% assign s_badge = section.settings.badge_text %}
+                {% assign s_btn_text = block.settings.button_text | default: section.settings.button_1_text %}
+                {% assign s_btn_link = block.settings.button_link | default: section.settings.button_1_link %}
+                {% render 'banner-slide-item', s_desk: s_desk, s_mob: s_mob, s_link: s_link, s_heading: s_heading, s_subheading: s_subheading, s_badge: s_badge, s_btn_text: s_btn_text, s_btn_link: s_btn_link, section: section, forloop: forloop %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+
+        {% comment %} CASE 2A: LIST OF METAOBJECTS (Each entry = 1 slide) {% endcomment %}
+        {% elsif slide_source == 'metaobject_list' %}
+          {% for slide_item in mo_ref %}
+            {% assign s_desk = slide_item.desktop_image.value | default: slide_item.desktop_image | default: slide_item.image.value | default: slide_item.image | default: slide_item.desktop_banner.value | default: slide_item.desktop_banner | default: slide_item.banner.value | default: slide_item.banner | default: slide_item.file.value | default: slide_item.file %}
+            {% assign s_mob = slide_item.mobile_image.value | default: slide_item.mobile_image | default: slide_item.mobile_banner.value | default: slide_item.mobile_banner | default: s_desk %}
+            {% assign s_link = slide_item.link.value | default: slide_item.link | default: slide_item.banner_link.value | default: slide_item.banner_link | default: slide_item.url.value | default: slide_item.url | default: section.settings.banner_link %}
+            {% assign s_heading = slide_item.heading.value | default: slide_item.heading | default: slide_item.title.value | default: slide_item.title | default: section.settings.heading %}
+            {% assign s_subheading = slide_item.subheading.value | default: slide_item.subheading | default: slide_item.subtitle.value | default: slide_item.subtitle | default: section.settings.subheading %}
+            {% assign s_badge = section.settings.badge_text %}
+            {% assign s_btn_text = slide_item.button_text.value | default: slide_item.button_text | default: section.settings.button_1_text %}
+            {% assign s_btn_link = slide_item.button_link.value | default: slide_item.button_link | default: section.settings.button_1_link %}
+            {% render 'banner-slide-item', s_desk: s_desk, s_mob: s_mob, s_link: s_link, s_heading: s_heading, s_subheading: s_subheading, s_badge: s_badge, s_btn_text: s_btn_text, s_btn_link: s_btn_link, section: section, forloop: forloop %}
+          {% endfor %}
+
+        {% comment %} CASE 2B: SINGLE METAOBJECT WITH IMAGES LIST {% endcomment %}
+        {% elsif slide_source == 'metaobject_single_images' %}
+          {% assign mo_mob_list = mo_ref.mobile_images.value | default: mo_ref.mobile_banners.value %}
+          {% for img_item in mo_images_list %}
+            {% assign s_desk = img_item %}
+            {% assign s_mob = nil %}
+            {% if mo_mob_list != blank and mo_mob_list[forloop.index0] != blank %}
+              {% assign s_mob = mo_mob_list[forloop.index0] %}
+            {% else %}
+              {% assign s_mob = s_desk %}
+            {% endif %}
+            {% assign s_link = mo_ref.link.value | default: mo_ref.link | default: mo_ref.banner_link.value | default: mo_ref.banner_link | default: section.settings.banner_link %}
+            {% assign s_heading = mo_ref.heading.value | default: mo_ref.heading | default: section.settings.heading %}
+            {% assign s_subheading = mo_ref.subheading.value | default: mo_ref.subheading | default: section.settings.subheading %}
+            {% assign s_badge = section.settings.badge_text %}
+            {% assign s_btn_text = section.settings.button_1_text %}
+            {% assign s_btn_link = section.settings.button_1_link %}
+            {% render 'banner-slide-item', s_desk: s_desk, s_mob: s_mob, s_link: s_link, s_heading: s_heading, s_subheading: s_subheading, s_badge: s_badge, s_btn_text: s_btn_text, s_btn_link: s_btn_link, section: section, forloop: forloop %}
+          {% endfor %}
+
+        {% comment %} CASE 3: GLOBAL SHOP METAOBJECTS (linking to product) {% endcomment %}
+        {% elsif slide_source == 'shop_metaobjects' %}
+          {% if shop.metaobjects.product_banner != blank %}
+            {% for entry in shop.metaobjects.product_banner.values %}
+              {% if entry.product.value.handle == product.handle or entry.product.value.id == product.id %}
+                {% assign s_desk = entry.desktop_image.value | default: entry.desktop_image | default: entry.image.value | default: entry.image | default: entry.banner.value | default: entry.banner | default: entry.file.value | default: entry.file %}
+                {% assign s_mob = entry.mobile_image.value | default: entry.mobile_image | default: entry.mobile_banner.value | default: entry.mobile_banner | default: s_desk %}
+                {% assign s_link = entry.link.value | default: entry.link | default: entry.banner_link.value | default: entry.banner_link | default: entry.url.value | default: entry.url | default: section.settings.banner_link %}
+                {% assign s_heading = entry.heading.value | default: entry.heading | default: entry.title.value | default: entry.title | default: section.settings.heading %}
+                {% assign s_subheading = entry.subheading.value | default: entry.subheading | default: section.settings.subheading %}
+                {% assign s_badge = section.settings.badge_text %}
+                {% assign s_btn_text = entry.button_text.value | default: entry.button_text | default: section.settings.button_1_text %}
+                {% assign s_btn_link = entry.button_link.value | default: entry.button_link | default: section.settings.button_1_link %}
+                {% render 'banner-slide-item', s_desk: s_desk, s_mob: s_mob, s_link: s_link, s_heading: s_heading, s_subheading: s_subheading, s_badge: s_badge, s_btn_text: s_btn_text, s_btn_link: s_btn_link, section: section, forloop: forloop %}
+              {% endif %}
+            {% endfor %}
+          {% elsif shop.metaobjects.product_banners != blank %}
+            {% for entry in shop.metaobjects.product_banners.values %}
+              {% if entry.product.value.handle == product.handle or entry.product.value.id == product.id %}
+                {% assign s_desk = entry.desktop_image.value | default: entry.desktop_image | default: entry.image.value | default: entry.image | default: entry.banner.value | default: entry.banner | default: entry.file.value | default: entry.file %}
+                {% assign s_mob = entry.mobile_image.value | default: entry.mobile_image | default: entry.mobile_banner.value | default: entry.mobile_banner | default: s_desk %}
+                {% assign s_link = entry.link.value | default: entry.link | default: entry.banner_link.value | default: entry.banner_link | default: entry.url.value | default: entry.url | default: section.settings.banner_link %}
+                {% assign s_heading = entry.heading.value | default: entry.heading | default: entry.title.value | default: entry.title | default: section.settings.heading %}
+                {% assign s_subheading = entry.subheading.value | default: entry.subheading | default: section.settings.subheading %}
+                {% assign s_badge = section.settings.badge_text %}
+                {% assign s_btn_text = entry.button_text.value | default: entry.button_text | default: section.settings.button_1_text %}
+                {% assign s_btn_link = entry.button_link.value | default: entry.button_link | default: section.settings.button_1_link %}
+                {% render 'banner-slide-item', s_desk: s_desk, s_mob: s_mob, s_link: s_link, s_heading: s_heading, s_subheading: s_subheading, s_badge: s_badge, s_btn_text: s_btn_text, s_btn_link: s_btn_link, section: section, forloop: forloop %}
+              {% endif %}
+            {% endfor %}
+          {% elsif shop.metaobjects.banner_slide != blank %}
+            {% for entry in shop.metaobjects.banner_slide.values %}
+              {% if entry.product.value.handle == product.handle or entry.product.value.id == product.id %}
+                {% assign s_desk = entry.desktop_image.value | default: entry.desktop_image | default: entry.image.value | default: entry.image | default: entry.banner.value | default: entry.banner | default: entry.file.value | default: entry.file %}
+                {% assign s_mob = entry.mobile_image.value | default: entry.mobile_image | default: entry.mobile_banner.value | default: entry.mobile_banner | default: s_desk %}
+                {% assign s_link = entry.link.value | default: entry.link | default: entry.banner_link.value | default: entry.banner_link | default: entry.url.value | default: entry.url | default: section.settings.banner_link %}
+                {% assign s_heading = entry.heading.value | default: entry.heading | default: entry.title.value | default: entry.title | default: section.settings.heading %}
+                {% assign s_subheading = entry.subheading.value | default: entry.subheading | default: section.settings.subheading %}
+                {% assign s_badge = section.settings.badge_text %}
+                {% assign s_btn_text = entry.button_text.value | default: entry.button_text | default: section.settings.button_1_text %}
+                {% assign s_btn_link = entry.button_link.value | default: entry.button_link | default: section.settings.button_1_link %}
+                {% render 'banner-slide-item', s_desk: s_desk, s_mob: s_mob, s_link: s_link, s_heading: s_heading, s_subheading: s_subheading, s_badge: s_badge, s_btn_text: s_btn_text, s_btn_link: s_btn_link, section: section, forloop: forloop %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+
+        {% comment %} CASE 4: DIRECT METAFIELD LIST OF FILES {% endcomment %}
+        {% elsif slide_source == 'meta_list' %}
+          {% assign mob_list = product.metafields.custom.mobile_banners.value | default: product.metafields.custom.banners_mobile.value %}
+          {% for img_item in file_list %}
+            {% assign s_desk = img_item %}
+            {% assign s_mob = nil %}
+            {% if mob_list != blank and mob_list[forloop.index0] != blank %}
+              {% assign s_mob = mob_list[forloop.index0] %}
+            {% else %}
+              {% assign s_mob = s_desk %}
+            {% endif %}
+            {% assign s_link = section.settings.banner_link %}
+            {% assign s_heading = section.settings.heading %}
+            {% assign s_subheading = section.settings.subheading %}
+            {% assign s_badge = section.settings.badge_text %}
+            {% assign s_btn_text = section.settings.button_1_text %}
+            {% assign s_btn_link = section.settings.button_1_link %}
+            {% render 'banner-slide-item', s_desk: s_desk, s_mob: s_mob, s_link: s_link, s_heading: s_heading, s_subheading: s_subheading, s_badge: s_badge, s_btn_text: s_btn_text, s_btn_link: s_btn_link, section: section, forloop: forloop %}
+          {% endfor %}
+
+        {% comment %} CASE 5: NUMBERED METAFIELDS {% endcomment %}
+        {% elsif slide_source == 'meta_numbered' %}
+          {% assign mob_1 = product.metafields.custom.mobile_banner.value | default: product.metafields.custom.mobile_banner %}
+          {% assign s_mob_1 = mob_1 | default: m1 %}
+          {% render 'banner-slide-item', s_desk: m1, s_mob: s_mob_1, s_link: section.settings.banner_link, s_heading: section.settings.heading, s_subheading: section.settings.subheading, s_badge: section.settings.badge_text, s_btn_text: section.settings.button_1_text, s_btn_link: section.settings.button_1_link, section: section, is_first: true %}
+
+          {% if m2 != blank %}
+            {% assign mob_2 = product.metafields.custom.mobile_banner_2.value | default: product.metafields.custom.mobile_banner_2 %}
+            {% assign s_mob_2 = mob_2 | default: m2 %}
+            {% render 'banner-slide-item', s_desk: m2, s_mob: s_mob_2, s_link: section.settings.banner_link, s_heading: section.settings.heading, s_subheading: section.settings.subheading, s_badge: section.settings.badge_text, s_btn_text: section.settings.button_1_text, s_btn_link: section.settings.button_1_link, section: section %}
+          {% endif %}
+
+          {% if m3 != blank %}
+            {% assign mob_3 = product.metafields.custom.mobile_banner_3.value | default: product.metafields.custom.mobile_banner_3 %}
+            {% assign s_mob_3 = mob_3 | default: m3 %}
+            {% render 'banner-slide-item', s_desk: m3, s_mob: s_mob_3, s_link: section.settings.banner_link, s_heading: section.settings.heading, s_subheading: section.settings.subheading, s_badge: section.settings.badge_text, s_btn_text: section.settings.button_1_text, s_btn_link: section.settings.button_1_link, section: section %}
+          {% endif %}
+
+          {% if m4 != blank %}
+            {% assign mob_4 = product.metafields.custom.mobile_banner_4.value | default: product.metafields.custom.mobile_banner_4 %}
+            {% assign s_mob_4 = mob_4 | default: m4 %}
+            {% render 'banner-slide-item', s_desk: m4, s_mob: s_mob_4, s_link: section.settings.banner_link, s_heading: section.settings.heading, s_subheading: section.settings.subheading, s_badge: section.settings.badge_text, s_btn_text: section.settings.button_1_text, s_btn_link: section.settings.button_1_link, section: section %}
+          {% endif %}
+
+          {% if m5 != blank %}
+            {% assign mob_5 = product.metafields.custom.mobile_banner_5.value | default: product.metafields.custom.mobile_banner_5 %}
+            {% assign s_mob_5 = mob_5 | default: m5 %}
+            {% render 'banner-slide-item', s_desk: m5, s_mob: s_mob_5, s_link: section.settings.banner_link, s_heading: section.settings.heading, s_subheading: section.settings.subheading, s_badge: section.settings.badge_text, s_btn_text: section.settings.button_1_text, s_btn_link: section.settings.button_1_link, section: section %}
+          {% endif %}
+
+        {% comment %} CASE 6: GENERIC BLOCKS {% endcomment %}
+        {% elsif slide_source == 'generic_blocks' %}
+          {% for block in section.blocks %}
+            {% if block.type == 'product_banner' and block.settings.product == blank and block.settings.desktop_image != blank %}
+              {% assign s_desk = block.settings.desktop_image %}
+              {% assign s_mob = block.settings.mobile_image | default: s_desk %}
+              {% assign s_link = block.settings.banner_link | default: section.settings.banner_link %}
+              {% assign s_heading = block.settings.heading | default: section.settings.heading %}
+              {% assign s_subheading = block.settings.subheading | default: section.settings.subheading %}
+              {% assign s_badge = section.settings.badge_text %}
+              {% assign s_btn_text = block.settings.button_text | default: section.settings.button_1_text %}
+              {% assign s_btn_link = block.settings.button_link | default: section.settings.button_1_link %}
+              {% render 'banner-slide-item', s_desk: s_desk, s_mob: s_mob, s_link: s_link, s_heading: s_heading, s_subheading: s_subheading, s_badge: s_badge, s_btn_text: s_btn_text, s_btn_link: s_btn_link, section: section, forloop: forloop %}
+            {% endif %}
+          {% endfor %}
+
+        {% comment %} CASE 7: SECTION SETTINGS FALLBACK {% endcomment %}
+        {% elsif slide_source == 'section_settings' %}
+          {% assign s_desk = section.settings.desktop_image %}
+          {% assign s_mob = section.settings.mobile_image | default: s_desk %}
+          {% assign s_desk_url = section.settings.desktop_image_url %}
+          {% assign s_mob_url = section.settings.mobile_image_url | default: s_desk_url %}
+          {% assign s_link = section.settings.banner_link %}
+          {% assign s_heading = section.settings.heading %}
+          {% assign s_subheading = section.settings.subheading %}
+          {% assign s_badge = section.settings.badge_text %}
+          {% assign s_btn_text = section.settings.button_1_text %}
+          {% assign s_btn_link = section.settings.button_1_link %}
+          {% render 'banner-slide-item', s_desk: s_desk, s_mob: s_mob, s_desk_url: s_desk_url, s_mob_url: s_mob_url, s_link: s_link, s_heading: s_heading, s_subheading: s_subheading, s_badge: s_badge, s_btn_text: s_btn_text, s_btn_link: s_btn_link, section: section, is_first: true %}
+
+        {% else %}
+          <div class="ayova-banner-slide active">
+            <div class="ayova-banner-media-container height-desk-{{ section.settings.desktop_height }} height-mob-{{ section.settings.mobile_height }}">
+              <div class="ayova-banner-placeholder">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>Upload Banners in Metaobjects or Theme Editor Blocks</span>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+      </div>
+
+      {% comment %} Slider Controls (when in slider mode and multiple slides exist) {% endcomment %}
+      {% if is_slider and total_slides > 1 %}
+        {% if section.settings.slider_show_arrows %}
+          <button type="button" class="ayova-slider-btn ayova-slider-prev" aria-label="Previous banner">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="ayova-slider-btn ayova-slider-next" aria-label="Next banner">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        {% endif %}
+
+        {% if section.settings.slider_show_dots %}
+          <div class="ayova-slider-dots">
+            {% for i in (1..total_slides) %}
+              <button type="button" class="ayova-slider-dot {% if forloop.first %}active{% endif %}" data-slide-index="{{ forloop.index0 }}" aria-label="Go to banner slide {{ forloop.index }}"></button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+
+    </div>
+
+  </div>
+</section>
+{% endunless %}
+
+<style>
+  #banner-{{ section.id }} {
+    padding-top: var(--p-top, 0px);
+    padding-bottom: var(--p-bottom, 0px);
+    margin-top: var(--m-top, 8px);
+    margin-bottom: var(--m-bottom, 10px);
+  }
+
+  @media (max-width: 768px) {
+    #banner-{{ section.id }} {
+      margin-top: var(--m-top, 4px) !important;
+      margin-bottom: var(--m-bottom, 6px) !important;
+    }
+    .ayova-banner-stack {
+      gap: var(--stack-gap, 16px) !important;
+    }
+  }
+
+  .ayova-banner-section--full {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .ayova-banner-box {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .ayova-banner-box--rounded {
+    border-radius: var(--border-rad, 16px);
+  }
+
+  /* Vertical Stack Layout (One below another with gap) */
+  .ayova-banner-stack-container {
+    position: relative;
+    width: 100%;
+  }
+
+  .ayova-banner-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-gap, 16px);
+    width: 100%;
+  }
+
+  .ayova-banner-stack .ayova-banner-slide {
+    width: 100%;
+    max-width: 100%;
+    flex: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ayova-banner-stack .ayova-banner-media-container {
+    width: 100%;
+    position: relative;
+  }
+
+  .ayova-banner-stack .ayova-banner-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+
+  /* Slider Container & Track */
+  .ayova-banner-slider-container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    /* Allow vertical page scroll while swiping horizontally */
+    touch-action: pan-y;
+  }
+
+  .ayova-banner-track {
+    display: flex;
+    width: 100%;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+    /* Smooth momentum on iOS */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ayova-banner-slider-container .ayova-banner-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    position: relative;
+  }
+
+  .ayova-banner-clickable-wrap {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .ayova-banner-media-container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f6f4;
+  }
+
+  /* Desktop Heights */
+  .height-desk-adapt { height: auto; }
+  .height-desk-small { height: 380px; }
+  .height-desk-medium { height: 520px; }
+  .height-desk-large { height: 680px; }
+  .height-desk-full { height: 100vh; min-height: 500px; }
+
+  /* Mobile Heights */
+  @media (max-width: 749px) {
+    .height-mob-adapt { height: auto !important; }
+    .height-mob-small { height: 280px !important; }
+    .height-mob-medium { height: 400px !important; }
+    .height-mob-large { height: 520px !important; }
+    .height-mob-square { aspect-ratio: 1 / 1 !important; height: auto !important; }
+    .height-mob-portrait { aspect-ratio: 4 / 5 !important; height: auto !important; }
+    .height-mob-full { height: 100vh !important; min-height: 400px !important; }
+  }
+
+  .ayova-banner-picture {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .ayova-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .height-desk-adapt .ayova-banner-img {
+    height: auto;
+    object-fit: contain;
+  }
+
+  @media (max-width: 749px) {
+    .height-mob-adapt .ayova-banner-img {
+      height: auto !important;
+      object-fit: contain !important;
+    }
+  }
+
+  .ayova-banner-clickable-wrap:hover .ayova-banner-img {
+    transform: scale(1.02);
+  }
+
+  /* Placeholder */
+  .ayova-banner-placeholder {
+    width: 100%;
+    min-height: 350px;
+    background: #E8ECE9;
+    color: #4A6357;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Overlay */
+  .ayova-banner-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Content Overlay */
+  .ayova-banner-content-wrapper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    display: flex;
+    padding: 48px;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+
+  @media (max-width: 749px) {
+    .ayova-banner-content-wrapper {
+      padding: 24px 20px;
+    }
+  }
+
+  .ayova-banner-content-inner {
+    max-width: 620px;
+    pointer-events: auto;
+  }
+
+  .pos-top-left { align-items: flex-start; justify-content: flex-start; }
+  .pos-top-center { align-items: flex-start; justify-content: center; }
+  .pos-top-right { align-items: flex-start; justify-content: flex-end; }
+  .pos-middle-left { align-items: center; justify-content: flex-start; }
+  .pos-middle-center { align-items: center; justify-content: center; }
+  .pos-middle-right { align-items: center; justify-content: flex-end; }
+  .pos-bottom-left { align-items: flex-end; justify-content: flex-start; }
+  .pos-bottom-center { align-items: flex-end; justify-content: center; }
+  .pos-bottom-right { align-items: flex-end; justify-content: flex-end; }
+
+  .text-left { text-align: left; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+
+  .ayova-banner-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 50px;
+    margin-bottom: 16px;
+  }
+
+  .ayova-banner-heading {
+    font-family: var(--font-heading, 'Montserrat', sans-serif);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0 0 16px 0;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  }
+
+  .ayova-banner-heading.size-small { font-size: clamp(24px, 3vw, 32px); }
+  .ayova-banner-heading.size-medium { font-size: clamp(28px, 4.2vw, 46px); }
+  .ayova-banner-heading.size-large { font-size: clamp(34px, 5.5vw, 60px); }
+  .ayova-banner-heading.size-xlarge { font-size: clamp(40px, 6.8vw, 76px); }
+
+  .ayova-banner-subheading {
+    font-size: clamp(14px, 1.4vw, 18px);
+    line-height: 1.55;
+    margin: 0 0 24px 0;
+    opacity: 0.95;
+    font-weight: 500;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  .ayova-banner-buttons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .text-center .ayova-banner-buttons { justify-content: center; }
+  .text-right .ayova-banner-buttons { justify-content: flex-end; }
+
+  .btn-banner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    cursor: pointer;
+  }
+
+  .btn-banner--primary {
+    background: #D96C3F;
+    color: #FFFFFF;
+    border: 2px solid #D96C3F;
+  }
+  .btn-banner--primary:hover {
+    background: #c3592d;
+    border-color: #c3592d;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(217, 108, 63, 0.35);
+  }
+
+  .btn-banner--secondary {
+    background: #173E34;
+    color: #FFFFFF;
+    border: 2px solid #173E34;
+  }
+  .btn-banner--secondary:hover {
+    background: #102d26;
+    border-color: #102d26;
+    transform: translateY(-2px);
+  }
+
+  .btn-banner--white {
+    background: #FFFFFF;
+    color: #173E34;
+    border: 2px solid #FFFFFF;
+  }
+  .btn-banner--white:hover {
+    background: #F4F6F4;
+    border-color: #F4F6F4;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-banner--outline {
+    background: transparent;
+    color: inherit;
+    border: 2px solid currentColor;
+  }
+  .btn-banner--outline:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+  }
+
+  /* Glassmorphic Navigation Arrows */
+  .ayova-slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    color: #173E34;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  }
+
+  .ayova-slider-btn:hover {
+    background: #FFFFFF;
+    color: #D96C3F;
+    transform: translateY(-50%) scale(1.08);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  }
+
+  .ayova-slider-prev { left: 16px; }
+  .ayova-slider-next { right: 16px; }
+
+  @media (max-width: 749px) {
+    .ayova-slider-btn {
+      width: 36px;
+      height: 36px;
+    }
+    .ayova-slider-prev { left: 10px; }
+    .ayova-slider-next { right: 10px; }
+  }
+
+  /* Modern Dots Navigation */
+  .ayova-slider-dots {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+    padding: 6px 12px;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-radius: 50px;
+  }
+
+  .ayova-slider-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50px;
+    background: rgba(255, 255, 255, 0.55);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .ayova-slider-dot.active {
+    width: 24px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+</style>
+
+<script>
+  (function() {
+    function initBannerSlider(container) {
+      if (!container || container.dataset.sliderInitialized) return;
+      container.dataset.sliderInitialized = 'true';
+
+      const track = container.querySelector('.ayova-banner-track');
+      const slides = container.querySelectorAll('.ayova-banner-slide');
+      const prevBtn = container.querySelector('.ayova-slider-prev');
+      const nextBtn = container.querySelector('.ayova-slider-next');
+      const dots = container.querySelectorAll('.ayova-slider-dot');
+      
+      const total = slides.length;
+      if (total <= 1) return;
+
+      let currentIndex = 0;
+      let autoplayTimer = null;
+      const isAutoplay = container.dataset.autoplay === 'true';
+      const autoplaySpeed = parseInt(container.dataset.speed, 10) || 5000;
+
+      function updateSlide(index) {
+        if (index < 0) {
+          currentIndex = total - 1;
+        } else if (index >= total) {
+          currentIndex = 0;
+        } else {
+          currentIndex = index;
+        }
+
+        if (track) {
+          track.style.transform = 'translateX(-' + (currentIndex * 100) + '%)';
+        }
+
+        slides.forEach(function(slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add('active');
+          } else {
+            slide.classList.remove('active');
+          }
+        });
+
+        dots.forEach(function(dot, idx) {
+          if (idx === currentIndex) {
+            dot.classList.add('active');
+          } else {
+            dot.classList.remove('active');
+          }
+        });
+      }
+
+      function nextSlide() {
+        updateSlide(currentIndex + 1);
+      }
+
+      function prevSlide() {
+        updateSlide(currentIndex - 1);
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          nextSlide();
+          resetAutoplay();
+        });
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          prevSlide();
+          resetAutoplay();
+        });
+      }
+
+      dots.forEach(function(dot) {
+        dot.addEventListener('click', function(e) {
+          e.preventDefault();
+          const targetIndex = parseInt(this.dataset.slideIndex, 10);
+          updateSlide(targetIndex);
+          resetAutoplay();
+        });
+      });
+
+      // Touch / Swipe Gesture Support
+      let touchStartX = 0;
+      let touchEndX = 0;
+      let touchStartTime = 0;
+
+      container.addEventListener('touchstart', function(e) {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartTime = Date.now();
+        // Disable transition for live drag feedback
+        if (track) track.style.transition = 'none';
+      }, { passive: true });
+
+      container.addEventListener('touchmove', function(e) {
+        if (!track) return;
+        const diffX = e.changedTouches[0].clientX - touchStartX;
+        const baseTranslate = -(currentIndex * 100);
+        const dragPercent = (diffX / container.offsetWidth) * 100;
+        let newPos = baseTranslate + dragPercent;
+
+        // At edges: allow rubber-band overscroll (1/4 resistance) so user
+        // feels the loop is about to happen — no hard wall
+        const atStart = currentIndex === 0 && diffX > 0;
+        const atEnd   = currentIndex === total - 1 && diffX < 0;
+        if (atStart || atEnd) {
+          // Rubber-band: only move 25% of actual finger distance
+          newPos = baseTranslate + (dragPercent * 0.25);
+        }
+
+        track.style.transform = 'translateX(' + newPos + '%)';
+      }, { passive: true });
+
+      container.addEventListener('touchend', function(e) {
+        touchEndX = e.changedTouches[0].clientX;
+        // Restore smooth transition
+        if (track) track.style.transition = 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)';
+        handleSwipe();
+      }, { passive: true });
+
+      function handleSwipe() {
+        const diff = touchEndX - touchStartX;
+        const elapsed = Date.now() - touchStartTime;
+        // Trigger on 40px drag OR fast flick (< 250ms)
+        if (Math.abs(diff) > 40 || (Math.abs(diff) > 15 && elapsed < 250)) {
+          if (diff < 0) {
+            // Swiped left → next (wraps last → first)
+            nextSlide();
+          } else {
+            // Swiped right → prev (wraps first → last)
+            prevSlide();
+          }
+          resetAutoplay();
+        } else {
+          // Snap back to current slide if threshold not met
+          updateSlide(currentIndex);
+        }
+      }
+
+      // Autoplay with hover pause
+      function startAutoplay() {
+        if (!isAutoplay || total <= 1) return;
+        stopAutoplay();
+        autoplayTimer = setInterval(nextSlide, autoplaySpeed);
+      }
+
+      function stopAutoplay() {
+        if (autoplayTimer) {
+          clearInterval(autoplayTimer);
+          autoplayTimer = null;
+        }
+      }
+
+      function resetAutoplay() {
+        stopAutoplay();
+        startAutoplay();
+      }
+
+      container.addEventListener('mouseenter', stopAutoplay);
+      container.addEventListener('mouseleave', startAutoplay);
+
+      startAutoplay();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.ayova-banner-slider-container').forEach(initBannerSlider);
+    });
+
+    // Re-init on Shopify theme customizer events
+    document.addEventListener('shopify:section:load', function(e) {
+      const container = e.target.querySelector('.ayova-banner-slider-container');
+      if (container) initBannerSlider(container);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Responsive Banner Slider",
+  "tag": "section",
+  "class": "section-responsive-banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Metaobject & Metafield Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_product_metafields",
+      "label": "Auto-detect Metaobjects & Metafields",
+      "default": true,
+      "info": "Automatically detects product metaobjects or metafield banner lists."
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_if_no_product_banner",
+      "label": "Hide if no product banner assigned",
+      "default": false,
+      "info": "On product pages, only show if this product has its own custom banners."
+    },
+    {
+      "type": "header",
+      "content": "Banner Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout_mode",
+      "label": "Multiple Banners Layout",
+      "options": [
+        { "value": "stack", "label": "Vertical Stack (One below another)" },
+        { "value": "slider", "label": "Interactive Carousel / Slider" }
+      ],
+      "default": "stack",
+      "info": "Display multiple banners stacked one below another with a gap, or as a slider."
+    },
+    {
+      "type": "range",
+      "id": "stack_gap",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap Between Banners",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Carousel / Slider Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "slider_autoplay",
+      "label": "Enable Autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "slider_speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Autoplay Speed (seconds)",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "slider_show_arrows",
+      "label": "Show Navigation Arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "slider_show_dots",
+      "label": "Show Navigation Dots",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Default Images (Fallback)"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop Banner Image",
+      "info": "Recommended: 1920 x 650px."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile Banner Image (Optional)",
+      "info": "Recommended: 750 x 850px. Falls back to desktop image if blank."
+    },
+    {
+      "type": "text",
+      "id": "desktop_image_url",
+      "label": "Desktop Image URL (Fallback)"
+    },
+    {
+      "type": "text",
+      "id": "mobile_image_url",
+      "label": "Mobile Image URL (Fallback)"
+    },
+    {
+      "type": "header",
+      "content": "Dimensions & Height"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full Width (Edge-to-Edge)",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "desktop_height",
+      "label": "Desktop Height",
+      "options": [
+        { "value": "adapt", "label": "Adapt to Image (Natural aspect ratio)" },
+        { "value": "small", "label": "Small (380px)" },
+        { "value": "medium", "label": "Medium (520px)" },
+        { "value": "large", "label": "Large (680px)" },
+        { "value": "full", "label": "Full Screen (100vh)" }
+      ],
+      "default": "adapt"
+    },
+    {
+      "type": "select",
+      "id": "mobile_height",
+      "label": "Mobile Height",
+      "options": [
+        { "value": "adapt", "label": "Adapt to Image (Natural aspect ratio)" },
+        { "value": "small", "label": "Small (280px)" },
+        { "value": "medium", "label": "Medium (400px)" },
+        { "value": "large", "label": "Large (520px)" },
+        { "value": "square", "label": "Square (1:1 Aspect Ratio)" },
+        { "value": "portrait", "label": "Portrait (4:5 Aspect Ratio)" },
+        { "value": "full", "label": "Full Screen (100vh)" }
+      ],
+      "default": "adapt"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Banner Border Radius",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Entire Banner Link (Fallback)"
+    },
+    {
+      "type": "url",
+      "id": "banner_link",
+      "label": "Banner Link URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_in_new_tab",
+      "label": "Open link in new tab",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Optional Overlay Content"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge / Sub-tag"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading Text"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "xlarge", "label": "Extra Large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading / Description"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content Position (Desktop)",
+      "options": [
+        { "value": "top-left", "label": "Top Left" },
+        { "value": "top-center", "label": "Top Center" },
+        { "value": "top-right", "label": "Top Right" },
+        { "value": "middle-left", "label": "Middle Left" },
+        { "value": "middle-center", "label": "Center" },
+        { "value": "middle-right", "label": "Middle Right" },
+        { "value": "bottom-left", "label": "Bottom Left" },
+        { "value": "bottom-center", "label": "Bottom Center" },
+        { "value": "bottom-right", "label": "Bottom Right" }
+      ],
+      "default": "middle-center"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Overlay Tint"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay Dark Tint Opacity",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay Color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "button_1_text",
+      "label": "Primary Button Text"
+    },
+    {
+      "type": "url",
+      "id": "button_1_link",
+      "label": "Primary Button Link"
+    },
+    {
+      "type": "select",
+      "id": "button_1_style",
+      "label": "Primary Button Style",
+      "options": [
+        { "value": "primary", "label": "Terracotta (Brand Accent)" },
+        { "value": "secondary", "label": "Forest Green (Dark)" },
+        { "value": "white", "label": "White Pill" },
+        { "value": "outline", "label": "Outline" }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "text",
+      "id": "button_2_text",
+      "label": "Secondary Button Text"
+    },
+    {
+      "type": "url",
+      "id": "button_2_link",
+      "label": "Secondary Button Link"
+    },
+    {
+      "type": "select",
+      "id": "button_2_style",
+      "label": "Secondary Button Style",
+      "options": [
+        { "value": "primary", "label": "Terracotta (Brand Accent)" },
+        { "value": "secondary", "label": "Forest Green (Dark)" },
+        { "value": "white", "label": "White Pill" },
+        { "value": "outline", "label": "Outline" }
+      ],
+      "default": "outline"
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Spacing (Margin)",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Spacing (Margin)",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Internal Top Padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Internal Bottom Padding",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_banner",
+      "name": "Banner Slide",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select Product",
+          "info": "Leave blank to display on all products/pages."
+        },
+        {
+          "type": "image_picker",
+          "id": "desktop_image",
+          "label": "Desktop Banner Image",
+          "info": "Recommended: 1920 x 600px."
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile Banner Image (Optional)",
+          "info": "Recommended: 750 x 850px. Falls back to desktop image."
+        },
+        {
+          "type": "url",
+          "id": "banner_link",
+          "label": "Banner Link URL (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Slide Heading (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Slide Subheading (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Slide Button Text (Optional)"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Slide Button Link (Optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Responsive Banner Slider",
+      "settings": {
+        "full_width": true,
+        "desktop_height": "adapt",
+        "mobile_height": "adapt",
+        "slider_autoplay": true,
+        "slider_speed": 5,
+        "slider_show_arrows": true,
+        "slider_show_dots": true
+      }
+    }
+  ]
+}
+{% endschema %}

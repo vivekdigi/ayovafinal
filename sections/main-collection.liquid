@@ -1,0 +1,1769 @@
+{% comment %}
+  AYOVA MAIN SHOP / COLLECTION SECTION WITH FILTERS & PAGINATION
+  Figma Spec: Category Banner, Sidebar Filters (Wellness Goals, Price, Stock), Sort, Grid, and Pagination
+{% endcomment %}
+
+<div class="section-padding collection-page">
+  <div class="container">
+    
+    <!-- Collection Banner Header (Hidden as requested) -->
+    <div class="collection-banner" style="display: none !important;">
+      <div class="banner-content">
+        <span class="badge badge-category">AYUSH & ISO CERTIFIED FORMULATIONS</span>
+        <h1 class="collection-title">{{ collection.title | default: "All Ayurvedic Products" }}</h1>
+        <p class="collection-desc">{{ collection.description | default: "Explore doctor-backed Ayurvedic supplements formulated for daily wellness, liver care, PCOS management, and immunity." }}</p>
+      </div>
+    </div>
+
+    <!-- Collection Layout: Filter Sidebar + Product Grid -->
+    <div class="collection-layout">
+      
+      <!-- Sidebar Filters -->
+      <aside class="collection-filters" id="CollectionFiltersAside">
+        <!-- Top Drag Handle (Mobile only) -->
+        <div class="mobile-filter-drag-handle"></div>
+
+        <!-- Mobile Popup Header (Mobile only) -->
+        <div class="mobile-filter-modal-header">
+          <div class="mobile-filter-modal-title-wrap">
+            <h3 class="mobile-filter-modal-title">Filters</h3>
+            <span class="mobile-filter-modal-count" id="MobileModalCount">{{ collection.products_count }} products</span>
+          </div>
+          <button type="button" class="mobile-filter-close-btn" id="MobileFilterCloseBtn" aria-label="Close filters">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="collection-filters-scroll-body">
+          <form class="filter-form" id="CollectionFiltersForm">
+            <div class="filter-header desktop-filter-header">
+              <h3 class="filter-heading">Filters</h3>
+              <a href="/collections/all" class="clear-filters-btn" style="text-decoration:none;">Clear All</a>
+            </div>
+
+            <!-- Mobile Sort By (Popup only for mobile) -->
+            <div class="filter-group mobile-sort-filter-group">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h4 class="filter-title">Sort by</h4>
+                {% if collection.sort_by == 'price-ascending' or collection.sort_by == 'price-descending' %}
+                  <button type="button" class="clear-filters-btn mobile-sort-clear-btn" id="MobileSortClearBtn" style="background:none; border:none; padding:0; font-size:0.75rem; color:var(--color-terracotta, #C05621); cursor:pointer;">Clear</button>
+                {% endif %}
+              </div>
+              <div class="mobile-sort-select-wrapper">
+                {% assign current_sort = collection.sort_by | default: '' %}
+                <select class="mobile-sort-select" id="mobile-sort-select" name="sort_by">
+                  <option value="" {% if current_sort != 'price-ascending' and current_sort != 'price-descending' %}selected{% endif %} disabled>Sort by Price</option>
+                  <option value="price-ascending" {% if current_sort == 'price-ascending' %}selected{% endif %}>Price: Low to High</option>
+                  <option value="price-descending" {% if current_sort == 'price-descending' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+                <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </div>
+            </div>
+          
+          <!-- Price Filter (Moved to Top) -->
+          {% for filter in collection.filters %}
+            {% if filter.type == 'price_range' %}
+              {% assign max_price = filter.range_max | divided_by: 100.0 | ceil %}
+              {% if max_price == 0 %}{% assign max_price = 1000 %}{% endif %}
+              
+              {% assign current_min = 0 %}
+              {% if filter.min_value.value %}
+                {% assign current_min = filter.min_value.value | divided_by: 100.0 | floor %}
+              {% endif %}
+              
+              {% assign current_max = max_price %}
+              {% if filter.max_value.value %}
+                {% assign current_max = filter.max_value.value | divided_by: 100.0 | ceil %}
+              {% endif %}
+              
+              <div class="filter-group">
+                <h4 class="filter-title" style="margin-bottom: 6px;">{{ filter.label }}</h4>
+                <div class="price-corners-row">
+                  <span class="price-corner-pill">Rs. <span class="price-min-display">{{ current_min }}</span></span>
+                  <span class="price-corner-pill">Rs. <span class="price-max-display">{{ current_max }}</span></span>
+                </div>
+
+                <div class="price-slider-container">
+                  <div class="price-slider-track">
+                    <div class="price-slider-progress" id="priceSliderProgress" style="left: {{ current_min | times: 100.0 | divided_by: max_price }}%; right: {{ max_price | minus: current_max | times: 100.0 | divided_by: max_price }}%;"></div>
+                  </div>
+                  <input type="range" class="price-range-slider min-slider" min="0" max="{{ max_price }}" value="{{ current_min }}" step="1" aria-label="Minimum price">
+                  <input type="range" class="price-range-slider max-slider" min="0" max="{{ max_price }}" value="{{ current_max }}" step="1" aria-label="Maximum price">
+                </div>
+
+                <!-- Hidden inputs for form submission -->
+                <input type="hidden" 
+                       name="{{ filter.min_value.param_name }}" 
+                       id="Filter-{{ filter.label | escape }}-GTE"
+                       value="{% if filter.min_value.value %}{{ current_min }}{% endif %}"
+                       class="filter-price-input price-input-min">
+                <input type="hidden" 
+                       name="{{ filter.max_value.param_name }}" 
+                       id="Filter-{{ filter.label | escape }}-LTE"
+                       value="{% if filter.max_value.value %}{{ current_max }}{% endif %}"
+                       class="filter-price-input price-input-max">
+              </div>
+            {% endif %}
+          {% endfor %}
+
+          <!-- Categories List (Custom Fallback for Collections) -->
+          <div class="filter-group">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h4 class="filter-title">Categories</h4>
+              {% if collection.handle != 'all' %}
+                <a href="/collections/all" class="clear-filters-btn" style="text-decoration:none; font-size:0.75rem;">Clear</a>
+              {% endif %}
+            </div>
+
+            {% for c in collections %}
+              {% if c.all_products_count > 0 and c.handle != 'all' and c.handle != 'frontpage' and c.title != 'All products' %}
+                <label class="filter-label" style="cursor:pointer;">
+                  <input type="checkbox" class="filter-input-chk custom-cat-link" data-url="{% if collection.handle == c.handle %}/collections/all{% else %}{{ c.url }}{% endif %}" {% if collection.handle == c.handle %}checked{% endif %}>
+                  {{ c.title }} ({{ c.all_products_count }})
+                </label>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          {% comment %}
+          Tags and In-stock (Availability) filters hidden as requested — only Price Range and Categories will show.
+          {% if collection.all_tags.size > 0 %}
+            <div class="filter-group">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h4 class="filter-title">Tags</h4>
+                {% if current_tags %}
+                  <button type="button" class="clear-filters-btn" style="font-size:0.75rem;" onclick="document.querySelectorAll('.custom-tag-checkbox').forEach(i=>i.checked=false); document.getElementById('CollectionFiltersForm').dispatchEvent(new Event('change'));">Clear</button>
+                {% endif %}
+              </div>
+              {% for tag in collection.all_tags %}
+                <label class="filter-label">
+                  <input type="checkbox" class="filter-input-chk custom-tag-checkbox" value="{{ tag | handleize }}">
+                  {{ tag }}
+                </label>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% for filter in collection.filters %}
+            {% if filter.type != 'price_range' %}
+              <div class="filter-group">
+                <h4 class="filter-title">{{ filter.label }}</h4>
+                {% for value in filter.values %}
+                  <label class="filter-label" for="Filter-{{ filter.label | escape }}-{{ forloop.index }}">
+                    <input type="checkbox" 
+                           class="filter-input-chk" 
+                           name="{{ value.param_name }}" 
+                           value="{{ value.value }}" 
+                           id="Filter-{{ filter.label | escape }}-{{ forloop.index }}"
+                           {% if value.active %}checked{% endif %}
+                           {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+                    {{ value.label | escape }} ({{ value.count }})
+                  </label>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endfor %}
+          {% endcomment %}
+          </form>
+        </div>
+
+        <!-- Mobile Modal Sticky Footer (Mobile only) -->
+        <div class="mobile-filter-modal-footer">
+          <a href="/collections/all" class="mobile-filter-clear-all" id="MobileFilterClearBtn">Clear All</a>
+          <button type="button" class="mobile-filter-apply-btn" id="MobileFilterApplyBtn">Apply Filters</button>
+        </div>
+      </aside>
+
+      <!-- Mobile Filter Drawer Overlay -->
+      <div class="mobile-filter-overlay" id="MobileFilterOverlay"></div>
+
+      <!-- Main Product Grid & Controls -->
+      <main class="collection-products" id="ProductGridContainer">
+        {% paginate collection.products by 12 %}
+        <div class="collection-toolbar">
+          <span class="product-count">Showing <strong>{{ collection.products_count }}</strong> Products</span>
+          <div class="toolbar-right">
+            <!-- Mobile Filter Button (only visible on mobile) -->
+            <button type="button" class="mobile-filter-btn" id="MobileFilterBtn" aria-label="Open filters">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+              Filters
+            </button>
+            <div class="sort-box">
+              <label for="sort-select">Sort by:</label>
+              {% assign current_sort = collection.sort_by | default: '' %}
+              <select id="sort-select" class="sort-select" name="sort_by" form="CollectionFiltersForm">
+                <option value="" {% if current_sort != 'price-ascending' and current_sort != 'price-descending' %}selected{% endif %}>Featured</option>
+                <option value="price-ascending" {% if current_sort == 'price-ascending' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price-descending" {% if current_sort == 'price-descending' %}selected{% endif %}>Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3">
+          {% if collection.products.size == 0 %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+              <p>No products found matching your filters.</p>
+              <a href="{{ collection.url }}" style="color: var(--color-terracotta); text-decoration: underline;">Clear Filters</a>
+            </div>
+          {% else %}
+            {% for product in collection.products %}
+              {% render 'product-card', product: product, show_marketplace_buttons: section.settings.show_marketplace_buttons %}
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <!-- Pagination Component -->
+        {% if paginate.pages > 1 %}
+          <div class="pagination-wrapper">
+            <nav class="pagination">
+              {% if paginate.previous %}
+                <a href="{{ paginate.previous.url }}" class="page-link prev">← Prev</a>
+              {% else %}
+                <span class="page-link prev disabled">← Prev</span>
+              {% endif %}
+              
+              {% for part in paginate.parts %}
+                {% if part.is_link %}
+                  <a href="{{ part.url }}" class="page-link">{{ part.title }}</a>
+                {% else %}
+                  {% if part.title == paginate.current_page %}
+                    <span class="page-link active">{{ part.title }}</span>
+                  {% else %}
+                    <span class="page-dots">{{ part.title }}</span>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+
+              {% if paginate.next %}
+                <a href="{{ paginate.next.url }}" class="page-link next">Next →</a>
+              {% else %}
+                <span class="page-link next disabled">Next →</span>
+              {% endif %}
+            </nav>
+          </div>
+        {% endif %}
+        {% endpaginate %}
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.section-padding.collection-page,
+.collection-page {
+  padding-top: 8px !important;
+}
+
+.collection-banner {
+  display: none !important;
+}
+
+.collection-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2.4rem;
+  color: var(--color-forest-primary);
+  margin: 8px 0;
+}
+
+.collection-desc {
+  color: var(--color-text-muted);
+  max-width: 720px;
+  font-size: 1.05rem;
+}
+
+.collection-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 36px;
+}
+
+.collection-filters {
+  background: var(--color-white);
+  padding: 24px 20px;
+  border-radius: 16px;
+  border: 1.5px solid #D5DDD8;
+  height: fit-content;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.collection-filters:hover {
+  border-color: #B8C6BF;
+  box-shadow: 0 6px 24px rgba(23, 62, 52, 0.06);
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #E8ECE9;
+}
+
+.filter-heading {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-forest-primary);
+}
+
+.clear-filters-btn {
+  background: none;
+  border: none;
+  color: var(--color-terracotta);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-group {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #E8ECE9;
+}
+
+.filter-group:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Mobile Sort By: Hidden on desktop */
+.mobile-sort-filter-group {
+  display: none !important;
+}
+
+.filter-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--color-text-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.filter-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.80rem;
+  color: var(--color-text-muted);
+  margin-bottom: 7px;
+  cursor: pointer;
+}
+
+.filter-input-chk {
+  accent-color: var(--color-forest-mid);
+  width: 15px;
+  height: 15px;
+}
+
+
+
+.collection-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0 !important;
+  margin-bottom: 18px;
+  background: var(--color-white);
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-sage-border);
+}
+
+.product-count {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.sort-box {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.sort-box label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-body, #4B5563);
+}
+
+.sort-select {
+  padding: 8px 14px;
+  border: 1.5px solid var(--color-sage-border, #D5DDD8);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--color-white, #FFFFFF);
+  color: var(--color-forest-primary, #173E34);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sort-select:focus {
+  border-color: var(--color-forest-mid, #285044);
+  box-shadow: 0 0 0 2px rgba(40, 80, 68, 0.1);
+}
+
+/* Pagination Styles */
+.pagination-wrapper {
+  margin-top: 48px;
+  display: flex;
+  justify-content: center;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-sage-border, #D5DDD8);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 50%;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #173E34;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border: 1px solid #D5DDD8;
+  background: #ffffff;
+}
+
+.page-link.prev, .page-link.next {
+  border-radius: 8px;
+  border: 1px solid #D5DDD8;
+  padding: 0 16px;
+}
+
+.page-link:hover,
+.page-link:focus {
+  background: #173E34 !important;
+  color: #FFFFFF !important;
+  border-color: #173E34 !important;
+  box-shadow: 0 2px 8px rgba(23, 62, 52, 0.25);
+}
+
+.page-link.active,
+.page-link.active:hover,
+.page-link.active:focus {
+  background: #173E34 !important;
+  color: #FFFFFF !important;
+  border-color: #173E34 !important;
+  box-shadow: 0 2px 8px rgba(23, 62, 52, 0.3);
+}
+
+.page-link.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: #E2E8E4;
+  color: #8A9E96;
+  background: #FAFCFA;
+  pointer-events: none;
+}
+
+.page-dots {
+  color: #8A9E96;
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.price-slider-container {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  margin: 4px 0 8px;
+  display: flex;
+  align-items: center;
+}
+
+.price-slider-track {
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  background-color: #E2E8E5;
+  border-radius: 999px;
+  pointer-events: none;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: hidden;
+}
+
+.price-slider-progress {
+  position: absolute;
+  height: 100%;
+  background: linear-gradient(90deg, #173E34 0%, #285044 100%);
+  border-radius: 999px;
+  left: 0;
+  right: 0;
+  transition: none;
+}
+
+.price-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  position: absolute;
+  pointer-events: none;
+  background: transparent;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  height: 28px;
+  outline: none;
+}
+
+.price-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: all;
+  width: 18px;
+  height: 18px;
+  background: #173E34;
+  border-radius: 50%;
+  cursor: grab;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(23, 62, 52, 0.35), 0 0 0 1px rgba(0,0,0,0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  z-index: 5;
+}
+
+.price-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  box-shadow: 0 3px 10px rgba(23, 62, 52, 0.45);
+}
+
+.price-range-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.22);
+  background: #285044;
+}
+
+.price-range-slider::-moz-range-thumb {
+  pointer-events: all;
+  width: 18px;
+  height: 18px;
+  background: #173E34;
+  border-radius: 50%;
+  cursor: grab;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(23, 62, 52, 0.35), 0 0 0 1px rgba(0,0,0,0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  z-index: 5;
+}
+
+.price-range-slider::-moz-range-thumb:hover {
+  transform: scale(1.18);
+}
+
+.price-range-slider::-moz-range-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.22);
+}
+
+.price-range-slider::-webkit-slider-runnable-track {
+  background: transparent;
+  border: none;
+}
+
+.price-range-slider::-moz-range-track {
+  background: transparent;
+  border: none;
+}
+
+.price-range-slider.min-slider {
+  z-index: 3;
+}
+
+.price-range-slider.max-slider {
+  z-index: 2;
+}
+
+.price-range-slider:active {
+  z-index: 6 !important;
+}
+
+.price-corners-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 4px 0 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.price-corner-pill {
+  background: #173E34;
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(23, 62, 52, 0.2);
+  letter-spacing: 0.02em;
+}
+
+/* ========== TOOLBAR RIGHT ALIGNMENT ========== */
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Desktop default: hide mobile drawer header, drag handle, and footer */
+.mobile-filter-drag-handle,
+.mobile-filter-modal-header,
+.mobile-filter-modal-footer,
+.mobile-filter-btn {
+  display: none;
+}
+
+/* ========== DESKTOP COLLECTION CARD IMAGE STYLES (Shop / Collection Page Only) ========== */
+@media (min-width: 901px) {
+  .collection-page .card-image-wrapper {
+    height: 365px !important;
+  }
+
+  .collection-page .card-image-wrapper a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .collection-page .card-image-wrapper .card-img,
+  .collection-page .card-image-wrapper img {
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  /* Desktop Collection Card Header Row: Pack Size Left (Green Pill), Star Rating Right */
+  .collection-page .bestseller-header-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+    width: 100% !important;
+  }
+
+  .collection-page .bestseller-count-pill {
+    background: #EAF5EC !important;
+    color: #1E5631 !important;
+    font-family: var(--font-heading, inherit) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    padding: 4px 10px !important;
+    border-radius: 20px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    letter-spacing: 0.01em !important;
+  }
+
+  .collection-page .bestseller-star-rating {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3.5px !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .collection-page .bestseller-star-icon {
+    color: #F59E0B !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    display: inline-block !important;
+    transform: translateY(-0.5px) !important;
+  }
+
+  .collection-page .bestseller-rating-score {
+    font-family: var(--font-heading, inherit) !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #1F2937 !important;
+    line-height: 1 !important;
+  }
+
+  .collection-page .card-desktop-meta,
+  .collection-page .card-category-tag,
+  .collection-page .card-pack-pill.card-desktop-only {
+    display: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .collection-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  /* 2 products per row on mobile (2 do karke) */
+  .collection-products .grid,
+  .collection-products .grid-cols-3 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px 8px !important;
+  }
+
+  /* Compact card styling in 2-column mobile view */
+  .ayova-product-card {
+    max-width: 100% !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+  }
+
+  .card-image-wrapper {
+    height: 180px !important;
+    margin: 0 !important;
+    border-radius: 14px 14px 0 0 !important;
+    border: none !important;
+    border-bottom: 1px solid var(--color-border-card) !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    position: relative !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .card-image-wrapper a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .card-img {
+    max-height: 100% !important;
+    height: 100% !important;
+    width: 100% !important;
+    object-fit: contain !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    transform: scale(1.28) !important;
+    transform-origin: center center !important;
+  }
+
+  .ayova-product-card:hover .card-img {
+    transform: scale(1.28) !important;
+  }
+
+  /* Default pill badge */
+  .card-badge:not(.card-badge--ribbon) {
+    top: 6px !important;
+    left: 6px !important;
+    font-size: 8.5px !important;
+    padding: 2.5px 7px !important;
+    border-radius: 6px !important;
+  }
+
+  /* Ribbon badge on mobile top-right (primary theme color) */
+  .card-badge--ribbon {
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    background: var(--color-forest-primary, #173E34) !important;
+    color: #FFFFFF !important;
+    border-radius: 0 14px 0 14px !important;
+    padding: 6px 9px 7px 9px !important;
+    min-width: 44px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    z-index: 3 !important;
+    box-shadow: 0 2px 6px rgba(23, 62, 52, 0.3) !important;
+  }
+
+  .card-badge--ribbon .card-badge-num {
+    font-family: var(--font-heading), sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.02em !important;
+    color: #FFFFFF !important;
+  }
+
+  .card-badge--ribbon .card-badge-lbl {
+    font-family: var(--font-heading), sans-serif !important;
+    font-size: 8.5px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.06em !important;
+    color: #FFFFFF !important;
+    margin-top: 1px !important;
+    text-transform: uppercase !important;
+  }
+
+  .card-badge--ribbon.card-badge--festive {
+    padding: 3px 6px 3.5px 6px !important;
+    min-width: 60px !important;
+    max-width: 76px !important;
+    border-radius: 0 14px 0 10px !important;
+    box-shadow: 0 2px 8px rgba(169, 46, 27, 0.35), inset 0 1px 0 rgba(255, 235, 170, 0.4) !important;
+    overflow: hidden !important;
+  }
+
+  .card-badge--festive .card-badge-festive-tag {
+    font-size: 6.2px !important;
+    padding: 1px 3.5px !important;
+    gap: 2px !important;
+    letter-spacing: 0.01em !important;
+    margin-bottom: 1.5px !important;
+  }
+
+  .card-badge--festive .card-badge-festive-icon {
+    font-size: 7px !important;
+  }
+
+  .card-badge--festive .card-badge-num {
+    font-size: 10.5px !important;
+  }
+
+  .card-badge--festive .card-badge-lbl {
+    font-size: 7px !important;
+  }
+
+  .card-info {
+    padding: 6px 8px 6px !important;
+    gap: 2px !important;
+  }
+
+  .card-category-tag {
+    font-size: 8.5px !important;
+    margin-bottom: 1px !important;
+    display: none !important;
+  }
+
+  .card-rating {
+    margin-bottom: 2px !important;
+    gap: 3px !important;
+    display:none !important;
+  }
+
+  .card-rating .rating-stars svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .card-rating .rating-count {
+    font-size: 11px !important;
+  }
+
+  /* Exactly 1 line title on mobile with ellipsis */
+  .card-title {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    min-height: auto !important;
+    max-height: none !important;
+    margin-bottom: 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+  }
+
+  .card-title a {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+  }
+
+  .card-short-desc {
+    display: none !important;
+  }
+
+  .card-price-row {
+    flex-wrap: nowrap !important;
+    gap: 4px 6px !important;
+    margin-bottom: 2px !important;
+    align-items: baseline !important;
+  }
+
+  .price-amount {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+
+  .price-compare {
+    font-size: 10px !important;
+  }
+
+  /* Hide bottom save badge on mobile — save is already shown on top */
+  .price-save-badge {
+    display: none !important;
+  }
+
+  .card-pack-pill,
+  .card-per-count {
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    margin-bottom: 2px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+  }
+
+  .btn-add-cart {
+    font-size: 11px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 8px !important;
+    border-radius: 6px !important;
+  }
+
+  .card-action-wrapper {
+    margin-top: auto !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    padding-top: 2px !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* Marketplace buttons on product card (Buy now + Amazon + Flipkart) */
+  .ayova-product-card .ayova-marketplace-bar,
+  .ayova-marketplace-bar--card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    gap: 3px !important;
+    margin-top: 4px !important;
+    margin-bottom: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .ayova-product-card .ayova-marketplace-label,
+  .ayova-marketplace-bar--card .ayova-marketplace-label {
+    display: none !important;
+  }
+
+  .ayova-product-card .ayova-marketplace-links,
+  .ayova-marketplace-bar--card .ayova-marketplace-links {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    gap: 5px !important;
+    box-sizing: border-box !important;
+  }
+
+  .ayova-product-card .ayova-marketplace-btn,
+  .ayova-marketplace-bar--card .ayova-marketplace-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 26px !important;
+    padding: 2px 4px !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    text-decoration: none !important;
+  }
+
+  .ayova-product-card .ayova-mkt-logo,
+  .ayova-marketplace-bar--card .ayova-mkt-logo {
+    height: 13px !important;
+    width: auto !important;
+    max-width: 82% !important;
+    max-height: 13px !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+
+  /* Hide sort-box option on mobile as requested */
+  .sort-box {
+    display: none !important;
+  }
+
+  .section-padding.collection-page,
+  .collection-page {
+    padding-top: 4px !important;
+  }
+
+  .collection-layout {
+    margin-top: 0 !important;
+  }
+
+  .collection-toolbar {
+    padding: 8px 12px !important;
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+  }
+
+  /* Show mobile filter button in toolbar */
+  .mobile-filter-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    background: #173E34;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(23, 62, 52, 0.2);
+    transition: background 0.2s ease, transform 0.15s ease;
+    white-space: nowrap;
+  }
+  .mobile-filter-btn:hover {
+    background: #0E2920;
+    transform: translateY(-1px);
+  }
+
+  /* Hide desktop-only filter header on mobile */
+  .desktop-filter-header {
+    display: none !important;
+  }
+
+  /* Top / Side Drag Indicator */
+  .mobile-filter-drag-handle {
+    display: block !important;
+    width: 4px;
+    height: 48px;
+    background: #CBD5E1;
+    border-radius: 999px;
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-shrink: 0;
+    cursor: grab;
+  }
+
+  /* Mobile Popup Header */
+  .mobile-filter-modal-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 18px 14px 22px;
+    border-bottom: 1px solid #E8ECE9;
+    background: #FFFFFF;
+    flex-shrink: 0;
+  }
+
+  .mobile-filter-modal-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .mobile-filter-modal-title {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #173E34;
+    margin: 0;
+  }
+
+  .mobile-filter-modal-count {
+    font-size: 0.82rem;
+    color: #7A857F;
+    font-weight: 500;
+  }
+
+  .mobile-filter-close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #F4F6F4;
+    border: none;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    color: #173E34;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .mobile-filter-close-btn:hover {
+    background: #E8EDE9;
+    transform: rotate(90deg);
+  }
+
+  /* Scrollable inner filter body */
+  .collection-filters-scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px 12px 18px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .collection-filters-scroll-body .filter-form {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Compact spacing & reduced text size for mobile filter popup */
+  .collection-filters .filter-group {
+    margin-bottom: 12px !important;
+    padding-bottom: 12px !important;
+    border-bottom: 1px solid #E8ECE9 !important;
+  }
+
+  .collection-filters .filter-group:last-child {
+    border-bottom: none !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* Mobile Sort By inside filter drawer */
+  .mobile-sort-filter-group {
+    display: block !important;
+  }
+
+  .mobile-sort-select-wrapper {
+    position: relative;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .mobile-sort-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 9px 34px 9px 12px;
+    border: 1.5px solid #D5DDD8;
+    border-radius: 8px;
+    background: #FAFCFA;
+    font-family: inherit;
+    font-size: 0.80rem;
+    font-weight: 600;
+    color: #173E34;
+    outline: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .mobile-sort-select:focus {
+    border-color: #285044;
+    box-shadow: 0 0 0 2px rgba(40, 80, 68, 0.1);
+  }
+
+  .mobile-sort-select-wrapper .select-chevron {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #496357;
+  }
+
+  .mobile-sort-clear-btn {
+    font-size: 0.74rem;
+    color: var(--color-terracotta, #C05621);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .collection-filters .filter-title {
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 6px !important;
+    letter-spacing: 0.05em !important;
+    color: #173E34 !important;
+  }
+
+  .collection-filters .filter-label {
+    font-size: 0.78rem !important;
+    color: #4B5563 !important;
+    margin-bottom: 6px !important;
+    gap: 8px !important;
+    line-height: 1.35 !important;
+  }
+
+  .collection-filters .filter-input-chk {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .collection-filters .price-corners-row {
+    margin: 4px 0 6px !important;
+  }
+
+  .collection-filters .price-corner-pill {
+    font-size: 0.72rem !important;
+    padding: 3px 8px !important;
+  }
+
+  .collection-filters .price-slider-container {
+    height: 22px !important;
+    margin: 4px 0 6px !important;
+  }
+
+  /* Sticky Footer on Mobile */
+  .mobile-filter-modal-footer {
+    display: flex !important;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 18px;
+    border-top: 1px solid #E8ECE9;
+    background: #FFFFFF;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
+  }
+
+  .mobile-filter-clear-all {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1.5px solid #D5DDD8;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #173E34;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+  .mobile-filter-clear-all:hover {
+    background: #F4F6F4;
+  }
+
+  .mobile-filter-apply-btn {
+    flex: 1.5;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #173E34;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(23, 62, 52, 0.25);
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .mobile-filter-apply-btn:hover {
+    background: #0E2920;
+    transform: translateY(-1px);
+  }
+
+  /* Mobile Drawer Container — Side Drawer from Right with behind screen visible */
+  .collection-filters {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    width: 82% !important;
+    max-width: 360px !important;
+    min-width: 280px !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100vh !important;
+    background: #FFFFFF !important;
+    border-radius: 20px 0 0 20px !important;
+    border: none !important;
+    border-left: 1px solid #D5DDD8 !important;
+    box-shadow: -10px 0 35px rgba(0, 0, 0, 0.22) !important;
+    z-index: 99999 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: translateX(105%) !important;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    touch-action: pan-y;
+  }
+
+  .collection-filters.mobile-open,
+  .collection-filters.is-open {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  body.filter-modal-open {
+    overflow: hidden !important;
+    touch-action: none;
+  }
+}
+
+/* ========== MOBILE FILTER OVERLAY ========== */
+.mobile-filter-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 99998;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.mobile-filter-overlay.active {
+  display: block;
+  opacity: 1;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+  /* ====== MOBILE FILTER DRAWER LOGIC ====== */
+  function getFilterSidebar() {
+    return document.getElementById('CollectionFiltersAside') || document.querySelector('.collection-filters');
+  }
+  function getFilterOverlay() {
+    return document.getElementById('MobileFilterOverlay');
+  }
+
+  function openFilterDrawer() {
+    const sidebar = getFilterSidebar();
+    const overlay = getFilterOverlay();
+    if (!sidebar) return;
+    sidebar.style.transform = ''; // Clear inline drag transforms
+    sidebar.classList.add('mobile-open', 'is-open');
+    if (overlay) overlay.classList.add('active');
+    document.body.classList.add('filter-modal-open');
+  }
+
+  function closeFilterDrawer() {
+    const sidebar = getFilterSidebar();
+    const overlay = getFilterOverlay();
+    if (!sidebar) return;
+    sidebar.style.transform = ''; // Clear inline drag transforms
+    sidebar.classList.remove('mobile-open', 'is-open');
+    if (overlay) overlay.classList.remove('active');
+    document.body.classList.remove('filter-modal-open');
+  }
+
+  // Delegated click handler — persists across AJAX re-renders of ProductGridContainer
+  document.addEventListener('click', function(e) {
+    // Open Button
+    if (e.target.closest('#MobileFilterBtn')) {
+      e.preventDefault();
+      openFilterDrawer();
+      return;
+    }
+
+    // Close Button
+    if (e.target.closest('#MobileFilterCloseBtn')) {
+      e.preventDefault();
+      closeFilterDrawer();
+      return;
+    }
+
+    // Overlay Backdrop Click
+    if (e.target && e.target.id === 'MobileFilterOverlay') {
+      e.preventDefault();
+      closeFilterDrawer();
+      return;
+    }
+
+    // Apply Button Click — hide after filter apply
+    if (e.target.closest('#MobileFilterApplyBtn')) {
+      e.preventDefault();
+      const form = document.getElementById('CollectionFiltersForm');
+      if (form) {
+        form.dispatchEvent(new Event('change'));
+      }
+      closeFilterDrawer();
+      return;
+    }
+
+    // Clear All Click in mobile footer — also auto close
+    if (e.target.closest('#MobileFilterClearBtn')) {
+      closeFilterDrawer();
+    }
+  });
+
+  // Drag / Swipe to Close Logic (Swiping right closes the right-side drawer)
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let currentTranslateX = 0;
+  let isDragging = false;
+
+  document.addEventListener('touchstart', function(e) {
+    const sidebar = getFilterSidebar();
+    if (!sidebar || !sidebar.classList.contains('mobile-open')) return;
+    if (!sidebar.contains(e.target)) return;
+
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    currentTranslateX = 0;
+    isDragging = true;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function(e) {
+    if (!isDragging) return;
+    const sidebar = getFilterSidebar();
+    if (!sidebar || !sidebar.classList.contains('mobile-open')) return;
+
+    const diffX = e.touches[0].clientX - touchStartX;
+    const diffY = e.touches[0].clientY - touchStartY;
+
+    // Only drag if horizontal swipe is dominant and moving to the right
+    if (diffX > 0 && Math.abs(diffX) > Math.abs(diffY)) {
+      currentTranslateX = diffX;
+      sidebar.style.transition = 'none';
+      sidebar.style.transform = `translateX(${diffX}px)`;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    if (!isDragging) return;
+    isDragging = false;
+    const sidebar = getFilterSidebar();
+    if (!sidebar || !sidebar.classList.contains('mobile-open')) return;
+
+    sidebar.style.transition = '';
+    // If dragged right more than 80px, close the drawer; otherwise snap back
+    if (currentTranslateX > 80) {
+      closeFilterDrawer();
+    } else {
+      sidebar.style.transform = '';
+    }
+    currentTranslateX = 0;
+  }, { passive: true });
+
+  // Escape key closes modal
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      const sidebar = getFilterSidebar();
+      if (sidebar && sidebar.classList.contains('mobile-open')) {
+        closeFilterDrawer();
+      }
+    }
+  });
+  /* ====== END MOBILE FILTER DRAWER LOGIC ====== */
+  const filterForm = document.getElementById('CollectionFiltersForm');
+  const sortSelect = document.getElementById('sort-select');
+
+  if (!filterForm) return;
+
+  function restoreCustomFilters() {
+    // Restore Tags from URL path (Legacy Tag Filtering)
+    const currentPath = window.location.pathname;
+    const parts = currentPath.split('/');
+    // Format is /collections/{handle}/{tags}
+    if (parts.length >= 4) {
+      const tagsString = parts.slice(3).join('/'); // In case there are multiple
+      const activeTags = tagsString.split('+');
+      
+      const tagInputs = document.querySelectorAll('.custom-tag-checkbox');
+      tagInputs.forEach(input => {
+        if (activeTags.includes(input.value)) {
+          input.checked = true;
+        }
+      });
+    }
+    
+    updateSliderTrack();
+  }
+  
+  function updateSliderTrack() {
+    const parent = document.querySelector('.price-slider-container');
+    if(!parent) return;
+    const filterGroup = parent.closest('.filter-group');
+    const minSlider = parent.querySelector('.min-slider');
+    const maxSlider = parent.querySelector('.max-slider');
+    const progress = parent.querySelector('.price-slider-progress');
+    const track = parent.querySelector('.price-slider-track');
+    const minDisplay = filterGroup ? filterGroup.querySelector('.price-min-display') : null;
+    const maxDisplay = filterGroup ? filterGroup.querySelector('.price-max-display') : null;
+    const minInput = filterGroup ? filterGroup.querySelector('.price-input-min') : null;
+    const maxInput = filterGroup ? filterGroup.querySelector('.price-input-max') : null;
+    
+    if(minSlider && maxSlider) {
+      let minVal = parseInt(minSlider.value) || 0;
+      let maxVal = parseInt(maxSlider.value) || parseInt(maxSlider.max);
+      const max = parseInt(minSlider.max) || 1000;
+      
+      if (minVal > maxVal) {
+        minVal = maxVal;
+        minSlider.value = minVal;
+      }
+
+      if (minDisplay) minDisplay.textContent = minVal;
+      if (maxDisplay) maxDisplay.textContent = maxVal;
+      if (minInput) minInput.value = minVal;
+      if (maxInput) maxInput.value = maxVal;
+      
+      const percentMin = Math.min(100, Math.max(0, (minVal / max) * 100));
+      const percentMax = Math.min(100, Math.max(0, (maxVal / max) * 100));
+      
+      if(progress) {
+        progress.style.left = percentMin + '%';
+        progress.style.right = (100 - percentMax) + '%';
+      }
+      if(track) {
+        track.style.background = '#E2E8E5';
+      }
+    }
+  }
+
+  function renderPage(searchParams, pathname = window.location.pathname) {
+    // Add loading effect
+    const gridContainer = document.getElementById('ProductGridContainer');
+    if(gridContainer) {
+      gridContainer.style.opacity = '0.5';
+      gridContainer.style.pointerEvents = 'none';
+    }
+
+    const url = `${pathname}?${searchParams.toString()}`;
+
+    fetch(url)
+      .then(response => response.text())
+      .then(responseText => {
+        const html = new DOMParser().parseFromString(responseText, 'text/html');
+        
+        // Update product grid
+        const newProductGrid = html.getElementById('ProductGridContainer');
+        if (newProductGrid && gridContainer) {
+          gridContainer.innerHTML = newProductGrid.innerHTML;
+        }
+
+        // Update URL without reload
+        history.pushState({ path: url }, '', url);
+
+        // Update filters sidebar to reflect new active states for categories/tags
+        const newFilters = html.getElementById('CollectionFiltersForm');
+        const currentFilters = document.getElementById('CollectionFiltersForm');
+        if(newFilters && currentFilters) {
+          currentFilters.innerHTML = newFilters.innerHTML;
+          attachCategoryListeners(); // Re-attach listeners to new DOM elements
+          restoreCustomFilters(); // Restore custom tags state based on new URL
+        }
+
+        // Update mobile modal product count
+        const newModalCount = html.getElementById('MobileModalCount');
+        const currentModalCount = document.getElementById('MobileModalCount');
+        if (newModalCount && currentModalCount) {
+          currentModalCount.textContent = newModalCount.textContent;
+        }
+
+        // Remove loading state
+        if(gridContainer) {
+          gridContainer.style.opacity = '1';
+          gridContainer.style.pointerEvents = 'auto';
+        }
+      })
+      .catch(e => {
+        console.error(e);
+        if(gridContainer) {
+          gridContainer.style.opacity = '1';
+          gridContainer.style.pointerEvents = 'auto';
+        }
+      });
+  }
+
+  // Live update while dragging slider
+  filterForm.addEventListener('input', function(e) {
+    if (e.target.classList.contains('price-range-slider')) {
+      const parent = e.target.closest('.filter-group');
+      if (!parent) return;
+      const minSlider = parent.querySelector('.min-slider');
+      const maxSlider = parent.querySelector('.max-slider');
+
+      let minVal = parseInt(minSlider.value);
+      let maxVal = parseInt(maxSlider.value);
+
+      if (minVal > maxVal) {
+        if (e.target.classList.contains('min-slider')) {
+          minVal = maxVal;
+          minSlider.value = minVal;
+        } else {
+          maxVal = minVal;
+          maxSlider.value = maxVal;
+        }
+      }
+
+      updateSliderTrack();
+    }
+  });
+
+  // Handle form changes (Checkboxes, Inputs, Sliders)
+  filterForm.addEventListener('change', function(e) {
+    // Ignore category clicks as they are handled separately
+    if(e.target.classList.contains('custom-cat-link')) return;
+
+    // Handle Dual Slider Linkage
+    if (e.target.classList.contains('price-range-slider')) {
+      const parent = e.target.closest('.filter-group');
+      const minSlider = parent.querySelector('.min-slider');
+      const maxSlider = parent.querySelector('.max-slider');
+      const minInput = parent.querySelector('.price-input-min');
+      const maxInput = parent.querySelector('.price-input-max');
+
+      let minVal = parseInt(minSlider.value);
+      let maxVal = parseInt(maxSlider.value);
+
+      if (minVal >= maxVal) {
+        if (e.target.classList.contains('min-slider')) {
+          minVal = Math.max(0, maxVal - 1);
+          minSlider.value = minVal;
+        } else {
+          maxVal = Math.min(parseInt(maxSlider.max), minVal + 1);
+          maxSlider.value = maxVal;
+        }
+      }
+
+      minInput.value = minVal;
+      maxInput.value = maxVal;
+      updateSliderTrack();
+    }
+    
+    if (e.target.classList.contains('filter-price-input')) {
+      const parent = e.target.closest('.filter-group');
+      const minSlider = parent.querySelector('.min-slider');
+      const maxSlider = parent.querySelector('.max-slider');
+      const minInput = parent.querySelector('.price-input-min');
+      const maxInput = parent.querySelector('.price-input-max');
+      
+      minSlider.value = minInput.value || 0;
+      maxSlider.value = maxInput.value || maxSlider.max;
+      updateSliderTrack();
+    }
+
+    const desktopSort = document.getElementById('sort-select');
+    const mobileSort = document.getElementById('mobile-sort-select');
+    if (window.innerWidth <= 900) {
+      if (desktopSort) desktopSort.disabled = true;
+      if (mobileSort) mobileSort.disabled = false;
+    } else {
+      if (desktopSort) desktopSort.disabled = false;
+      if (mobileSort) mobileSort.disabled = true;
+    }
+
+    const formData = new FormData(filterForm);
+    const searchParams = new URLSearchParams(formData);
+    
+    // Manual Tag filtering URL build
+    const checkedTags = Array.from(document.querySelectorAll('.custom-tag-checkbox:checked')).map(cb => cb.value);
+    
+    // Get base path up to the collection handle
+    let basePath = window.location.pathname;
+    const parts = basePath.split('/');
+    if(parts.length >= 3 && parts[1] === 'collections') {
+      basePath = '/' + parts[1] + '/' + parts[2];
+    } else {
+      basePath = '/collections/all'; // Fallback
+    }
+    
+    if (checkedTags.length > 0) {
+      basePath += '/' + checkedTags.join('+');
+    }
+
+    renderPage(searchParams, basePath);
+  });
+
+  // Handle Mobile Sort Clear Click
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.id === 'MobileSortClearBtn') {
+      e.preventDefault();
+      const mobileSort = document.getElementById('mobile-sort-select');
+      if (mobileSort) {
+        mobileSort.value = '';
+        const form = document.getElementById('CollectionFiltersForm');
+        if (form) form.dispatchEvent(new Event('change'));
+      }
+    }
+  });
+
+  // Handle Sort Select change (delegated)
+  document.addEventListener('change', function(e) {
+    if (e.target && e.target.id === 'sort-select') {
+      const form = document.getElementById('CollectionFiltersForm');
+      if (form) form.dispatchEvent(new Event('change'));
+    }
+  });
+
+  // Handle Category Clicks
+  function attachCategoryListeners() {
+    const catLinks = document.querySelectorAll('.custom-cat-link');
+    catLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault(); // Prevent standard checkbox toggle visually until fetch completes
+        const url = this.getAttribute('data-url');
+        const pathname = url.split('?')[0];
+        
+        // Preserve other filters (price, tags, etc.)
+        const formData = new FormData(document.getElementById('CollectionFiltersForm'));
+        const searchParams = new URLSearchParams(formData);
+        
+        renderPage(searchParams, pathname);
+        closeFilterDrawer(); // Automatically hide mobile drawer when filter category is clicked
+      });
+    });
+  }
+  
+  attachCategoryListeners();
+  restoreCustomFilters(); // Restore tags state on initial load
+});
+</script>
+
+{% schema %}
+{
+  "name": "Main Collection Section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_marketplace_buttons",
+      "label": "Show Amazon & Flipkart Buttons",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Main Collection Section"
+    }
+  ]
+}
+{% endschema %}

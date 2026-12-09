@@ -1,0 +1,1076 @@
+{% comment %}
+  AYOVA DYNAMIC JUDGE.ME REVIEWS CAROUSEL & MARQUEE SECTION
+  Dynamically fetches live customer reviews from Judge.me and renders them
+  in the Ayova testimonial card design (verified pill, star rating + score badge,
+  review title, expandable quote with "Read more", divider, and buyer info).
+{% endcomment %}
+
+{%- liquid
+  assign show_carousel = section.settings.show_carousel
+  if show_carousel == nil
+    assign show_carousel = true
+  endif
+  assign sid = section.id
+  assign show_heading = section.settings.show_heading | default: false
+  assign header_alignment = section.settings.header_alignment | default: 'center'
+  assign items_desktop = section.settings.items_per_view | default: 3
+  assign continuous_move = section.settings.continuous_move
+  if continuous_move == nil
+    assign continuous_move = true
+  endif
+  assign scroll_direction = section.settings.scroll_direction | default: 'right_to_left'
+  assign continuous_speed = section.settings.continuous_speed | default: 30
+  assign pause_on_hover = section.settings.pause_on_hover
+  if pause_on_hover == nil
+    assign pause_on_hover = true
+  endif
+
+  assign target_product = section.settings.product
+  if target_product == blank and product != blank
+    if section.settings.review_source == 'auto' or section.settings.review_source == 'product'
+      assign target_product = product
+    endif
+  endif
+  assign is_product_mode = false
+  if target_product != blank
+    assign is_product_mode = true
+  endif
+-%}
+
+{% if show_carousel %}
+<section
+  class="section-padding testimonials-section ayova-jdgm-section"
+  id="ayova-jdgm-reviews-{{ sid }}"
+  style="padding-top: {{ section.settings.padding_top | default: 24 }}px; padding-bottom: {{ section.settings.padding_bottom | default: 24 }}px;"
+  data-section-id="{{ sid }}"
+  data-shop-domain="{{ shop.permanent_domain | escape }}"
+  data-api-token="{{ section.settings.api_token | strip | escape }}"
+  data-product-id="{% if is_product_mode %}{{ target_product.id }}{% endif %}"
+  data-max-reviews="{{ section.settings.max_reviews | default: 12 }}"
+  data-min-rating="{{ section.settings.min_rating | default: 4 }}"
+  data-verified-only="{{ section.settings.verified_only }}"
+  data-fallback-store="{{ section.settings.fallback_to_store }}"
+  data-show-rating="{{ section.settings.show_card_rating }}"
+  data-show-product="{{ section.settings.show_product_name }}"
+  data-continuous="{{ continuous_move }}"
+  data-direction="{{ scroll_direction }}"
+  data-speed="{{ continuous_speed }}"
+  data-pause="{{ pause_on_hover }}"
+  data-items-desktop="{{ items_desktop }}"
+>
+  {% if show_heading and section.settings.title != blank or section.settings.badge_text != blank or section.settings.subtitle != blank %}
+    <div class="container">
+      {% if header_alignment == 'center' %}
+        <div class="wellness-header-centered">
+          {% if section.settings.badge_text != blank %}
+            <span class="badge badge-category">{{ section.settings.badge_text }}</span>
+          {% endif %}
+          {% if section.settings.title != blank %}
+            <h2 class="section-title">{{ section.settings.title }}</h2>
+          {% endif %}
+          {% if section.settings.subtitle != blank %}
+            <p class="section-subtitle">{{ section.settings.subtitle }}</p>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="wellness-header-row">
+          <div>
+            {% if section.settings.badge_text != blank %}
+              <span class="badge badge-category">{{ section.settings.badge_text }}</span>
+            {% endif %}
+            {% if section.settings.title != blank %}
+              <h2 class="section-title">{{ section.settings.title }}</h2>
+            {% endif %}
+            {% if section.settings.subtitle != blank %}
+              <p class="section-subtitle">{{ section.settings.subtitle }}</p>
+            {% endif %}
+          </div>
+
+          {% unless continuous_move %}
+            <div class="ayova-carousel-nav">
+              <button type="button" class="ayova-carousel-btn" data-jdgm-prev aria-label="Previous">&#8592;</button>
+              <button type="button" class="ayova-carousel-btn" data-jdgm-next aria-label="Next">&#8594;</button>
+            </div>
+          {% endunless %}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {%- comment -%} Visually-hidden Judge.me widget hydrated automatically by Judge.me core app embed {%- endcomment -%}
+  <div class="ayova-jdgm-source" id="ayova-jdgm-source-{{ sid }}" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;clip:rect(0,0,0,0);white-space:nowrap;">
+    {% if is_product_mode %}
+      {% if target_product.metafields.judgeme.widget != blank %}
+        {{ target_product.metafields.judgeme.widget }}
+      {% else %}
+        <div
+          class="jdgm-widget jdgm-rev-widg"
+          data-id="{{ target_product.id }}"
+          data-product-title="{{ target_product.title | escape }}"
+          data-product-url="{{ target_product.url }}"
+        ></div>
+      {% endif %}
+    {% else %}
+      <div class="jdgm-widget jdgm-all-reviews-widget" data-from-all-reviews="true"></div>
+      <div class="jdgm-carousel-wrapper" data-auto-install="true">
+        <div class="jdgm-carousel"></div>
+      </div>
+    {% endif %}
+  </div>
+
+  {%- comment -%} Dynamic Output Container {%- endcomment -%}
+  {% if continuous_move %}
+    <div
+      class="ayova-testimonials-marquee-wrapper"
+      data-direction="{{ scroll_direction }}"
+      data-pause="{{ pause_on_hover }}"
+    >
+      <div
+        class="ayova-testimonials-marquee-track ayova-marquee-{{ scroll_direction }}"
+        id="ayova-jdgm-track-{{ sid }}"
+        style="--marquee-speed: {{ continuous_speed }}s;"
+      >
+        <div class="ayova-testimonials-marquee-group" data-jdgm-group="1">
+          {% for i in (1..4) %}
+            <div class="testimonial-card-slide ayova-jdgm-skeleton-slide">
+              <div class="testimonial-card ayova-jdgm-skeleton-card">
+                <div class="ayova-sk-pill"></div>
+                <div class="ayova-sk-stars"></div>
+                <div class="ayova-sk-title"></div>
+                <div class="ayova-sk-line"></div>
+                <div class="ayova-sk-line short"></div>
+                <div class="testimonial-divider"></div>
+                <div class="ayova-sk-author"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="ayova-testimonials-marquee-group" data-jdgm-group="2" aria-hidden="true"></div>
+      </div>
+    </div>
+  {% else %}
+    <div class="container">
+      <div class="ayova-carousel-wrapper" data-jdgm-carousel data-items-desktop="{{ items_desktop }}">
+        {% if header_alignment == 'center' or show_heading == false %}
+          <div class="ayova-jdgm-floating-nav">
+            <button type="button" class="ayova-carousel-btn" data-jdgm-prev aria-label="Previous">&#8592;</button>
+            <button type="button" class="ayova-carousel-btn" data-jdgm-next aria-label="Next">&#8594;</button>
+          </div>
+        {% endif %}
+        <div class="ayova-carousel-track" id="ayova-jdgm-track-{{ sid }}">
+          {% for i in (1..3) %}
+            <div class="ayova-carousel-slide ayova-jdgm-skeleton-slide">
+              <div class="testimonial-card ayova-jdgm-skeleton-card">
+                <div class="ayova-sk-pill"></div>
+                <div class="ayova-sk-stars"></div>
+                <div class="ayova-sk-title"></div>
+                <div class="ayova-sk-line"></div>
+                <div class="ayova-sk-line short"></div>
+                <div class="testimonial-divider"></div>
+                <div class="ayova-sk-author"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="container ayova-jdgm-empty" id="ayova-jdgm-empty-{{ sid }}" style="display:none; text-align:center; padding: 24px 0; color: #6B7280;">
+    <p>{% if section.settings.verified_only %}No verified reviews available yet.{% else %}No reviews available yet.{% endif %}</p>
+  </div>
+</section>
+{% endif %}
+
+<style>
+  {% if section.settings.hide_default_widget == 'hide_all' %}
+    #judgeme_product_reviews,
+    .shopify-app-block .jdgm-review-widget {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      clip: rect(0, 0, 0, 0) !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+  {% elsif section.settings.hide_default_widget == 'hide_reviews_only' %}
+    #judgeme_product_reviews .jdgm-rev-widg__reviews,
+    #judgeme_product_reviews .jdgm-paginate,
+    #judgeme_product_reviews .jdgm-row-actions,
+    .shopify-app-block .jdgm-review-widget .jdgm-rev-widg__reviews,
+    .shopify-app-block .jdgm-review-widget .jdgm-paginate,
+    .shopify-app-block .jdgm-review-widget .jdgm-row-actions {
+      display: none !important;
+    }
+  {% endif %}
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-wrapper {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    padding: 10px 0 25px 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-group {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+    padding-right: 24px;
+    flex-shrink: 0;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-group .testimonial-card-slide {
+    width: 380px;
+    min-width: 380px;
+    max-width: 380px;
+    flex: 0 0 380px;
+    box-sizing: border-box;
+    display: flex;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .testimonial-card {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .testimonial-divider {
+    margin-top: auto;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-track.ayova-marquee-right_to_left {
+    animation: ayova-jdgm-rtl-{{ sid | replace: '-', '_' }} var(--marquee-speed, 30s) linear infinite;
+  }
+
+  @keyframes ayova-jdgm-rtl-{{ sid | replace: '-', '_' }} {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-track.ayova-marquee-left_to_right {
+    animation: ayova-jdgm-ltr-{{ sid | replace: '-', '_' }} var(--marquee-speed, 30s) linear infinite;
+  }
+
+  @keyframes ayova-jdgm-ltr-{{ sid | replace: '-', '_' }} {
+    0% { transform: translate3d(-50%, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-wrapper[data-pause="true"]:hover .ayova-testimonials-marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Standard Carousel Mode */
+  #ayova-jdgm-reviews-{{ sid }} .ayova-carousel-wrapper {
+    position: relative;
+    overflow: hidden;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-carousel-track {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 8px 2px 16px;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-carousel-slide {
+    flex: 0 0 calc((100% - (var(--items-desktop, 3) - 1) * 24px) / var(--items-desktop, 3));
+    min-width: 300px;
+    display: flex;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-jdgm-floating-nav,
+  #ayova-jdgm-reviews-{{ sid }} .ayova-carousel-nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 14px;
+    pointer-events: auto;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} [data-jdgm-prev],
+  #ayova-jdgm-reviews-{{ sid }} [data-jdgm-next] {
+    position: relative;
+    z-index: 11;
+    pointer-events: auto;
+  }
+
+  /* Avatar initials fallback */
+  #ayova-jdgm-reviews-{{ sid }} .ayova-jdgm-avatar-initials {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #E8F3EC;
+    color: #214B3C;
+    font-weight: 700;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    flex-shrink: 0;
+    letter-spacing: 0.03em;
+  }
+
+  /* Skeleton loading placeholders */
+  #ayova-jdgm-reviews-{{ sid }} .ayova-jdgm-skeleton-card {
+    pointer-events: none;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-pill,
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-stars,
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-title,
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-line,
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-author {
+    background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%);
+    background-size: 200% 100%;
+    animation: ayova-jdgm-shimmer 1.4s infinite;
+    border-radius: 6px;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-pill { width: 88px; height: 24px; border-radius: 999px; margin-bottom: 12px; }
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-stars { width: 140px; height: 18px; margin-bottom: 14px; }
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-title { width: 75%; height: 20px; margin-bottom: 10px; }
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-line { width: 100%; height: 14px; margin-bottom: 8px; }
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-line.short { width: 65%; margin-bottom: 18px; }
+  #ayova-jdgm-reviews-{{ sid }} .ayova-sk-author { width: 160px; height: 36px; margin-top: 12px; }
+
+  @keyframes ayova-jdgm-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .testimonial-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    line-height: 1;
+    color: #FFC107;
+  }
+
+  #ayova-jdgm-reviews-{{ sid }} .testimonial-star-svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 768px) {
+    #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-wrapper {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+      padding: 6px 0 16px 0;
+    }
+    #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-group {
+      gap: 16px;
+      padding-right: 16px;
+    }
+    #ayova-jdgm-reviews-{{ sid }} .ayova-testimonials-marquee-group .testimonial-card-slide,
+    #ayova-jdgm-reviews-{{ sid }} .ayova-carousel-slide {
+      width: 300px;
+      min-width: 300px;
+      max-width: 300px;
+      flex: 0 0 300px;
+    }
+    #ayova-jdgm-reviews-{{ sid }} .ayova-jdgm-avatar-initials {
+      width: 28px;
+      height: 28px;
+      font-size: 10px;
+      margin-right: 0;
+    }
+    #ayova-jdgm-reviews-{{ sid }} .testimonial-star-svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+      var parts = String(name || 'C').trim().split(/\s+/);
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+      return (parts[0].slice(0, 2) || 'C').toUpperCase();
+    }
+
+    function buildStarsHtml(score, uid, showScore) {
+      var rVal = parseFloat(score);
+      if (isNaN(rVal) || rVal <= 0 || rVal > 5) rVal = 5.0;
+      var scoreText = rVal.toFixed(1);
+      var stars = '';
+
+      for (var i = 1; i <= 5; i++) {
+        var prevI = i - 1;
+        var fillPct = 0;
+        if (rVal >= i) {
+          fillPct = 100;
+        } else if (rVal > prevI) {
+          fillPct = Math.round((rVal - prevI) * 100);
+        }
+
+        if (fillPct === 100) {
+          stars += '<svg class="testimonial-star-svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#FFC107" stroke="#FFC107" stroke-width="1.2"/></svg>';
+        } else if (fillPct === 0) {
+          stars += '<svg class="testimonial-star-svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#E5E7EB" stroke="#D1D5DB" stroke-width="1.2"/></svg>';
+        } else {
+          var gradId = 'jdgm-star-' + uid + '-' + i;
+          stars += '<svg class="testimonial-star-svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">' +
+            '<defs><linearGradient id="' + gradId + '" x1="0%" y1="0%" x2="100%" y2="0%">' +
+            '<stop offset="' + fillPct + '%" stop-color="#FFC107" />' +
+            '<stop offset="' + fillPct + '%" stop-color="#E5E7EB" />' +
+            '</linearGradient></defs>' +
+            '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="url(#' + gradId + ')" stroke="#D1D5DB" stroke-width="0.8"/>' +
+            '</svg>';
+        }
+      }
+
+      var badgeHtml = showScore
+        ? '<span class="testimonial-card-rating-num">' + escapeHtml(scoreText) + '</span>'
+        : '';
+
+      return '<div class="testimonial-rating-row">' +
+        '<div class="testimonial-rating" aria-label="' + escapeHtml(scoreText) + ' out of 5 stars">' + stars + '</div>' +
+        badgeHtml +
+        '</div>';
+    }
+
+    function buildCardHtml(review, opts, slideClass, uid) {
+      var verifiedBadge = review.verified
+        ? '<div class="verified-pill">' +
+            '<span class="verified-icon">' +
+              '<svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                '<path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>' +
+            '</span>' +
+            '<span>VERIFIED</span>' +
+          '</div>'
+        : '';
+
+      var titleHtml = review.title
+        ? '<h3 class="testimonial-title">' + escapeHtml(review.title) + '</h3>'
+        : '';
+
+      var bodyText = (review.body || '').trim();
+      var readMoreBtn = bodyText.length > 70
+        ? '<button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>'
+        : '';
+
+      var avatarHtml = review.avatar
+        ? '<img src="' + escapeHtml(review.avatar) + '" class="testimonial-avatar" alt="' + escapeHtml(review.author) + '" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin-right: 10px; margin-bottom: 0; flex-shrink: 0;" loading="lazy">'
+        : '<span class="ayova-jdgm-avatar-initials" aria-hidden="true">' + escapeHtml(getInitials(review.author)) + '</span>';
+
+      var buyerLabel = review.verified ? 'Verified Buyer' : 'Customer';
+      if (opts.showProduct && review.productTitle) {
+        buyerLabel = buyerLabel + ' - ' + review.productTitle;
+      }
+
+      return '<div class="' + slideClass + '">' +
+        '<div class="testimonial-card">' +
+          verifiedBadge +
+          buildStarsHtml(review.rating, uid, opts.showRating) +
+          titleHtml +
+          '<div class="testimonial-quote-wrap">' +
+            '<p class="testimonial-quote">"' + escapeHtml(bodyText) + '"</p>' +
+            readMoreBtn +
+          '</div>' +
+          '<div class="testimonial-divider"></div>' +
+          '<div class="testimonial-author">' +
+            avatarHtml +
+            '<div style="min-width: 0; flex: 1; overflow: hidden;">' +
+              '<h4 class="author-name">' + escapeHtml((review.author || 'CUSTOMER').toUpperCase()) + '</h4>' +
+              '<span class="author-product">' + escapeHtml(buyerLabel) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function parseReviewsFromDom(rootEl) {
+      var nodes = rootEl.querySelectorAll('.jdgm-rev, .jdgm-carousel-item');
+      var list = [];
+
+      nodes.forEach(function(rev) {
+        var isCarouselItem = rev.classList.contains('jdgm-carousel-item');
+        var ratingEl = rev.querySelector(isCarouselItem ? '.jdgm-carousel-item__review-rating' : '.jdgm-rev__rating');
+        var score = ratingEl ? parseFloat(ratingEl.getAttribute('data-score')) : NaN;
+        if (isNaN(score)) {
+          var fullStars = rev.querySelectorAll('.jdgm-star.jdgm--on').length;
+          var halfStars = rev.querySelectorAll('.jdgm-star.jdgm--half').length;
+          score = fullStars + (halfStars * 0.5);
+        }
+        if (!score || isNaN(score)) score = 5.0;
+
+        var titleEl = rev.querySelector(isCarouselItem ? '.jdgm-carousel-item__review-title' : '.jdgm-rev__title');
+        var bodyEl = rev.querySelector(isCarouselItem ? '.jdgm-carousel-item__review-body p, .jdgm-carousel-item__review-body' : '.jdgm-rev__body p, .jdgm-rev__body');
+        var authorEl = rev.querySelector(isCarouselItem ? '.jdgm-carousel-item__reviewer-name' : '.jdgm-rev__author');
+        var prodEl = rev.querySelector(isCarouselItem ? '.jdgm-carousel-item__product-title' : '.jdgm-rev__prod-link, .jdgm-rev__product-title');
+        var picEl = rev.querySelector('.jdgm-rev__pic-img');
+        var avatarEl = rev.querySelector('.jdgm-rev__icon img, .jdgm-rev__avatar img');
+
+        var verified = Boolean(
+          rev.querySelector('.jdgm-rev__buyer-badge, [data-verified-buyer="true"], .jdgm-carousel-item__verified-badge') ||
+          rev.getAttribute('data-verified-buyer') === 'true'
+        );
+
+        var bodyText = bodyEl ? bodyEl.textContent.trim() : '';
+        if (!bodyText) return;
+
+        var avatarUrl = '';
+        if (avatarEl) {
+          avatarUrl = avatarEl.getAttribute('data-src') || avatarEl.getAttribute('src') || '';
+        } else if (picEl) {
+          avatarUrl = picEl.getAttribute('data-src') || picEl.getAttribute('src') || '';
+        }
+
+        list.push({
+          rating: score,
+          title: titleEl ? titleEl.textContent.trim() : '',
+          body: bodyText,
+          author: authorEl ? authorEl.textContent.trim() : 'Customer',
+          productTitle: prodEl ? prodEl.textContent.trim() : '',
+          verified: verified,
+          avatar: avatarUrl
+        });
+      });
+
+      return list;
+    }
+
+    function parseReviewsFromApiJson(reviews) {
+      if (!Array.isArray(reviews)) return [];
+      return reviews.map(function(r) {
+        var pic = '';
+        if (r.pictures && r.pictures.length > 0 && r.pictures[0].urls) {
+          pic = r.pictures[0].urls.compact || r.pictures[0].urls.small || '';
+        }
+        return {
+          rating: parseFloat(r.rating) || 5.0,
+          title: r.title || '',
+          body: r.body || '',
+          author: (r.reviewer && r.reviewer.name) ? r.reviewer.name : 'Customer',
+          productTitle: r.product_title || '',
+          verified: r.verified === 'buyer' || r.verified === true || r.curated === 'ok',
+          avatar: pic
+        };
+      }).filter(function(r) { return r.body && r.body.trim().length > 0; });
+    }
+
+    function initJudgeMeSection(section) {
+      if (!section || section._jdgmInitialized) return;
+      section._jdgmInitialized = true;
+
+      var sid = section.getAttribute('data-section-id');
+      var shopDomain = section.getAttribute('data-shop-domain');
+      var apiToken = section.getAttribute('data-api-token');
+      var productId = section.getAttribute('data-product-id');
+      var maxReviews = parseInt(section.getAttribute('data-max-reviews'), 10) || 12;
+      var minRating = parseFloat(section.getAttribute('data-min-rating')) || 0;
+      var verifiedOnly = section.getAttribute('data-verified-only') === 'true';
+      var fallbackToStore = section.getAttribute('data-fallback-store') === 'true';
+      var showRating = section.getAttribute('data-show-rating') !== 'false';
+      var showProduct = section.getAttribute('data-show-product') === 'true';
+      var isContinuous = section.getAttribute('data-continuous') === 'true';
+      var itemsDesktop = parseInt(section.getAttribute('data-items-desktop'), 10) || 3;
+
+      var track = document.getElementById('ayova-jdgm-track-' + sid);
+      var source = document.getElementById('ayova-jdgm-source-' + sid);
+      var emptyBox = document.getElementById('ayova-jdgm-empty-' + sid);
+      var rendered = false;
+
+      if (!isContinuous) {
+        section.style.setProperty('--items-desktop', itemsDesktop);
+        section.addEventListener('click', function(e) {
+          var prevBtn = e.target.closest('[data-jdgm-prev]');
+          var nextBtn = e.target.closest('[data-jdgm-next]');
+          if (!prevBtn && !nextBtn) return;
+          if (!track) return;
+
+          e.preventDefault();
+          e.stopPropagation();
+
+          var firstSlide = track.querySelector('.ayova-carousel-slide');
+          var slideWidth = firstSlide ? firstSlide.getBoundingClientRect().width : 360;
+          var gap = parseFloat(window.getComputedStyle(track).columnGap || window.getComputedStyle(track).gap) || 24;
+          var step = slideWidth + gap;
+
+          if (prevBtn) {
+            if (track.scrollLeft <= 4) {
+              track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+            } else {
+              track.scrollBy({ left: -step, behavior: 'smooth' });
+            }
+          } else if (nextBtn) {
+            if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) {
+              track.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+              track.scrollBy({ left: step, behavior: 'smooth' });
+            }
+          }
+        });
+      }
+
+      function renderReviews(rawReviews) {
+        if (rendered) return;
+        var filtered = rawReviews.filter(function(r) {
+          if (r.rating < minRating) return false;
+          if (verifiedOnly && !r.verified) return false;
+          return true;
+        }).slice(0, maxReviews);
+
+        if (filtered.length === 0) {
+          section.style.display = 'none';
+          if (emptyBox) emptyBox.style.display = 'none';
+          rendered = true;
+          return;
+        }
+
+        section.style.display = '';
+
+        if (emptyBox) emptyBox.style.display = 'none';
+        if (track) track.style.display = '';
+
+        var opts = { showRating: showRating, showProduct: showProduct };
+
+        if (isContinuous) {
+          var repeatTimes = 1;
+          if (filtered.length === 1) repeatTimes = 4;
+          else if (filtered.length === 2) repeatTimes = 3;
+          else if (filtered.length === 3) repeatTimes = 2;
+
+          var g1 = track.querySelector('[data-jdgm-group="1"]');
+          var g2 = track.querySelector('[data-jdgm-group="2"]');
+          var html1 = '';
+          var html2 = '';
+
+          for (var rep = 0; rep < repeatTimes; rep++) {
+            filtered.forEach(function(rev, idx) {
+              html1 += buildCardHtml(rev, opts, 'testimonial-card-slide', sid + '-g1-' + rep + '-' + idx);
+              html2 += buildCardHtml(rev, opts, 'testimonial-card-slide', sid + '-g2-' + rep + '-' + idx);
+            });
+          }
+
+          if (g1) g1.innerHTML = html1;
+          if (g2) g2.innerHTML = html2;
+        } else {
+          var html = '';
+          filtered.forEach(function(rev, idx) {
+            html += buildCardHtml(rev, opts, 'ayova-carousel-slide', sid + '-c-' + idx);
+          });
+          track.innerHTML = html;
+        }
+
+        rendered = true;
+      }
+
+      var apiFetched = false;
+
+      function getAutoPublicToken() {
+        if (apiToken) return apiToken;
+        if (window.jdgm && window.jdgm.PUBLIC_TOKEN) return window.jdgm.PUBLIC_TOKEN;
+        if (window.jdgmSettings && (window.jdgmSettings.public_token || window.jdgmSettings.api_token)) {
+          return window.jdgmSettings.public_token || window.jdgmSettings.api_token;
+        }
+        return '';
+      }
+
+      function tryApiFetch() {
+        var token = getAutoPublicToken();
+        if (!token || !shopDomain || apiFetched || rendered) return;
+        apiFetched = true;
+
+        function fetchWidget(url, onEmpty) {
+          fetch(url)
+            .then(function(res) { return res.ok ? res.json() : null; })
+            .then(function(data) {
+              if (!data || rendered) return;
+              if (Array.isArray(data.reviews)) {
+                var parsed = parseReviewsFromApiJson(data.reviews);
+                if (parsed.length > 0) { renderReviews(parsed); return; }
+              }
+              var htmlString = data.all_reviews_page || data.featured_carousel || data.widget || '';
+              if (htmlString) {
+                var temp = document.createElement('div');
+                temp.innerHTML = htmlString;
+                var domList = parseReviewsFromDom(temp);
+                if (domList.length > 0) { renderReviews(domList); return; }
+              }
+              if (typeof onEmpty === 'function') onEmpty();
+            })
+            .catch(function() {
+              if (typeof onEmpty === 'function') onEmpty();
+            });
+        }
+
+        var allReviewsUrl = 'https://judge.me/api/v1/widgets/all_reviews_page?shop_domain=' + encodeURIComponent(shopDomain) + '&api_token=' + encodeURIComponent(token);
+        var carouselUrl = 'https://judge.me/api/v1/widgets/featured_carousel?shop_domain=' + encodeURIComponent(shopDomain) + '&api_token=' + encodeURIComponent(token);
+
+        if (productId) {
+          var prodUrl = 'https://judge.me/api/v1/widgets/product_review?shop_domain=' + encodeURIComponent(shopDomain) + '&api_token=' + encodeURIComponent(token) + '&external_id=' + encodeURIComponent(productId);
+          fetchWidget(prodUrl, function() {
+            if (fallbackToStore && !rendered) {
+              fetchWidget(allReviewsUrl, function() {
+                if (!rendered) fetchWidget(carouselUrl);
+              });
+            }
+          });
+        } else {
+          fetchWidget(allReviewsUrl, function() {
+            if (!rendered) fetchWidget(carouselUrl);
+          });
+        }
+      }
+
+      // 1. Try API fetch immediately (if token is in settings or window.jdgm is ready)
+      tryApiFetch();
+
+      // 2. Zero-config Judge.me Core Widget DOM Observer (checks local source + any on-page Judge.me widget)
+      function collectDomReviews() {
+        var list = source ? parseReviewsFromDom(source) : [];
+        if (list.length === 0 && productId) {
+          var pageWidget = document.querySelector('.jdgm-rev-widg[data-id="' + productId + '"]:not(#ayova-jdgm-source-' + sid + ' .jdgm-rev-widg), #judgeme_product_reviews');
+          if (pageWidget) {
+            list = parseReviewsFromDom(pageWidget);
+          }
+        }
+        if (list.length === 0 && !productId) {
+          var anyWidget = document.querySelector('.jdgm-all-reviews-widget, .jdgm-rev-widg');
+          if (anyWidget) {
+            list = parseReviewsFromDom(anyWidget);
+          }
+        }
+        return list;
+      }
+
+      if (window.jdgm && typeof window.jdgm.initializeWidgets === 'function') {
+        try { window.jdgm.initializeWidgets(); } catch (e) {}
+      }
+
+      function checkSource() {
+        if (rendered) return true;
+        tryApiFetch();
+        var domList = collectDomReviews();
+        if (domList.length > 0) {
+          renderReviews(domList);
+          return true;
+        }
+        return false;
+      }
+
+      if (!checkSource()) {
+        var observer = new MutationObserver(function() {
+          if (checkSource()) {
+            observer.disconnect();
+            clearInterval(pollTimer);
+          }
+        });
+        if (source) {
+          observer.observe(source, { childList: true, subtree: true });
+        }
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        var pollCount = 0;
+        var pollTimer = setInterval(function() {
+          pollCount++;
+          if (checkSource() || pollCount >= 20) {
+            clearInterval(pollTimer);
+            observer.disconnect();
+            if (!rendered) {
+              renderReviews([]);
+            }
+          }
+        }, 500);
+      }
+
+      // Read more / Read less toggle (delegated)
+      if (!window._ayovaJdgmReadMoreBound) {
+        window._ayovaJdgmReadMoreBound = true;
+        document.addEventListener('click', function(e) {
+          var btn = e.target.closest('.ayova-jdgm-section .testimonial-read-more');
+          if (!btn) return;
+          e.preventDefault();
+          var wrap = btn.closest('.testimonial-quote-wrap');
+          var quote = wrap ? wrap.querySelector('.testimonial-quote') : null;
+          if (quote) {
+            quote.classList.toggle('is-expanded');
+            btn.textContent = quote.classList.contains('is-expanded') ? 'Read less' : 'Read more';
+          }
+        });
+      }
+
+      // Touch pause for marquee
+      var wrapper = section.querySelector('.ayova-testimonials-marquee-wrapper[data-pause="true"]');
+      if (wrapper && !wrapper._touchBound) {
+        wrapper._touchBound = true;
+        wrapper.addEventListener('touchstart', function() {
+          if (track) track.style.animationPlayState = 'paused';
+        }, { passive: true });
+        wrapper.addEventListener('touchend', function() {
+          if (track) track.style.animationPlayState = 'running';
+        }, { passive: true });
+      }
+    }
+
+    function initAll() {
+      document.querySelectorAll('.ayova-jdgm-section').forEach(initJudgeMeSection);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAll);
+    } else {
+      initAll();
+    }
+
+    document.addEventListener('shopify:section:load', function(e) {
+      var sec = e.target.querySelector('.ayova-jdgm-section') || (e.target.classList && e.target.classList.contains('ayova-jdgm-section') ? e.target : null);
+      if (sec) initJudgeMeSection(sec);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Judge.me Reviews Carousel",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_carousel",
+      "label": "Show Reviews Carousel",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Judge.me Data Source"
+    },
+    {
+      "type": "select",
+      "id": "review_source",
+      "label": "Reviews to Display",
+      "options": [
+        { "value": "auto", "label": "Auto (Current Product on Product Page)" },
+        { "value": "all", "label": "All Store Reviews" },
+        { "value": "product", "label": "Specific Product Only" }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Specific Product (Optional)",
+      "info": "Used when 'Specific Product Only' is selected above."
+    },
+    {
+      "type": "text",
+      "id": "api_token",
+      "label": "Judge.me Public API Token (Optional)",
+      "info": "Leave blank to use your installed Judge.me App Embed automatically. Optional: enter Public API Token from Judge.me Settings > Integrations > Developers."
+    },
+    {
+      "type": "range",
+      "id": "max_reviews",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "label": "Maximum Reviews to Show",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "min_rating",
+      "label": "Minimum Star Rating",
+      "options": [
+        { "value": "0", "label": "All Ratings (1-5 Stars)" },
+        { "value": "4", "label": "4 Stars & Above" },
+        { "value": "5", "label": "5 Stars Only" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "checkbox",
+      "id": "verified_only",
+      "label": "Show Verified Buyers Only",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "fallback_to_store",
+      "label": "Fallback to Store Reviews if Product Has None",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_name",
+      "label": "Show Product Name Next to Verified Buyer",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "hide_default_widget",
+      "label": "Default Judge.me Widget Visibility",
+      "options": [
+        { "value": "hide_all", "label": "Hide Entire Default Widget" },
+        { "value": "hide_reviews_only", "label": "Hide Review List Only (Keep Header)" },
+        { "value": "show", "label": "Show Default Widget" }
+      ],
+      "default": "hide_reviews_only"
+    },
+    {
+      "type": "header",
+      "content": "Section Heading Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "Show Heading",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+      "default": "Customer Stories"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Heading",
+      "default": "Verified Customer Reviews"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Section Subtitle",
+      "default": "Real feedback from verified Ayova customers"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Header Alignment",
+      "options": [
+        { "value": "center", "label": "Centered" },
+        { "value": "row", "label": "Row with Controls" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Movement & Layout Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "continuous_move",
+      "label": "Continuously Move (Seamless Infinite Marquee)",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "scroll_direction",
+      "label": "Scroll Direction",
+      "options": [
+        { "value": "right_to_left", "label": "Right to Left (←)" },
+        { "value": "left_to_right", "label": "Left to Right (→)" }
+      ],
+      "default": "right_to_left"
+    },
+    {
+      "type": "range",
+      "id": "continuous_speed",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "label": "Continuous Movement Speed",
+      "default": 30
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on Hover / Tap",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Card Display Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_card_rating",
+      "label": "Show Rating Score Badge on Cards",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "items_per_view",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Cards Visible on Desktop (Standard Carousel)",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "Judge.me Reviews Carousel"
+    }
+  ]
+}
+{% endschema %}

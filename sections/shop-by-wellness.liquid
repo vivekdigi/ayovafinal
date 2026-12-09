@@ -1,0 +1,545 @@
+{% comment %}
+  SHOP BY WELLNESS GOALS CAROUSEL SECTION
+  Figma & Image 1 Spec: Horizontal Category Slider with Badge, Product Count, and Navigation Controls
+{% endcomment %}
+
+{% assign header_alignment = section.settings.header_alignment | default: 'center' %}
+{% assign items_desktop = section.settings.items_per_view | default: 4 %}
+{% assign layout_style = section.settings.card_style | default: 'figma' %}
+
+<section class="section-padding shop-wellness-section" id="shop-by-wellness">
+  <div class="container">
+    {% if header_alignment == 'center' %}
+      <div class="wellness-header-centered">
+        {% if section.settings.badge_text != blank %}
+          <span class="badge badge-category">{{ section.settings.badge_text }}</span>
+        {% endif %}
+        <h2 class="section-title">{{ section.settings.title | default: "Shop by Wellness Goal" }}</h2>
+        <p class="section-subtitle">{{ section.settings.subtitle | default: "Choose practical support for your everyday wellness routine." }}</p>
+      </div>
+    {% else %}
+      <div class="wellness-header-row">
+        <div>
+          {% if section.settings.badge_text != blank %}
+            <span class="badge badge-category">{{ section.settings.badge_text }}</span>
+          {% endif %}
+          <h2 class="section-title">{{ section.settings.title | default: "Shop by Wellness Goal" }}</h2>
+          <p class="section-subtitle">{{ section.settings.subtitle | default: "Choose practical support for your everyday wellness routine." }}</p>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Carousel Slider -->
+    <div class="ayova-carousel-outer">
+      <button type="button" class="ayova-overlay-btn ws-prev" data-carousel-prev aria-label="Previous">←</button>
+
+      <div class="ayova-carousel-wrapper" data-ayova-carousel data-autoplay="true" data-autoplay-interval="3500" data-items-per-view="{{ items_desktop }}" data-gap="18">
+        
+        <div class="ayova-carousel-track" id="wellness-track-{{ section.id }}" style="scrollbar-width: none; -ms-overflow-style: none;">
+
+        {% if section.blocks.size > 0 %}
+          {% for block in section.blocks %}
+            {% assign block_coll = collections[block.settings.collection] %}
+            
+            {% assign goal_title = block.settings.title %}
+            {% if goal_title == blank and block_coll != blank %}
+              {% assign goal_title = block_coll.title %}
+            {% endif %}
+
+            {% assign goal_link = block.settings.link %}
+            {% if goal_link == blank and block_coll != blank %}
+              {% assign goal_link = block_coll.url %}
+            {% endif %}
+
+            {% assign goal_count = block.settings.meta_text %}
+            {% if goal_count == blank and block_coll != blank %}
+              {% assign goal_count = block_coll.products_count | append: " PRODUCTS" %}
+            {% endif %}
+
+            {% assign goal_img_src = "" %}
+            {% if block.settings.image != blank %}
+              {% assign goal_img_src = block.settings.image | image_url: width: 600 %}
+            {% elsif block_coll.featured_image != blank %}
+              {% assign goal_img_src = block_coll.featured_image | image_url: width: 600 %}
+            {% elsif block.settings.fallback_image_url != blank %}
+              {% assign goal_img_src = block.settings.fallback_image_url %}
+            {% else %}
+              {% assign goal_img_src = "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80" %}
+            {% endif %}
+
+            <div class="ayova-carousel-slide">
+              {% if layout_style == 'figma' %}
+                <a href="{{ goal_link | default: '#' }}" class="wellness-card-figma" {{ block.shopify_attributes }}>
+                  <span class="card-figma-num-badge">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                  <div class="card-figma-img-box">
+                    <img src="{{ goal_img_src }}" alt="{{ goal_title | escape }}" loading="lazy" class="card-figma-img">
+                  </div>
+                  <div class="card-figma-bottom">
+                    <h3 class="card-figma-title">{{ goal_title | default: "Wellness Goal" }}</h3>
+                    {% if section.settings.show_card_arrow %}
+                      <span class="card-figma-cta">→</span>
+                    {% endif %}
+                  </div>
+                </a>
+              {% elsif layout_style == 'pill' %}
+                <a href="{{ goal_link | default: '#' }}" class="wellness-pill-card" {{ block.shopify_attributes }}>
+                  <div class="pill-card-img-box">
+                    <img src="{{ goal_img_src }}" alt="{{ goal_title | escape }}" loading="lazy" class="pill-card-img">
+                  </div>
+                  <div class="pill-card-content">
+                    <span class="pill-card-tag">{{ block.settings.tag | default: 'AYURVEDIC' }}</span>
+                    <h3 class="pill-card-title">{{ goal_title | default: "Wellness Goal" }}</h3>
+                    <span class="pill-card-meta">{{ goal_count | default: 'Explore' }}</span>
+                  </div>
+                  {% if section.settings.show_card_arrow %}
+                    <span class="pill-card-arrow">→</span>
+                  {% endif %}
+                </a>
+              {% else %}
+                <a href="{{ goal_link | default: '#' }}" class="wellness-card" {{ block.shopify_attributes }}>
+                  <div class="card-bg-img" style="background-image: url('{{ goal_img_src }}');"></div>
+                  <div class="card-overlay">
+                    <span class="count-tag">{{ goal_count | default: '5 PRODUCTS' }}</span>
+                    <h3 class="wellness-title">{{ goal_title }}</h3>
+                    <span class="shop-link">Shop now →</span>
+                  </div>
+                </a>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+        {% else %}
+          <!-- Figma Exact 7 Wellness Goal Cards matching Figma node IDs -->
+          <div class="ayova-carousel-slide">
+            <a href="/collections/liver-wellness" class="wellness-card-figma">
+              <span class="card-figma-num-badge">01</span>
+              <div class="card-figma-img-box">
+                <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80" alt="Liver Wellness" class="card-figma-img">
+              </div>
+              <div class="card-figma-bottom">
+                <h3 class="card-figma-title">Liver Wellness</h3>
+                {% if section.settings.show_card_arrow %}
+                  <span class="card-figma-cta">→</span>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+
+          <div class="ayova-carousel-slide">
+            <a href="/collections/metabolic-balance" class="wellness-card-figma">
+              <span class="card-figma-num-badge">02</span>
+              <div class="card-figma-img-box">
+                <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=300&auto=format&fit=crop&q=80" alt="Metabolic Balance" class="card-figma-img">
+              </div>
+              <div class="card-figma-bottom">
+                <h3 class="card-figma-title">Metabolic Balance</h3>
+                {% if section.settings.show_card_arrow %}
+                  <span class="card-figma-cta">→</span>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+
+          <div class="ayova-carousel-slide">
+            <a href="/collections/digestion" class="wellness-card-figma">
+              <span class="card-figma-num-badge">03</span>
+              <div class="card-figma-img-box">
+                <img src="https://images.unsplash.com/photo-1512290900676-26c2a4d48dc1?w=300&auto=format&fit=crop&q=80" alt="Digestion" class="card-figma-img">
+              </div>
+              <div class="card-figma-bottom">
+                <h3 class="card-figma-title">Digestion</h3>
+                {% if section.settings.show_card_arrow %}
+                  <span class="card-figma-cta">→</span>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+
+          <div class="ayova-carousel-slide">
+            <a href="/collections/immunity" class="wellness-card-figma">
+              <span class="card-figma-num-badge">04</span>
+              <div class="card-figma-img-box">
+                <img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=300&auto=format&fit=crop&q=80" alt="Immunity" class="card-figma-img">
+              </div>
+              <div class="card-figma-bottom">
+                <h3 class="card-figma-title">Immunity</h3>
+                {% if section.settings.show_card_arrow %}
+                  <span class="card-figma-cta">→</span>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+
+          <div class="ayova-carousel-slide">
+            <a href="/collections/energy-vitality" class="wellness-card-figma">
+              <span class="card-figma-num-badge">05</span>
+              <div class="card-figma-img-box">
+                <img src="https://images.unsplash.com/photo-1494597706938-56aab5f3fd88?w=300&auto=format&fit=crop&q=80" alt="Energy & Vitality" class="card-figma-img">
+              </div>
+              <div class="card-figma-bottom">
+                <h3 class="card-figma-title">Energy &amp; Vitality</h3>
+                {% if section.settings.show_card_arrow %}
+                  <span class="card-figma-cta">→</span>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+
+          <div class="ayova-carousel-slide">
+            <a href="/collections/wellness-kits" class="wellness-card-figma">
+              <span class="card-figma-num-badge">06</span>
+              <div class="card-figma-img-box">
+                <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=300&auto=format&fit=crop&q=80" alt="Wellness Kits" class="card-figma-img">
+              </div>
+              <div class="card-figma-bottom">
+                <h3 class="card-figma-title">Wellness Kits</h3>
+                {% if section.settings.show_card_arrow %}
+                  <span class="card-figma-cta">→</span>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+
+          <div class="ayova-carousel-slide">
+            <a href="/collections/stress-sleep" class="wellness-card-figma">
+              <span class="card-figma-num-badge">07</span>
+              <div class="card-figma-img-box">
+                <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=300&auto=format&fit=crop&q=80" alt="Stress & Sleep" class="card-figma-img">
+              </div>
+              <div class="card-figma-bottom">
+                <h3 class="card-figma-title">Stress &amp; Sleep</h3>
+                {% if section.settings.show_card_arrow %}
+                  <span class="card-figma-cta">→</span>
+                {% endif %}
+              </div>
+            </a>
+          </div>
+        {% endif %}
+
+      </div>
+      </div>
+
+      <button type="button" class="ayova-overlay-btn ws-next" data-carousel-next aria-label="Next">→</button>
+      <div class="ayova-carousel-dots" data-carousel-dots></div>
+    </div>
+  </div>
+</section>
+
+<style>
+/* Card white background and enhanced layout */
+.shop-wellness-section .wellness-card-figma,
+.shop-wellness-section .wellness-card-figma[class*="card-bg-"] {
+  background-color: #ffffff !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04) !important;
+  padding: 20px 16px 18px !important;
+  min-height: 330px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  text-decoration: none !important;
+  box-sizing: border-box !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.shop-wellness-section .wellness-card-figma:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Big Image Styling */
+.shop-wellness-section .card-figma-img-box {
+  width: 100% !important;
+  max-width: 220px !important;
+  height: 230px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto 12px !important;
+  overflow: hidden !important;
+}
+
+.shop-wellness-section .card-figma-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+  display: block !important;
+  transition: transform 0.3s ease !important;
+}
+
+.shop-wellness-section .wellness-card-figma:hover .card-figma-img {
+  transform: scale(1.05) !important;
+}
+
+@media (max-width: 768px) {
+  .shop-wellness-section .wellness-card-figma,
+  .shop-wellness-section .wellness-card-figma[class*="card-bg-"] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    padding: 14px 10px 14px !important;
+    min-height: auto !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+  .shop-wellness-section .card-figma-img-box {
+    width: 100% !important;
+    max-width: 125px !important;
+    height: 115px !important;
+    min-height: unset !important;
+    margin: 0 auto 4px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .shop-wellness-section .card-figma-img {
+    max-height: 110px !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+  .shop-wellness-section .card-figma-bottom {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  .shop-wellness-section .card-figma-title {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .shop-wellness-section .wellness-card-figma,
+  .shop-wellness-section .wellness-card-figma[class*="card-bg-"] {
+    padding: 12px 8px 12px !important;
+    min-height: auto !important;
+    height: auto !important;
+    gap: 6px !important;
+  }
+  .shop-wellness-section .card-figma-img-box {
+    max-width: 110px !important;
+    height: 100px !important;
+    margin: 0 auto 3px !important;
+  }
+  .shop-wellness-section .card-figma-img {
+    max-height: 95px !important;
+  }
+  .shop-wellness-section .card-figma-title {
+    font-size: 12.5px !important;
+  }
+}
+.ayova-carousel-outer {
+  position: relative;
+  width: 100%;
+}
+
+.ayova-overlay-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: #333;
+  cursor: pointer;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: background 0.2s, color 0.2s;
+  padding: 0;
+}
+
+.ayova-overlay-btn:hover {
+  background: var(--color-forest-dark, #1a3c34);
+  color: #fff;
+}
+
+.ayova-overlay-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ayova-overlay-btn.ws-prev {
+  left: -20px;
+}
+
+.ayova-overlay-btn.ws-next {
+  right: -20px;
+}
+
+.card-figma-cta {
+  display: none !important;
+}
+
+@media (min-width: 1200px) {
+  .ayova-overlay-btn.ws-prev {
+    left: -44px;
+  }
+  .ayova-overlay-btn.ws-next {
+    right: -44px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ayova-overlay-btn.ws-prev,
+  .ayova-overlay-btn.ws-next {
+    display: none !important;
+  }
+}
+
+.shop-wellness-section .ayova-carousel-dots {
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+  .shop-wellness-section .ayova-carousel-dots {
+    margin-top: 22px !important;
+    margin-bottom: 14px !important;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Shop By Wellness Goals",
+  "settings": [
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Heading",
+      "default": "Shop by Wellness Goal"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Section Subtitle",
+      "default": "Choose practical support for your everyday wellness routine."
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Header Alignment",
+      "options": [
+        {
+          "value": "center",
+          "label": "Centered"
+        },
+        {
+          "value": "row",
+          "label": "Row with Controls"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card Layout Style",
+      "options": [
+        {
+          "value": "figma",
+          "label": "Vertical Category Card (Image 1 Spec)"
+        },
+        {
+          "value": "pill",
+          "label": "Horizontal Pill Card"
+        },
+        {
+          "value": "card",
+          "label": "Vertical Image Banner Card"
+        }
+      ],
+      "default": "figma"
+    },
+    {
+      "type": "range",
+      "id": "items_per_view",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "label": "Items visible on Desktop",
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_card_arrow",
+      "label": "Show Arrow Under Card Title",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "wellness_goal",
+      "name": "Wellness Goal",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Select Collection (Auto-fetches details)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Goal Title Override",
+          "default": "Liver Health"
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "Category Tag",
+          "default": "DETOX"
+        },
+        {
+          "type": "text",
+          "id": "meta_text",
+          "label": "Product Count / Subtitle",
+          "default": "6 PRODUCTS"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Goal Image"
+        },
+        {
+          "type": "text",
+          "id": "fallback_image_url",
+          "label": "Fallback Image URL"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link URL Override"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop By Wellness Goals"
+    }
+  ]
+}
+{% endschema %}

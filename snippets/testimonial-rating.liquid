@@ -1,0 +1,97 @@
+{%- comment -%}
+  AYOVA TESTIMONIAL STAR RATING SNIPPET
+  Renders SVG star rating with filled, partial (gradient), or empty stars according to score.
+  Accepts:
+  - block: The testimonial block object (optional)
+  - star_rating: Star rating value (e.g. '5.0', '4.5', '4.0', 'auto')
+  - rating_score: Numeric score string (e.g. '5.0', '4.8', '4.6')
+  - uid: Unique string ID prefix to ensure linearGradient IDs are 100% collision-free
+  - show_score: Boolean, whether to display the numeric badge (default: true)
+{%- endcomment -%}
+{%- liquid
+  assign raw_star = star_rating
+  if raw_star == blank and block != blank
+    assign raw_star = block.settings.star_rating
+  endif
+  if raw_star == blank
+    assign raw_star = 'auto'
+  endif
+
+  assign raw_score = rating_score
+  if raw_score == blank and block != blank
+    assign raw_score = block.settings.rating | strip
+  endif
+
+  if raw_star != 'auto' and raw_star != blank
+    assign r_val = raw_star | plus: 0.0
+    if raw_score != blank and raw_score != '5.0' and raw_score != '5'
+      assign card_score = raw_score
+    else
+      if raw_star == '5' or raw_star == '5.0'
+        assign card_score = '5.0'
+      elsif raw_star == '4' or raw_star == '4.0'
+        assign card_score = '4.0'
+      elsif raw_star == '3' or raw_star == '3.0'
+        assign card_score = '3.0'
+      elsif raw_star == '2' or raw_star == '2.0'
+        assign card_score = '2.0'
+      elsif raw_star == '1' or raw_star == '1.0'
+        assign card_score = '1.0'
+      else
+        assign card_score = raw_star
+      endif
+    endif
+  else
+    if raw_score != blank
+      assign r_val = raw_score | plus: 0.0
+      assign card_score = raw_score
+    else
+      assign r_val = 5.0
+      assign card_score = '5.0'
+    endif
+  endif
+
+  if r_val <= 0.0 or r_val > 5.0
+    assign r_val = 5.0
+  endif
+
+  assign star_prefix = uid | default: 't'
+  if show_score == nil
+    assign show_score = true
+  endif
+-%}
+
+<div class="testimonial-rating-row">
+  <div class="testimonial-rating" aria-label="{{ r_val }} out of 5 stars">
+    {%- for i in (1..5) -%}
+      {%- assign prev_i = i | minus: 1 | plus: 0.0 -%}
+      {%- assign curr_i = i | plus: 0.0 -%}
+      {%- if r_val >= curr_i -%}
+        {%- assign fill_pct = 100 -%}
+      {%- elsif r_val <= prev_i -%}
+        {%- assign fill_pct = 0 -%}
+      {%- else -%}
+        {%- assign diff = r_val | minus: prev_i -%}
+        {%- assign fill_pct = diff | times: 100 | round -%}
+      {%- endif -%}
+      <svg class="testimonial-star-svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="display: inline-block; vertical-align: middle;">
+        {%- if fill_pct == 100 -%}
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#FFC107" stroke="#FFC107" stroke-width="1.2"/>
+        {%- elsif fill_pct == 0 -%}
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#E5E7EB" stroke="#D1D5DB" stroke-width="1.2"/>
+        {%- else -%}
+          <defs>
+            <linearGradient id="star-partial-{{ star_prefix }}-{{ i }}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="{{ fill_pct }}%" stop-color="#FFC107" />
+              <stop offset="{{ fill_pct }}%" stop-color="#E5E7EB" />
+            </linearGradient>
+          </defs>
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="url(#star-partial-{{ star_prefix }}-{{ i }})" stroke="#D1D5DB" stroke-width="0.8"/>
+        {%- endif -%}
+      </svg>
+    {%- endfor -%}
+  </div>
+  {% if show_score and card_score != blank %}
+    <span class="testimonial-card-rating-num">{{ card_score }}</span>
+  {% endif %}
+</div>

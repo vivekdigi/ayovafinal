@@ -1,0 +1,1385 @@
+{% comment %}
+  AYOVA WATCH & SHOP / DISCOVER & SHOP SECTION
+  Self-contained single file section
+  Features:
+  - Continuously moving smooth marquee like Testimonials
+  - Enable / Disable option
+  - Both directions: Left to Right (→), Right to Left (←), and Ping-Pong (⇄)
+  - Speed slider and Pause on hover / touch
+  - Sound unmute toggle and product links
+{% endcomment %}
+
+{% assign continuous_move = section.settings.continuous_move %}
+{% if continuous_move == nil %}
+  {% assign continuous_move = true %}
+{% endif %}
+{% assign scroll_direction = section.settings.scroll_direction | default: 'right_to_left' %}
+{% assign continuous_speed = section.settings.continuous_speed | default: 35 %}
+{% assign pause_on_hover = section.settings.pause_on_hover %}
+{% if pause_on_hover == nil %}
+  {% assign pause_on_hover = true %}
+{% endif %}
+
+<div class="watch-and-shop-section section-padding" id="ws-section-{{ section.id }}">
+  <div class="container">
+    {% if section.settings.title != blank %}
+      <h2 class="watch-shop-title">{{ section.settings.title | escape }}</h2>
+    {% endif %}
+  </div>
+
+  {% if continuous_move %}
+    {% comment %} === CONTINUOUS MOVING MARQUEE MODE === {% endcomment %}
+    <div class="ws-marquee-wrapper" 
+         data-direction="{{ scroll_direction }}"
+         data-pause="{{ pause_on_hover }}">
+      <div class="ws-marquee-track ws-marquee-{{ scroll_direction }}"
+           style="--ws-marquee-speed: {{ continuous_speed }}s;">
+        
+        {% assign block_count = section.blocks.size %}
+        {% assign repeat_times = 1 %}
+        {% if block_count == 1 %}
+          {% assign repeat_times = 6 %}
+        {% elsif block_count == 2 %}
+          {% assign repeat_times = 4 %}
+        {% elsif block_count == 3 %}
+          {% assign repeat_times = 3 %}
+        {% elsif block_count == 4 or block_count == 5 %}
+          {% assign repeat_times = 2 %}
+        {% endif %}
+
+        {% comment %} First Track Group {% endcomment %}
+        <div class="ws-marquee-group">
+          {% for i in (1..repeat_times) %}
+            {% for block in section.blocks %}
+              {% assign ws_prod = block.settings.product %}
+              {% if ws_prod == blank or ws_prod.title == blank %}
+                {% assign ws_prod = all_products[block.settings.product] %}
+              {% endif %}
+              <div class="watch-shop-card" {{ block.shopify_attributes }} data-product-url="{{ ws_prod.url }}">
+                <div class="ws-video-container" {% if ws_prod.url != blank %}data-product-url="{{ ws_prod.url }}"{% endif %}>
+                  {% if block.settings.mp4_video != blank %}
+                    {% assign video_poster = block.settings.poster | default: block.settings.mp4_video.preview_image %}
+                    <div class="ws-custom-controls">
+                      <button type="button" class="ws-sound-toggle" aria-label="Toggle Sound" title="Toggle Sound">
+                        <svg class="ws-icon-mute" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                          <line x1="23" y1="9" x2="17" y2="15"></line>
+                          <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                        <svg class="ws-icon-unmute" style="display: none;" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                      </button>
+                    </div>
+                    <video
+                      class="ws-video-element"
+                      autoplay
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      {% if video_poster != blank %}poster="{{ video_poster | image_url: width: 400 }}"{% endif %}
+                      controlsList="nodownload"
+                      oncontextmenu="return false;"
+                      disablePictureInPicture
+                    >
+                      {% for source in block.settings.mp4_video.sources %}
+                        <source src="{{ source.url }}#t=0.001" type="{{ source.mime_type }}">
+                      {% endfor %}
+                    </video>
+                    <div class="ws-play-indicator" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                      </svg>
+                    </div>
+                  {% elsif block.settings.youtube_url != blank %}
+                    <iframe class="ws-youtube-player" src="https://www.youtube.com/embed/{{ block.settings.youtube_url.id }}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&loop=1&playlist={{ block.settings.youtube_url.id }}&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                  {% endif %}
+                </div>
+                
+                <div class="ws-product-info">
+                  {% if block.settings.product != blank %}
+                    {%- assign ws_prod = block.settings.product -%}
+                    {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon_link.value | default: ws_prod.metafields.custom.amazon_link -%}
+                    {%- if ws_amazon_link == blank -%}
+                      {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon_url.value | default: ws_prod.metafields.custom.amazon_url -%}
+                    {%- endif -%}
+                    {%- if ws_amazon_link == blank -%}
+                      {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon_product_link.value | default: ws_prod.metafields.custom.amazon_product_link -%}
+                    {%- endif -%}
+                    {%- if ws_amazon_link == blank -%}
+                      {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon.value | default: ws_prod.metafields.custom.amazon -%}
+                    {%- endif -%}
+                    {%- if ws_amazon_link == blank and ws_prod.tags != blank -%}
+                      {%- for tag in ws_prod.tags -%}
+                        {%- assign tag_lower = tag | downcase -%}
+                        {%- if tag_lower contains 'amazon:' -%}
+                          {%- assign ws_amazon_link = tag | remove_first: 'amazon:' | strip -%}
+                          {%- break -%}
+                        {%- elsif tag_lower contains 'amazon_link:' -%}
+                          {%- assign ws_amazon_link = tag | remove_first: 'amazon_link:' | strip -%}
+                          {%- break -%}
+                        {%- elsif tag_lower contains 'amazon_url:' -%}
+                          {%- assign ws_amazon_link = tag | remove_first: 'amazon_url:' | strip -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                    {%- if ws_amazon_link != blank -%}
+                      {%- unless ws_amazon_link contains 'http://' or ws_amazon_link contains 'https://' -%}
+                        {%- assign ws_amazon_link = 'https://' | append: ws_amazon_link -%}
+                      {%- endunless -%}
+                    {%- endif -%}
+
+                    {%- assign ws_flipkart_link = ws_prod.metafields.custom.flipkart_link.value | default: ws_prod.metafields.custom.flipkart_link -%}
+                    {%- if ws_flipkart_link == blank -%}
+                      {%- assign ws_flipkart_link = ws_prod.metafields.custom.flipkart_url.value | default: ws_prod.metafields.custom.flipkart_url -%}
+                    {%- endif -%}
+                    {%- if ws_flipkart_link == blank -%}
+                      {%- assign ws_flipkart_link = ws_prod.metafields.custom.flipkart.value | default: ws_prod.metafields.custom.flipkart -%}
+                    {%- endif -%}
+                    {%- if ws_flipkart_link == blank and ws_prod.tags != blank -%}
+                      {%- for tag in ws_prod.tags -%}
+                        {%- assign tag_lower = tag | downcase -%}
+                        {%- if tag_lower contains 'flipkart:' -%}
+                          {%- assign ws_flipkart_link = tag | remove_first: 'flipkart:' | strip -%}
+                          {%- break -%}
+                        {%- elsif tag_lower contains 'flipkart_link:' -%}
+                          {%- assign ws_flipkart_link = tag | remove_first: 'flipkart_link:' | strip -%}
+                          {%- break -%}
+                        {%- elsif tag_lower contains 'flipkart_url:' -%}
+                          {%- assign ws_flipkart_link = tag | remove_first: 'flipkart_url:' | strip -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                    {%- if ws_flipkart_link != blank -%}
+                      {%- unless ws_flipkart_link contains 'http://' or ws_flipkart_link contains 'https://' -%}
+                        {%- assign ws_flipkart_link = 'https://' | append: ws_flipkart_link -%}
+                      {%- endunless -%}
+                    {%- endif -%}
+
+                    <div class="ws-product-header">
+                      <img src="{{ block.settings.product.featured_image | image_url: width: 80 }}" alt="{{ block.settings.product.title }}" class="ws-product-thumb" loading="lazy">
+                      <div class="ws-product-details">
+                        <a href="{{ block.settings.product.url }}" class="ws-product-title" title="{{ block.settings.custom_title | default: block.settings.product.title }}">
+                          {{ block.settings.custom_title | default: block.settings.product.title }}
+                        </a>
+                        <span class="ws-product-price">
+                          {% if block.settings.custom_price != blank %}
+                            {{ block.settings.custom_price }}
+                          {% else %}
+                            {{ block.settings.product.price | money }}
+                          {% endif %}
+                        </span>
+                      </div>
+                    </div>
+
+                    {%- assign ws_redirect_val = ws_prod.metafields.custom.enable_redirect.value | default: ws_prod.metafields.custom.enable_redirect -%}
+                    {%- assign ws_is_redirect_true = false -%}
+                    {%- if ws_redirect_val == true or ws_redirect_val == 'true' or ws_redirect_val == 'True' or ws_redirect_val == 1 or ws_redirect_val == '1' -%}
+                      {%- assign ws_is_redirect_true = true -%}
+                    {%- endif -%}
+
+                    {% if ws_is_redirect_true %}
+                      {% if ws_amazon_link != blank %}
+                        <a href="{{ ws_amazon_link }}" target="_blank" rel="noopener noreferrer" class="ws-buy-btn">BUY ON AMAZON</a>
+                      {% elsif ws_flipkart_link != blank %}
+                        <a href="{{ ws_flipkart_link }}" target="_blank" rel="noopener noreferrer" class="ws-buy-btn">BUY ON FLIPKART</a>
+                      {% else %}
+                        <a href="{{ block.settings.product.url }}" class="ws-buy-btn">Buy Now</a>
+                      {% endif %}
+                    {% else %}
+                      <a href="{{ block.settings.product.url }}" class="ws-buy-btn">Buy Now</a>
+                      {%- if ws_amazon_link != blank or ws_flipkart_link != blank -%}
+                        {%- render 'marketplace-buttons', amazon_link: ws_amazon_link, flipkart_link: ws_flipkart_link, context: 'watch-shop' -%}
+                      {%- endif -%}
+                    {% endif %}
+
+                  {% else %}
+                    <div class="ws-product-header">
+                      <div class="ws-product-thumb placeholder-svg"></div>
+                      <div class="ws-product-details">
+                        <span class="ws-product-title">{{ block.settings.custom_title | default: 'Sample Product Name' }}</span>
+                        <span class="ws-product-price">{{ block.settings.custom_price | default: 'Rs. 999' }}</span>
+                      </div>
+                    </div>
+                    <button type="button" class="ws-buy-btn">Buy Now</button>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+        {% comment %} Second Track Group (Seamless Duplicate) {% endcomment %}
+        <div class="ws-marquee-group" aria-hidden="true">
+          {% for i in (1..repeat_times) %}
+            {% for block in section.blocks %}
+              {% assign ws_prod = block.settings.product %}
+              {% if ws_prod == blank or ws_prod.title == blank %}
+                {% assign ws_prod = all_products[block.settings.product] %}
+              {% endif %}
+              <div class="watch-shop-card" data-product-url="{{ ws_prod.url }}">
+                <div class="ws-video-container" {% if ws_prod.url != blank %}data-product-url="{{ ws_prod.url }}"{% endif %}>
+                  {% if block.settings.mp4_video != blank %}
+                    {% assign video_poster = block.settings.poster | default: block.settings.mp4_video.preview_image %}
+                    <div class="ws-custom-controls">
+                      <button type="button" class="ws-sound-toggle" aria-label="Toggle Sound" title="Toggle Sound">
+                        <svg class="ws-icon-mute" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                          <line x1="23" y1="9" x2="17" y2="15"></line>
+                          <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                        <svg class="ws-icon-unmute" style="display: none;" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                      </button>
+                    </div>
+                    <video
+                      class="ws-video-element"
+                      autoplay
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      {% if video_poster != blank %}poster="{{ video_poster | image_url: width: 400 }}"{% endif %}
+                      controlsList="nodownload"
+                      oncontextmenu="return false;"
+                      disablePictureInPicture
+                    >
+                      {% for source in block.settings.mp4_video.sources %}
+                        <source src="{{ source.url }}#t=0.001" type="{{ source.mime_type }}">
+                      {% endfor %}
+                    </video>
+                    <div class="ws-play-indicator" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                      </svg>
+                    </div>
+                  {% elsif block.settings.youtube_url != blank %}
+                    <iframe class="ws-youtube-player" src="https://www.youtube.com/embed/{{ block.settings.youtube_url.id }}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&loop=1&playlist={{ block.settings.youtube_url.id }}&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                  {% endif %}
+                </div>
+                
+                <div class="ws-product-info">
+                  {% if block.settings.product != blank %}
+                    {%- assign ws_prod = block.settings.product -%}
+                    {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon_link.value | default: ws_prod.metafields.custom.amazon_link -%}
+                    {%- if ws_amazon_link == blank -%}
+                      {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon_url.value | default: ws_prod.metafields.custom.amazon_url -%}
+                    {%- endif -%}
+                    {%- if ws_amazon_link == blank -%}
+                      {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon_product_link.value | default: ws_prod.metafields.custom.amazon_product_link -%}
+                    {%- endif -%}
+                    {%- if ws_amazon_link == blank -%}
+                      {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon.value | default: ws_prod.metafields.custom.amazon -%}
+                    {%- endif -%}
+                    {%- if ws_amazon_link == blank and ws_prod.tags != blank -%}
+                      {%- for tag in ws_prod.tags -%}
+                        {%- assign tag_lower = tag | downcase -%}
+                        {%- if tag_lower contains 'amazon:' -%}
+                          {%- assign ws_amazon_link = tag | remove_first: 'amazon:' | strip -%}
+                          {%- break -%}
+                        {%- elsif tag_lower contains 'amazon_link:' -%}
+                          {%- assign ws_amazon_link = tag | remove_first: 'amazon_link:' | strip -%}
+                          {%- break -%}
+                        {%- elsif tag_lower contains 'amazon_url:' -%}
+                          {%- assign ws_amazon_link = tag | remove_first: 'amazon_url:' | strip -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                    {%- if ws_amazon_link != blank -%}
+                      {%- unless ws_amazon_link contains 'http://' or ws_amazon_link contains 'https://' -%}
+                        {%- assign ws_amazon_link = 'https://' | append: ws_amazon_link -%}
+                      {%- endunless -%}
+                    {%- endif -%}
+
+                    {%- assign ws_flipkart_link = ws_prod.metafields.custom.flipkart_link.value | default: ws_prod.metafields.custom.flipkart_link -%}
+                    {%- if ws_flipkart_link == blank -%}
+                      {%- assign ws_flipkart_link = ws_prod.metafields.custom.flipkart_url.value | default: ws_prod.metafields.custom.flipkart_url -%}
+                    {%- endif -%}
+                    {%- if ws_flipkart_link == blank -%}
+                      {%- assign ws_flipkart_link = ws_prod.metafields.custom.flipkart.value | default: ws_prod.metafields.custom.flipkart -%}
+                    {%- endif -%}
+                    {%- if ws_flipkart_link == blank and ws_prod.tags != blank -%}
+                      {%- for tag in ws_prod.tags -%}
+                        {%- assign tag_lower = tag | downcase -%}
+                        {%- if tag_lower contains 'flipkart:' -%}
+                          {%- assign ws_flipkart_link = tag | remove_first: 'flipkart:' | strip -%}
+                          {%- break -%}
+                        {%- elsif tag_lower contains 'flipkart_link:' -%}
+                          {%- assign ws_flipkart_link = tag | remove_first: 'flipkart_link:' | strip -%}
+                          {%- break -%}
+                        {%- elsif tag_lower contains 'flipkart_url:' -%}
+                          {%- assign ws_flipkart_link = tag | remove_first: 'flipkart_url:' | strip -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                    {%- if ws_flipkart_link != blank -%}
+                      {%- unless ws_flipkart_link contains 'http://' or ws_flipkart_link contains 'https://' -%}
+                        {%- assign ws_flipkart_link = 'https://' | append: ws_flipkart_link -%}
+                      {%- endunless -%}
+                    {%- endif -%}
+
+                    <div class="ws-product-header">
+                      <img src="{{ block.settings.product.featured_image | image_url: width: 80 }}" alt="{{ block.settings.product.title }}" class="ws-product-thumb" loading="lazy">
+                      <div class="ws-product-details">
+                        <a href="{{ block.settings.product.url }}" class="ws-product-title" title="{{ block.settings.custom_title | default: block.settings.product.title }}">
+                          {{ block.settings.custom_title | default: block.settings.product.title }}
+                        </a>
+                        <span class="ws-product-price">
+                          {% if block.settings.custom_price != blank %}
+                            {{ block.settings.custom_price }}
+                          {% else %}
+                            {{ block.settings.product.price | money }}
+                          {% endif %}
+                        </span>
+                      </div>
+                    </div>
+
+                    {%- assign ws_redirect_val = ws_prod.metafields.custom.enable_redirect.value | default: ws_prod.metafields.custom.enable_redirect -%}
+                    {%- assign ws_is_redirect_true = false -%}
+                    {%- if ws_redirect_val == true or ws_redirect_val == 'true' or ws_redirect_val == 'True' or ws_redirect_val == 1 or ws_redirect_val == '1' -%}
+                      {%- assign ws_is_redirect_true = true -%}
+                    {%- endif -%}
+
+                    {% if ws_is_redirect_true %}
+                      {% if ws_amazon_link != blank %}
+                        <a href="{{ ws_amazon_link }}" target="_blank" rel="noopener noreferrer" class="ws-buy-btn">BUY ON AMAZON</a>
+                      {% elsif ws_flipkart_link != blank %}
+                        <a href="{{ ws_flipkart_link }}" target="_blank" rel="noopener noreferrer" class="ws-buy-btn">BUY ON FLIPKART</a>
+                      {% else %}
+                        <a href="{{ block.settings.product.url }}" class="ws-buy-btn">Buy Now</a>
+                      {% endif %}
+                    {% else %}
+                      <a href="{{ block.settings.product.url }}" class="ws-buy-btn">Buy Now</a>
+                      {%- if ws_amazon_link != blank or ws_flipkart_link != blank -%}
+                        {%- render 'marketplace-buttons', amazon_link: ws_amazon_link, flipkart_link: ws_flipkart_link, context: 'watch-shop' -%}
+                      {%- endif -%}
+                    {% endif %}
+
+                  {% else %}
+                    <div class="ws-product-header">
+                      <div class="ws-product-thumb placeholder-svg"></div>
+                      <div class="ws-product-details">
+                        <span class="ws-product-title">{{ block.settings.custom_title | default: 'Sample Product Name' }}</span>
+                        <span class="ws-product-price">{{ block.settings.custom_price | default: 'Rs. 999' }}</span>
+                      </div>
+                    </div>
+                    <button type="button" class="ws-buy-btn">Buy Now</button>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+      </div>
+    </div>
+
+  {% else %}
+    {% comment %} === STANDARD SLIDER / GRID MODE === {% endcomment %}
+    <div class="container">
+      <div class="ws-slider-wrapper">
+        <button class="ayova-overlay-btn ws-nav-btn ws-prev" type="button" aria-label="Previous">←</button>
+
+        <div class="watch-shop-grid" id="ws-grid-{{ section.id }}" data-direction="{{ scroll_direction }}">
+          {% for block in section.blocks %}
+            {% assign ws_prod = block.settings.product %}
+            {% if ws_prod == blank or ws_prod.title == blank %}
+              {% assign ws_prod = all_products[block.settings.product] %}
+            {% endif %}
+            <div class="watch-shop-card" {{ block.shopify_attributes }} data-product-url="{{ ws_prod.url }}">
+              <div class="ws-video-container" {% if ws_prod.url != blank %}data-product-url="{{ ws_prod.url }}"{% endif %}>
+                {% if block.settings.mp4_video != blank %}
+                  {% assign video_poster = block.settings.poster | default: block.settings.mp4_video.preview_image %}
+                  <div class="ws-custom-controls">
+                    <button type="button" class="ws-sound-toggle" aria-label="Toggle Sound" title="Toggle Sound">
+                      <svg class="ws-icon-mute" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                      </svg>
+                      <svg class="ws-icon-unmute" style="display: none;" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      </svg>
+                    </button>
+                  </div>
+                  <video
+                    class="ws-video-element"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    {% if video_poster != blank %}poster="{{ video_poster | image_url: width: 400 }}"{% endif %}
+                    controlsList="nodownload"
+                    oncontextmenu="return false;"
+                    disablePictureInPicture
+                  >
+                    {% for source in block.settings.mp4_video.sources %}
+                      <source src="{{ source.url }}#t=0.001" type="{{ source.mime_type }}">
+                    {% endfor %}
+                  </video>
+                  <div class="ws-play-indicator" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                  </div>
+                {% elsif block.settings.youtube_url != blank %}
+                  <iframe class="ws-youtube-player" src="https://www.youtube.com/embed/{{ block.settings.youtube_url.id }}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&loop=1&playlist={{ block.settings.youtube_url.id }}&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                {% endif %}
+              </div>
+              
+              <div class="ws-product-info">
+                {% if block.settings.product != blank %}
+                  {%- assign ws_prod = block.settings.product -%}
+                  {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon_link.value | default: ws_prod.metafields.custom.amazon_link -%}
+                  {%- if ws_amazon_link == blank -%}
+                    {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon_url.value | default: ws_prod.metafields.custom.amazon_url -%}
+                  {%- endif -%}
+                  {%- if ws_amazon_link == blank -%}
+                    {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon_product_link.value | default: ws_prod.metafields.custom.amazon_product_link -%}
+                  {%- endif -%}
+                  {%- if ws_amazon_link == blank -%}
+                    {%- assign ws_amazon_link = ws_prod.metafields.custom.amazon.value | default: ws_prod.metafields.custom.amazon -%}
+                  {%- endif -%}
+                  {%- if ws_amazon_link == blank and ws_prod.tags != blank -%}
+                    {%- for tag in ws_prod.tags -%}
+                      {%- assign tag_lower = tag | downcase -%}
+                      {%- if tag_lower contains 'amazon:' -%}
+                        {%- assign ws_amazon_link = tag | remove_first: 'amazon:' | strip -%}
+                        {%- break -%}
+                      {%- elsif tag_lower contains 'amazon_link:' -%}
+                        {%- assign ws_amazon_link = tag | remove_first: 'amazon_link:' | strip -%}
+                        {%- break -%}
+                      {%- elsif tag_lower contains 'amazon_url:' -%}
+                        {%- assign ws_amazon_link = tag | remove_first: 'amazon_url:' | strip -%}
+                        {%- break -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                  {%- if ws_amazon_link != blank -%}
+                    {%- unless ws_amazon_link contains 'http://' or ws_amazon_link contains 'https://' -%}
+                      {%- assign ws_amazon_link = 'https://' | append: ws_amazon_link -%}
+                    {%- endunless -%}
+                  {%- endif -%}
+
+                  {%- assign ws_flipkart_link = ws_prod.metafields.custom.flipkart_link.value | default: ws_prod.metafields.custom.flipkart_link -%}
+                  {%- if ws_flipkart_link == blank -%}
+                    {%- assign ws_flipkart_link = ws_prod.metafields.custom.flipkart_url.value | default: ws_prod.metafields.custom.flipkart_url -%}
+                  {%- endif -%}
+                  {%- if ws_flipkart_link == blank -%}
+                    {%- assign ws_flipkart_link = ws_prod.metafields.custom.flipkart.value | default: ws_prod.metafields.custom.flipkart -%}
+                  {%- endif -%}
+                  {%- if ws_flipkart_link == blank and ws_prod.tags != blank -%}
+                    {%- for tag in ws_prod.tags -%}
+                      {%- assign tag_lower = tag | downcase -%}
+                      {%- if tag_lower contains 'flipkart:' -%}
+                        {%- assign ws_flipkart_link = tag | remove_first: 'flipkart:' | strip -%}
+                        {%- break -%}
+                      {%- elsif tag_lower contains 'flipkart_link:' -%}
+                        {%- assign ws_flipkart_link = tag | remove_first: 'flipkart_link:' | strip -%}
+                        {%- break -%}
+                      {%- elsif tag_lower contains 'flipkart_url:' -%}
+                        {%- assign ws_flipkart_link = tag | remove_first: 'flipkart_url:' | strip -%}
+                        {%- break -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                  {%- if ws_flipkart_link != blank -%}
+                    {%- unless ws_flipkart_link contains 'http://' or ws_flipkart_link contains 'https://' -%}
+                      {%- assign ws_flipkart_link = 'https://' | append: ws_flipkart_link -%}
+                    {%- endunless -%}
+                  {%- endif -%}
+
+                  <div class="ws-product-header">
+                    <img src="{{ block.settings.product.featured_image | image_url: width: 80 }}" alt="{{ block.settings.product.title }}" class="ws-product-thumb" loading="lazy">
+                    <div class="ws-product-details">
+                      <a href="{{ block.settings.product.url }}" class="ws-product-title" title="{{ block.settings.custom_title | default: block.settings.product.title }}">
+                        {{ block.settings.custom_title | default: block.settings.product.title }}
+                      </a>
+                      <span class="ws-product-price">
+                        {% if block.settings.custom_price != blank %}
+                          {{ block.settings.custom_price }}
+                        {% else %}
+                          {{ block.settings.product.price | money }}
+                        {% endif %}
+                      </span>
+                    </div>
+                  </div>
+
+                  {%- assign ws_redirect_val = ws_prod.metafields.custom.enable_redirect.value | default: ws_prod.metafields.custom.enable_redirect -%}
+                  {%- assign ws_is_redirect_true = false -%}
+                  {%- if ws_redirect_val == true or ws_redirect_val == 'true' or ws_redirect_val == 'True' or ws_redirect_val == 1 or ws_redirect_val == '1' -%}
+                    {%- assign ws_is_redirect_true = true -%}
+                  {%- endif -%}
+
+                  {% if ws_is_redirect_true %}
+                    {% if ws_amazon_link != blank %}
+                      <a href="{{ ws_amazon_link }}" target="_blank" rel="noopener noreferrer" class="ws-buy-btn">BUY ON AMAZON</a>
+                    {% elsif ws_flipkart_link != blank %}
+                      <a href="{{ ws_flipkart_link }}" target="_blank" rel="noopener noreferrer" class="ws-buy-btn">BUY ON FLIPKART</a>
+                    {% else %}
+                      <a href="{{ block.settings.product.url }}" class="ws-buy-btn">Buy Now</a>
+                    {% endif %}
+                  {% else %}
+                    <a href="{{ block.settings.product.url }}" class="ws-buy-btn">Buy Now</a>
+                    {%- if ws_amazon_link != blank or ws_flipkart_link != blank -%}
+                      {%- render 'marketplace-buttons', amazon_link: ws_amazon_link, flipkart_link: ws_flipkart_link, context: 'watch-shop' -%}
+                    {%- endif -%}
+                  {% endif %}
+
+                {% else %}
+                  <div class="ws-product-header">
+                    <div class="ws-product-thumb placeholder-svg"></div>
+                    <div class="ws-product-details">
+                      <span class="ws-product-title">{{ block.settings.custom_title | default: 'Sample Product Name' }}</span>
+                      <span class="ws-product-price">{{ block.settings.custom_price | default: 'Rs. 999' }}</span>
+                    </div>
+                  </div>
+                  <button type="button" class="ws-buy-btn">Buy Now</button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <button class="ayova-overlay-btn ws-nav-btn ws-next" type="button" aria-label="Next">→</button>
+      </div>
+
+      <!-- Centered Carousel Controls for Mobile -->
+      <div class="ws-carousel-controls" aria-label="Carousel navigation">
+        <button class="ayova-overlay-btn ws-nav-btn ws-nav-btn--inline ws-prev" type="button" aria-label="Previous">←</button>
+        <div class="ws-carousel-dots ayova-carousel-dots" id="ws-dots-{{ section.id }}"></div>
+        <button class="ayova-overlay-btn ws-nav-btn ws-nav-btn--inline ws-next" type="button" aria-label="Next">→</button>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+(function() {
+  function initWatchShop() {
+    const sectionEl = document.getElementById('ws-section-{{ section.id }}');
+    if (!sectionEl) return;
+
+    // Lazy load & autoplay video elements only when section enters viewport (Huge speed saver)
+    const videos = sectionEl.querySelectorAll('.ws-video-element');
+    function playAllVideos() {
+      videos.forEach(v => {
+        v.muted = true;
+        const playPromise = v.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            const startOnInteraction = () => {
+              v.play().catch(() => {});
+              window.removeEventListener('touchstart', startOnInteraction);
+              window.removeEventListener('scroll', startOnInteraction);
+            };
+            window.addEventListener('touchstart', startOnInteraction, { passive: true, once: true });
+            window.addEventListener('scroll', startOnInteraction, { passive: true, once: true });
+          });
+        }
+      });
+    }
+
+    function pauseAllVideos() {
+      videos.forEach(v => {
+        try { v.pause(); } catch(e) {}
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            playAllVideos();
+          } else {
+            pauseAllVideos();
+          }
+        });
+      }, { rootMargin: '150px 0px' });
+      sectionObserver.observe(sectionEl);
+    } else {
+      playAllVideos();
+    }
+
+    // Touch pause support for Continuous Marquee
+    const marqueeWrapper = sectionEl.querySelector('.ws-marquee-wrapper[data-pause="true"]');
+    if (marqueeWrapper && !marqueeWrapper._touchBound) {
+      marqueeWrapper._touchBound = true;
+      const track = marqueeWrapper.querySelector('.ws-marquee-track');
+      if (track) {
+        marqueeWrapper.addEventListener('touchstart', () => {
+          track.style.animationPlayState = 'paused';
+        }, { passive: true });
+        marqueeWrapper.addEventListener('touchend', () => {
+          track.style.animationPlayState = 'running';
+        }, { passive: true });
+      }
+    }
+
+    // Standard Grid Carousel Logic (when continuous move is disabled)
+    const grid = sectionEl.querySelector('#ws-grid-{{ section.id }}');
+    if (grid && !grid._carouselBound) {
+      grid._carouselBound = true;
+      const prevBtns = sectionEl.querySelectorAll('.ws-prev');
+      const nextBtns = sectionEl.querySelectorAll('.ws-next');
+      const dotsContainer = sectionEl.querySelector('#ws-dots-{{ section.id }}');
+      const cards = Array.from(grid.querySelectorAll('.watch-shop-card'));
+      const totalCards = cards.length;
+
+      function getStepSize() {
+        const card = cards[0];
+        if (card) {
+          const style = window.getComputedStyle(grid);
+          const gap = parseFloat(style.gap) || (window.innerWidth <= 768 ? 10 : 16);
+          return card.offsetWidth + gap;
+        }
+        return 200;
+      }
+
+      function renderDots() {
+        if (!dotsContainer || totalCards <= 1) return;
+        dotsContainer.innerHTML = '';
+        for (let i = 0; i < totalCards; i++) {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'ayova-carousel-dot' + (i === 0 ? ' active' : '');
+          dot.setAttribute('aria-label', `Video ${i + 1}`);
+          dot.addEventListener('click', () => {
+            const step = getStepSize();
+            grid.scrollTo({ left: i * step, behavior: 'smooth' });
+            pauseAutoMove(4000);
+          });
+          dotsContainer.appendChild(dot);
+        }
+      }
+
+      function updateActiveDot() {
+        const dots = dotsContainer ? dotsContainer.querySelectorAll('.ayova-carousel-dot') : [];
+        if (!dots.length) return;
+        const step = getStepSize();
+        const scrollLeft = grid.scrollLeft;
+        const maxScroll = grid.scrollWidth - grid.clientWidth;
+        let activeIndex;
+        if (scrollLeft >= maxScroll - 12) {
+          activeIndex = dots.length - 1;
+        } else {
+          activeIndex = Math.min(dots.length - 1, Math.max(0, Math.round(scrollLeft / step)));
+        }
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === activeIndex);
+        });
+      }
+
+      function updateArrows() {
+        const atStart = grid.scrollLeft <= 8;
+        const maxScroll = grid.scrollWidth - grid.clientWidth;
+        const atEnd = grid.scrollLeft >= maxScroll - 8;
+        const noScroll = maxScroll <= 5;
+        prevBtns.forEach(btn => {
+          btn.disabled = atStart || noScroll;
+          btn.style.opacity = (atStart || noScroll) ? '0.35' : '1';
+          btn.style.pointerEvents = (atStart || noScroll) ? 'none' : 'auto';
+        });
+        nextBtns.forEach(btn => {
+          btn.disabled = atEnd || noScroll;
+          btn.style.opacity = (atEnd || noScroll) ? '0.35' : '1';
+          btn.style.pointerEvents = (atEnd || noScroll) ? 'none' : 'auto';
+        });
+      }
+
+      const initialDirection = grid.getAttribute('data-direction') === 'left_to_right' ? -1 : 1;
+      let direction = initialDirection;
+      let isPaused = false;
+      let isInteracting = false;
+      let autoTimer = null;
+      let pauseTimer = null;
+      const moveInterval = 3200;
+
+      function moveOneVideo() {
+        if (isPaused || isInteracting || totalCards <= 1) return;
+        const maxScroll = grid.scrollWidth - grid.clientWidth;
+        if (maxScroll <= 5) return;
+        const step = getStepSize();
+        const currentScroll = grid.scrollLeft;
+
+        if (direction === 1) {
+          if (currentScroll + step >= maxScroll - 10) {
+            grid.scrollTo({ left: maxScroll, behavior: 'smooth' });
+            direction = -1;
+          } else {
+            grid.scrollTo({ left: currentScroll + step, behavior: 'smooth' });
+          }
+        } else {
+          if (currentScroll - step <= 10) {
+            grid.scrollTo({ left: 0, behavior: 'smooth' });
+            direction = 1;
+          } else {
+            grid.scrollTo({ left: currentScroll - step, behavior: 'smooth' });
+          }
+        }
+      }
+
+      function startAutoMove() {
+        clearInterval(autoTimer);
+        autoTimer = setInterval(moveOneVideo, moveInterval);
+      }
+
+      function pauseAutoMove(duration = 4000) {
+        isInteracting = true;
+        clearInterval(autoTimer);
+        clearTimeout(pauseTimer);
+        pauseTimer = setTimeout(() => {
+          isInteracting = false;
+          startAutoMove();
+        }, duration);
+      }
+
+      startAutoMove();
+
+      grid.addEventListener('mouseenter', () => { isPaused = true; });
+      grid.addEventListener('mouseleave', () => { isPaused = false; });
+      grid.addEventListener('touchstart', () => {
+        isInteracting = true;
+        clearInterval(autoTimer);
+      }, { passive: true });
+      grid.addEventListener('touchend', () => {
+        pauseAutoMove(3000);
+      }, { passive: true });
+
+      prevBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const step = getStepSize();
+          grid.scrollBy({ left: -step, behavior: 'smooth' });
+          direction = 1;
+          pauseAutoMove(4000);
+        });
+      });
+
+      nextBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const step = getStepSize();
+          grid.scrollBy({ left: step, behavior: 'smooth' });
+          const maxScroll = grid.scrollWidth - grid.clientWidth;
+          if (grid.scrollLeft + step >= maxScroll - 12) {
+            direction = -1;
+          }
+          pauseAutoMove(4000);
+        });
+      });
+
+      grid.addEventListener('scroll', () => {
+        updateActiveDot();
+        updateArrows();
+      }, { passive: true });
+
+      renderDots();
+      setTimeout(() => {
+        updateArrows();
+        updateActiveDot();
+      }, 300);
+    }
+
+    // Sound toggle and video play/pause with event delegation
+    if (!sectionEl._eventsBound) {
+      sectionEl._eventsBound = true;
+      sectionEl.addEventListener('click', function(e) {
+        const toggle = e.target.closest('.ws-sound-toggle');
+        if (toggle) {
+          e.preventDefault();
+          e.stopPropagation();
+          const container = toggle.closest('.ws-video-container');
+          const video = container ? container.querySelector('video') : null;
+          if (video) {
+            video.muted = !video.muted;
+            const muteIcon = toggle.querySelector('.ws-icon-mute');
+            const unmuteIcon = toggle.querySelector('.ws-icon-unmute');
+            if (muteIcon && unmuteIcon) {
+              muteIcon.style.display = video.muted ? 'block' : 'none';
+              unmuteIcon.style.display = video.muted ? 'none' : 'block';
+            }
+          }
+          return;
+        }
+
+        const container = e.target.closest('.ws-video-container');
+        if (container && !e.target.closest('.ws-custom-controls')) {
+          const card = container.closest('.watch-shop-card');
+          const productUrl = (container && container.getAttribute('data-product-url')) || (card && card.getAttribute('data-product-url'));
+          if (productUrl && productUrl !== '#' && productUrl !== '') {
+            window.location.href = productUrl;
+            return;
+          }
+          const video = container.querySelector('video');
+          if (!video) return;
+          if (video.paused) {
+            video.play();
+            container.classList.remove('is-paused');
+          } else {
+            video.pause();
+            container.classList.add('is-paused');
+          }
+        }
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initWatchShop);
+  } else {
+    initWatchShop();
+  }
+
+  document.addEventListener('shopify:section:load', initWatchShop);
+})();
+</script>
+
+<style>
+.watch-and-shop-section {
+  background: #fff;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.watch-shop-title {
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  margin: 0 0 18px;
+  letter-spacing: -0.01em;
+}
+
+/* === Continuous Marquee Mode Styles === */
+.ws-marquee-wrapper {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  padding: 8px 0 20px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%);
+}
+
+.ws-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.ws-marquee-group {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  padding-right: 16px;
+  flex-shrink: 0;
+}
+
+.ws-marquee-group .watch-shop-card {
+  flex: 0 0 215px !important;
+  width: 215px !important;
+  max-width: 215px !important;
+  min-width: 215px !important;
+}
+
+/* Right to Left animation */
+.ws-marquee-track.ws-marquee-right_to_left {
+  animation: ws-marquee-rtl var(--ws-marquee-speed, 35s) linear infinite;
+}
+
+@keyframes ws-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Left to Right animation */
+.ws-marquee-track.ws-marquee-left_to_right {
+  animation: ws-marquee-ltr var(--ws-marquee-speed, 35s) linear infinite;
+}
+
+@keyframes ws-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Ping Pong animation: smoothly moves left to right, then reverses right to left back and forth */
+.ws-marquee-track.ws-marquee-ping_pong {
+  animation: ws-marquee-pingpong var(--ws-marquee-speed, 35s) ease-in-out infinite alternate;
+}
+
+@keyframes ws-marquee-pingpong {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Pause on hover / touch */
+.ws-marquee-wrapper[data-pause="true"]:hover .ws-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (max-width: 768px) {
+  .ws-marquee-wrapper {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+    padding: 6px 0 16px;
+  }
+  .ws-marquee-group {
+    gap: 12px;
+    padding-right: 12px;
+  }
+  .ws-marquee-group .watch-shop-card {
+    flex: 0 0 175px !important;
+    width: 175px !important;
+    max-width: 175px !important;
+    min-width: 175px !important;
+  }
+}
+
+/* === Standard Slider / Grid Mode Styles === */
+.ws-slider-wrapper {
+  position: relative;
+  max-width: 100%;
+}
+
+.watch-and-shop-section .ws-nav-btn,
+.watch-and-shop-section .ayova-overlay-btn.ws-nav-btn,
+.ws-slider-wrapper > .ws-nav-btn,
+.ws-slider-wrapper .ws-prev,
+.ws-slider-wrapper .ws-next,
+.ws-carousel-controls .ws-nav-btn--inline {
+  display: none !important;
+}
+
+.ws-slider-wrapper .ws-prev {
+  left: -20px;
+}
+
+.ws-slider-wrapper .ws-next {
+  right: -20px;
+}
+
+@media (min-width: 1200px) {
+  .ws-slider-wrapper .ws-prev {
+    left: -44px;
+  }
+  .ws-slider-wrapper .ws-next {
+    right: -44px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ws-slider-wrapper .ws-prev {
+    left: 4px;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+  .ws-slider-wrapper .ws-next {
+    right: 4px;
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+}
+
+.watch-shop-grid {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  padding: 8px 0;
+}
+
+.watch-shop-grid::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .watch-shop-grid {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  .watch-shop-grid .watch-shop-card {
+    flex: 0 0 calc((100% - (4 * 16px)) / 5) !important;
+    width: calc((100% - (4 * 16px)) / 5) !important;
+    max-width: calc((100% - (4 * 16px)) / 5) !important;
+    min-width: calc((100% - (4 * 16px)) / 5) !important;
+  }
+  .ws-video-container {
+    max-height: 275px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 991px) {
+  .watch-shop-grid {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  .watch-shop-grid .watch-shop-card {
+    flex: 0 0 calc((100% - (2 * 14px)) / 3) !important;
+    width: calc((100% - (2 * 14px)) / 3) !important;
+    max-width: calc((100% - (2 * 14px)) / 3) !important;
+    min-width: calc((100% - (2 * 14px)) / 3) !important;
+  }
+}
+
+/* Card Component Styling */
+.watch-shop-card {
+  flex: 0 0 184px;
+  width: 184px;
+  min-width: 175px;
+  max-width: 200px;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.25s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.watch-shop-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.11);
+}
+
+.ws-video-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9/15.5;
+  max-height: 295px;
+  background: #0f1613;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ws-poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.ws-video-element,
+.ws-youtube-player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+}
+
+.ws-custom-controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 6;
+  pointer-events: auto;
+}
+
+.ws-sound-toggle {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.ws-sound-toggle:hover {
+  background: rgba(0, 0, 0, 0.7);
+  transform: scale(1.1);
+}
+
+.ws-sound-toggle svg {
+  display: block;
+}
+
+.ws-play-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ws-video-container.is-paused .ws-play-indicator {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.ws-product-info {
+  padding: 10px;
+  background: #fff;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  z-index: 5;
+}
+
+.ws-product-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-product-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #f4f4f4;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.ws-product-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.ws-product-title {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #12251E;
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+}
+
+.ws-product-title:hover {
+  text-decoration: underline;
+}
+
+.ws-product-price {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2F5D50;
+}
+
+.ws-buy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 7px 10px;
+  background: #285044;
+  color: #fff !important;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.15s ease;
+  box-sizing: border-box;
+}
+
+.ws-buy-btn:hover {
+  background: #173E34;
+  transform: translateY(-1px);
+}
+
+.ws-carousel-controls {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .watch-and-shop-section {
+    padding: 16px 0 24px;
+  }
+  .watch-shop-title {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Watch & Shop",
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Discover & Shop"
+    },
+    {
+      "type": "header",
+      "content": "Movement & Scrolling Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "continuous_move",
+      "label": "Enable Continuous Movement",
+      "default": true,
+      "info": "Keeps video cards constantly moving like testimonials"
+    },
+    {
+      "type": "select",
+      "id": "scroll_direction",
+      "label": "Movement Direction",
+      "options": [
+        {
+          "value": "right_to_left",
+          "label": "Right to Left (←)"
+        },
+        {
+          "value": "left_to_right",
+          "label": "Left to Right (→)"
+        },
+        {
+          "value": "ping_pong",
+          "label": "Left to Right & Back (⇄ Ping Pong)"
+        }
+      ],
+      "default": "right_to_left"
+    },
+    {
+      "type": "range",
+      "id": "continuous_speed",
+      "min": 15,
+      "max": 80,
+      "step": 5,
+      "unit": "s",
+      "label": "Movement Speed",
+      "default": 35,
+      "info": "Lower duration is faster, higher duration is slower"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on Hover / Tap",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video Card",
+      "limit": 16,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "poster",
+          "label": "Thumbnail / Poster Image",
+          "info": "Fallback image before video loads."
+        },
+        {
+          "type": "video",
+          "id": "mp4_video",
+          "label": "MP4 Video",
+          "info": "Upload an MP4 for best auto-play experience."
+        },
+        {
+          "type": "video_url",
+          "id": "youtube_url",
+          "accept": ["youtube"],
+          "label": "YouTube URL",
+          "info": "Fallback if MP4 is not provided."
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Linked Product"
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Custom Product Title",
+          "info": "Overrides the default product name"
+        },
+        {
+          "type": "text",
+          "id": "custom_price",
+          "label": "Custom Price",
+          "info": "Overrides the default product price (e.g. Rs. 499)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Watch & Shop",
+      "blocks": [
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" }
+      ]
+    }
+  ]
+}
+{% endschema %}

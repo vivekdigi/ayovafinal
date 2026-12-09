@@ -1,0 +1,96 @@
+{
+  "sections": {
+    "main_cart": {
+      "type": "main-cart",
+      "blocks": {
+        "coupon_ayova10": {
+          "type": "coupon",
+          "settings": {
+            "enabled": true,
+            "code": "AYOVA10",
+            "discount_type": "percent",
+            "discount_value": 5,
+            "min_amount": 0,
+            "min_qty": 0,
+            "min_orders": 0
+          }
+        },
+        "coupon_ayova5": {
+          "type": "coupon",
+          "settings": {
+            "enabled": true,
+            "code": "AYOVA5",
+            "discount_type": "percent",
+            "discount_value": 5,
+            "min_amount": 0,
+            "min_qty": 0,
+            "min_orders": 0
+          }
+        },
+        "coupon_mega30": {
+          "type": "coupon",
+          "settings": {
+            "enabled": true,
+            "code": "MEGA30",
+            "discount_type": "percent",
+            "discount_value": 10,
+            "min_amount": 0,
+            "min_qty": 0,
+            "min_orders": 0
+          }
+        },
+        "coupon_second25": {
+          "type": "coupon",
+          "settings": {
+            "enabled": true,
+            "code": "SECOND25",
+            "discount_type": "percent",
+            "discount_value": 25,
+            "min_amount": 0,
+            "min_qty": 0,
+            "min_orders": 1
+          }
+        },
+        "coupon_bulk10": {
+          "type": "coupon",
+          "settings": {
+            "enabled": true,
+            "code": "BULK10",
+            "discount_type": "percent",
+            "discount_value": 20,
+            "min_amount": 0,
+            "min_qty": 10,
+            "min_orders": 0
+          }
+        }
+      },
+      "block_order": [
+        "coupon_ayova10",
+        "coupon_ayova5",
+        "coupon_mega30",
+        "coupon_second25",
+        "coupon_bulk10"
+      ],
+      "settings": {}
+    },
+    "best_sellers": {
+      "type": "bestsellers-carousel",
+      "settings": {
+        "title": "Bestsellers",
+        "collection": "all"
+      }
+    },
+    "you_might_also_like": {
+      "type": "bestsellers-carousel",
+      "settings": {
+        "title": "You Might Also Like",
+        "collection": "all"
+      }
+    }
+  },
+  "order": [
+    "main_cart",
+    "best_sellers",
+    "you_might_also_like"
+  ]
+}

@@ -1,0 +1,601 @@
+{% comment %}
+  AYOVA HEADER — Figma Pixel-Perfect
+  Dynamic: Logo, Navigation (Shopify menus), Utilities, Mobile Drawer
+  Announcement bar with dynamic blocks
+{% endcomment %}
+
+{% assign has_marketplace_buttons = false %}
+{% if section.settings.show_blinkit and section.settings.blinkit_url != blank %}
+  {% assign has_marketplace_buttons = true %}
+{% elsif section.settings.amazon_url != blank or section.settings.flipkart_url != blank %}
+  {% assign has_marketplace_buttons = true %}
+{% endif %}
+
+{% if section.settings.enable_sticky %}
+  <style>
+    #shopify-section-{{ section.id }},
+    .shopify-section-header,
+    .shopify-section-group-header-group {
+      position: -webkit-sticky !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 1000 !important;
+      width: 100% !important;
+      background-color: var(--color-bg-white, #ffffff);
+    }
+    .ayova-header-wrapper {
+      position: -webkit-sticky !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 1000 !important;
+      width: 100% !important;
+    }
+  </style>
+{% endif %}
+
+<header class="ayova-header-wrapper {% if section.settings.enable_sticky %}ayova-header-wrapper--sticky{% endif %} {% if has_marketplace_buttons %}has-marketplace-bar{% endif %}" data-header>
+  <!-- Announcement Bar — Figma: 34px, #285044 -->
+  {% if section.settings.show_announcement %}
+    <div class="announcement-bar {% if section.settings.enable_color_alternate != false %}announcement-bar--alternate{% endif %}" style="--announcement-bg-1: {{ section.settings.announcement_color_1 | default: section.settings.announcement_bg | default: '#285044' }}; --announcement-bg-2: {{ section.settings.announcement_color_2 | default: '#8E4A1E' }}; --announcement-bg-3: {{ section.settings.announcement_color_3 | default: '#7A2035' }}; --announcement-bg-4: {{ section.settings.announcement_color_4 | default: '#184F45' }}; color: {{ section.settings.announcement_text_color | default: '#FFFFFF' }};">
+      <div class="announcement-marquee">
+        {% capture marquee_content %}
+          {% for block in section.blocks %}
+            {% if block.type == 'announcement' %}
+              <span class="marquee-item" {{ block.shopify_attributes }}>{{ block.settings.text }}</span>
+            {% endif %}
+          {% endfor %}
+        {% endcapture %}
+        
+        <div class="marquee-track">
+          <div class="marquee-group">
+            {{ marquee_content }}
+            {{ marquee_content }}
+            {{ marquee_content }}
+            {{ marquee_content }}
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            {{ marquee_content }}
+            {{ marquee_content }}
+            {{ marquee_content }}
+            {{ marquee_content }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <style>
+      .announcement-bar {
+        background-color: var(--announcement-bg-1, #285044);
+        overflow: hidden;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        height: 34px;
+        transition: background-color 0.35s ease;
+      }
+      .announcement-bar--alternate {
+        animation: announcementColorCycle 4s ease-in-out infinite;
+      }
+      @keyframes announcementColorCycle {
+        0%, 18% {
+          background-color: var(--announcement-bg-1, #285044);
+        }
+        25%, 43% {
+          background-color: var(--announcement-bg-2, #8E4A1E);
+        }
+        50%, 68% {
+          background-color: var(--announcement-bg-3, #7A2035);
+        }
+        75%, 93% {
+          background-color: var(--announcement-bg-4, #184F45);
+        }
+        100% {
+          background-color: var(--announcement-bg-1, #285044);
+        }
+      }
+      .announcement-marquee {
+        width: 100%;
+        overflow: hidden;
+        user-select: none;
+      }
+      .announcement-marquee .marquee-track {
+        display: flex !important;
+        width: max-content !important;
+        flex-shrink: 0;
+        align-items: center;
+        white-space: nowrap;
+        will-change: transform;
+        animation: scroll-marquee 25s linear infinite !important;
+      }
+      .announcement-marquee .marquee-track:hover {
+        animation-play-state: running !important; /* Never pause on hover, continuous non-stop scroll */
+      }
+      .announcement-marquee .marquee-group {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .marquee-item {
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        display: inline-block;
+        padding: 0 25px;
+      }
+      @keyframes scroll-marquee {
+        0% { transform: translate3d(0, 0, 0); }
+        100% { transform: translate3d(-50%, 0, 0); }
+      }
+    </style>
+  {% endif %}
+
+  <!-- Main Header — Figma: 80px height -->
+  <div class="main-header">
+    <div class="header-inner">
+      <!-- Logo — Crisp High-DPI / Retina on all screens -->
+      <a href="/" class="header-logo" aria-label="{{ shop.name }}">
+        {% assign custom_logo = section.settings.logo | default: settings.logo %}
+        {% assign custom_logo_width = section.settings.logo_width | default: 95 %}
+        {% assign mobile_logo_width = section.settings.logo_width_mobile | default: 90 %}
+        {% if custom_logo != blank %}
+          {% assign logo_aspect = custom_logo.aspect_ratio | default: 2.0 %}
+          {% assign logo_height_desktop = custom_logo_width | divided_by: logo_aspect | round %}
+          <img
+            src="{{ custom_logo | image_url: width: 600 }}"
+            srcset="{{ custom_logo | image_url: width: 250 }} 250w, {{ custom_logo | image_url: width: 500 }} 500w, {{ custom_logo | image_url: width: 750 }} 750w, {{ custom_logo | image_url: width: 1000 }} 1000w"
+            sizes="(max-width: 768px) {{ mobile_logo_width }}px, {{ custom_logo_width }}px"
+            alt="{{ custom_logo.alt | default: shop.name | escape }}"
+            width="{{ custom_logo_width }}"
+            height="{{ logo_height_desktop }}"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="header-logo-img"
+            style="--logo-w-desktop: {{ custom_logo_width }}px; --logo-w-mobile: {{ mobile_logo_width }}px;"
+          >
+        {% else %}
+          <span class="logo-text">
+            <span class="logo-title">{{ shop.name | upcase }}</span>
+          </span>
+        {% endif %}
+      </a>
+
+      <!-- Desktop Navigation — Figma: Montserrat Medium/SemiBold 16px, gap 26px -->
+      {% assign main_menu = linklists[section.settings.menu] %}
+      <nav class="header-nav" role="navigation" aria-label="Main navigation">
+        {% for link in main_menu.links %}
+          <div class="nav-item {% if link.active %}active{% endif %}">
+            <a href="{{ link.url }}" class="nav-link" {% if link.current %}aria-current="page"{% endif %}>
+              {{ link.title }}
+            </a>
+            {% if link.links.size > 0 %}
+              <div class="nav-dropdown">
+                {% for child_link in link.links %}
+                  <a href="{{ child_link.url }}" class="nav-dropdown-link">{{ child_link.title }}</a>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </nav>
+
+      <!-- Header Utilities — Figma: Search, Account, Wishlist icons + Cart pill -->
+      <div class="header-utilities">
+        <!-- Marketplace Buttons -->
+        <div class="header-marketplace-buttons">
+          {% if section.settings.show_blinkit and section.settings.blinkit_url != blank %}
+            <a href="{{ section.settings.blinkit_url }}" class="marketplace-btn btn-blinkit" target="_blank" aria-label="Shop on Blinkit">
+              {% if section.settings.blinkit_logo != blank %}
+                <img src="{{ section.settings.blinkit_logo | image_url: width: 400 }}" alt="Blinkit" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
+              {% else %}
+                blinkit
+              {% endif %}
+            </a>
+          {% endif %}
+          {% if section.settings.amazon_url != blank %}
+            <a href="{{ section.settings.amazon_url }}" class="marketplace-btn btn-amazon" target="_blank" aria-label="Shop on Amazon">
+              {% if section.settings.amazon_logo != blank %}
+                <img src="{{ section.settings.amazon_logo | image_url: width: 400 }}" alt="Amazon" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
+              {% else %}
+                <img src="{{ 'amazon.svg' | asset_url }}" alt="Amazon" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;" width="60" height="18">
+              {% endif %}
+            </a>
+          {% endif %}
+          {% if section.settings.flipkart_url != blank %}
+            <a href="{{ section.settings.flipkart_url }}" class="marketplace-btn btn-flipkart" target="_blank" aria-label="Shop on Flipkart">
+              {% if section.settings.flipkart_logo != blank %}
+                <img src="{{ section.settings.flipkart_logo | image_url: width: 400 }}" alt="Flipkart" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
+              {% else %}
+                <img src="{{ 'flipkart_wvl.svg' | asset_url }}" alt="Flipkart" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;" width="60" height="18">
+              {% endif %}
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- Search -->
+        <button type="button" class="utility-icon-btn" aria-label="Search" data-search-toggle>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <!-- Account -->
+        <a href="{{ routes.account_url }}" class="utility-icon-btn account-button" data-account-icon aria-label="Account">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </a>
+
+        {% if section.settings.show_wishlist %}
+          <!-- Wishlist -->
+          <button type="button" class="utility-icon-btn" aria-label="Wishlist">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        {% endif %}
+
+        <!-- Cart Bag — Figma: #285044, border-radius 20px, 46px wide -->
+        <a href="{{ routes.cart_url }}" class="cart-btn" aria-label="Cart ({{ cart.item_count }} items)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-count-badge" data-cart-count>{{ cart.item_count }}</span>
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button type="button" class="mobile-toggle-btn" data-mobile-menu-toggle aria-label="Open menu" aria-expanded="false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Menu Drawer -->
+  <div class="mobile-menu-overlay" data-mobile-overlay></div>
+  <div class="mobile-menu-drawer" data-mobile-menu role="dialog" aria-label="Mobile menu">
+    <div class="mobile-menu-header">
+      <a href="/" class="header-logo" aria-label="{{ shop.name }}">
+        {% assign custom_logo = section.settings.logo | default: settings.logo %}
+        {% assign mobile_logo_width = section.settings.logo_width_mobile | default: 90 %}
+        {% if custom_logo != blank %}
+          {% assign logo_aspect = custom_logo.aspect_ratio | default: 2.0 %}
+          {% assign logo_height_mobile = mobile_logo_width | divided_by: logo_aspect | round %}
+          <img 
+            src="{{ custom_logo | image_url: width: 600 }}" 
+            srcset="{{ custom_logo | image_url: width: 250 }} 1x, {{ custom_logo | image_url: width: 500 }} 2x, {{ custom_logo | image_url: width: 750 }} 3x"
+            alt="{{ custom_logo.alt | default: shop.name | escape }}" 
+            width="{{ mobile_logo_width }}" 
+            height="{{ logo_height_mobile }}" 
+            loading="eager"
+            decoding="async"
+            class="header-logo-img"
+            style="width: {{ mobile_logo_width }}px; height: auto;"
+          >
+        {% else %}
+          <span class="logo-text"><span class="logo-title">{{ shop.name | upcase }}</span></span>
+        {% endif %}
+      </a>
+      <button type="button" class="mobile-menu-close" data-mobile-menu-close aria-label="Close menu">✕</button>
+    </div>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      {% for link in main_menu.links %}
+        <a href="{{ link.url }}" class="mobile-nav-link">{{ link.title }}</a>
+        {% if link.links.size > 0 %}
+          <div class="mobile-nav-child">
+            {% for child_link in link.links %}
+              <a href="{{ child_link.url }}" class="mobile-nav-link">{{ child_link.title }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </nav>
+
+    <!-- Best Seller Section in Mobile Menu Drawer (Auto-scrolling 2-items) -->
+    <div class="mobile-menu-bestsellers">
+      <div class="mobile-menu-bestsellers-header">
+        <h4 class="mobile-menu-bestsellers-title">Best Sellers</h4>
+        <a href="/collections/all" class="mobile-menu-bestsellers-view-all">View All →</a>
+      </div>
+      
+      <div class="mobile-drawer-carousel-wrap">
+        <div class="mobile-drawer-carousel-track" id="mobileDrawerTrack">
+          {% assign best_seller_collection = collections['best-seller'] | default: collections['bestsellers'] | default: collections['all'] %}
+          {% for product in best_seller_collection.products limit: 8 %}
+            <div class="mobile-drawer-card-item">
+              <a href="{{ product.url }}" class="mobile-drawer-card-inner">
+                <div class="mobile-drawer-card-img">
+                  {% if product.featured_image %}
+                    <img src="{{ product.featured_image | image_url: width: 300 }}" alt="{{ product.title | escape }}" loading="lazy" width="140" height="140">
+                  {% endif %}
+                </div>
+                <div class="mobile-drawer-card-info">
+                  <span class="mobile-drawer-card-name">{{ product.title }}</span>
+                  <span class="mobile-drawer-card-price">{{ product.price | money }}</span>
+                  <div class="mobile-drawer-card-stars">★★★★★</div>
+                </div>
+                <span class="mobile-drawer-card-btn">VIEW PRODUCT →</span>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Overlay (Rich Design) -->
+  <div class="search-overlay-bg" data-search-overlay-bg></div>
+  <div class="search-overlay-panel" data-search-overlay role="dialog" aria-label="Search" aria-modal="true">
+    <div class="search-panel-inner">
+
+      <div class="search-panel-header">
+        <span class="search-eyebrow">SEARCH AYOVA</span>
+        <h2 class="search-panel-title">What are you looking for?</h2>
+        <p class="search-panel-sub">Search products, ingredients or wellness goals.</p>
+        <button type="button" class="search-close-btn" data-search-close aria-label="Close search">✕</button>
+      </div>
+
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-panel-form" onsubmit="this.q.value = this.q.value.trim().split(/\s+/).join(' AND ');">
+        <div class="search-panel-input-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A857F" stroke-width="2" class="search-panel-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <div class="search-input-field-container">
+            <input type="search" name="q" id="searchPanelInput" class="search-panel-input" placeholder="" autocomplete="off" aria-label="Search" spellcheck="false">
+            <div class="search-placeholder-rotator" id="searchPlaceholderRotator" aria-hidden="true">
+              <span class="search-rotator-text active">Search Milk Thistle, Curcumin, Liver Care...</span>
+            </div>
+          </div>
+          <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear">✕</button>
+        </div>
+        <input type="hidden" name="type" value="product">
+        <input type="hidden" name="options[fields]" value="title,variants.title">
+      </form>
+
+      <!-- Live Results (shown while typing) -->
+      <div class="search-live-results" id="searchLiveResults" style="display:none;">
+        <div class="search-results-grid" id="searchResultsGrid"></div>
+        <p class="search-results-footer">Start typing to see matching products instantly.</p>
+      </div>
+
+      <!-- Popular Products (shown by default) -->
+      <div class="search-popular" id="searchPopular">
+        <div class="search-popular-header">
+          <div>
+            <h4 class="search-popular-title">Popular products</h4>
+            <p class="search-popular-sub">Frequently explored by Ayova customers</p>
+          </div>
+          <a href="/collections/all" class="search-view-all">VIEW ALL PRODUCTS →</a>
+        </div>
+        <div class="search-popular-grid">
+          {% assign popular_collection = collections['all'] %}
+          {% for product in popular_collection.products limit: 4 %}
+            <a href="{{ product.url }}" class="search-pop-card">
+              <div class="search-pop-img">
+                {% if product.featured_image %}
+                  <img src="{{ product.featured_image | image_url: width: 200 }}" alt="{{ product.title | escape }}" loading="lazy">
+                {% endif %}
+              </div>
+              <div class="search-pop-info">
+                {% if product.type != blank %}
+                  <span class="search-pop-cat">{{ product.type | upcase }}</span>
+                {% endif %}
+                <span class="search-pop-name">{{ product.title }}</span>
+                <span class="search-pop-price">{{ product.price | money }}</span>
+                <div class="search-pop-stars">★★★★★</div>
+              </div>
+              <span class="search-pop-btn">VIEW PRODUCT →</span>
+            </a>
+          {% endfor %}
+        </div>
+        <p class="search-panel-hint">Start typing to see matching products instantly.</p>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo Image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 50,
+      "max": 250,
+      "step": 5,
+      "default": 95,
+      "unit": "px",
+      "label": "Custom logo width"
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "min": 50,
+      "max": 180,
+      "step": 5,
+      "default": 90,
+      "unit": "px",
+      "label": "Mobile logo width"
+    },
+    {
+      "type": "header",
+      "content": "Announcement Bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_announcement",
+      "label": "Show Announcement Bar",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "announcement_bg",
+      "label": "Announcement Background",
+      "default": "#285044"
+    },
+    {
+      "type": "color",
+      "id": "announcement_text_color",
+      "label": "Announcement Text Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_color_alternate",
+      "label": "Enable 1-Second Alternating Colors",
+      "default": true,
+      "info": "Alternates smoothly between 3-4 related festive brand colors each second."
+    },
+    {
+      "type": "color",
+      "id": "announcement_color_1",
+      "label": "Alternate Color 1 (Brand Forest Green)",
+      "default": "#285044"
+    },
+    {
+      "type": "color",
+      "id": "announcement_color_2",
+      "label": "Alternate Color 2 (Festive Warm Amber)",
+      "default": "#8E4A1E"
+    },
+    {
+      "type": "color",
+      "id": "announcement_color_3",
+      "label": "Alternate Color 3 (Festive Burgundy Maroon)",
+      "default": "#7A2035"
+    },
+    {
+      "type": "color",
+      "id": "announcement_color_4",
+      "label": "Alternate Color 4 (Deep Ayurvedic Teal)",
+      "default": "#184F45"
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Main Navigation Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "header",
+      "content": "Utilities"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show Wishlist Icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Sticky Header",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Marketplace Buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_blinkit",
+      "label": "Show Blinkit",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "blinkit_url",
+      "label": "Blinkit URL"
+    },
+    {
+      "type": "image_picker",
+      "id": "blinkit_logo",
+      "label": "Blinkit Custom Logo"
+    },
+    {
+      "type": "url",
+      "id": "amazon_url",
+      "label": "Amazon URL",
+      "default": "/"
+    },
+    {
+      "type": "image_picker",
+      "id": "amazon_logo",
+      "label": "Amazon Custom Logo"
+    },
+    {
+      "type": "url",
+      "id": "flipkart_url",
+      "label": "Flipkart URL",
+      "default": "/"
+    },
+    {
+      "type": "image_picker",
+      "id": "flipkart_logo",
+      "label": "Flipkart Custom Logo"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement Message",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Message Text",
+          "default": "🌿 Free Shipping on orders above Rs. 499"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header",
+      "blocks": [
+        {
+          "type": "announcement",
+          "settings": { "text": "🌿 Free Shipping on orders above Rs. 499" }
+        },
+        {
+          "type": "announcement",
+          "settings": { "text": "100% Ayurvedic & Lab Tested" }
+        },
+        {
+          "type": "announcement",
+          "settings": { "text": "AYUSH & ISO Certified Quality" }
+        },
+        {
+          "type": "announcement",
+          "settings": { "text": "⭐ 10,000+ Happy Customers" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

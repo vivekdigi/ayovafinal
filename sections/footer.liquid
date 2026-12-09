@@ -1,0 +1,486 @@
+{% comment %}
+  AYOVA FOOTER — Figma "Footer / Premium E-commerce Redesign"
+  Gradient bg, marketplace logos, trust bar, 5-column grid, dynamic menus
+{% endcomment %}
+
+<footer class="ayova-footer">
+  <!-- Top Section: "SHOP AYOVA EVERYWHERE" -->
+  {% if section.settings.show_marketplace %}
+    <div class="footer-top">
+      <h3 class="footer-top-heading">{{ section.settings.marketplace_heading | default: 'SHOP AYOVA EVERYWHERE' }}</h3>
+      <p class="footer-top-subheading">{{ section.settings.marketplace_subheading | default: 'Your wellness essentials, wherever you shop.' }}</p>
+      <div class="marketplace-logos">
+        {% if section.settings.show_blinkit and section.settings.blinkit_url != blank %}
+          <a href="{{ section.settings.blinkit_url }}" class="marketplace-logo {% if section.settings.blinkit_logo == blank %}marketplace-logo-blinkit{% endif %}" target="_blank" rel="noopener" aria-label="Shop on Blinkit">
+            {% if section.settings.blinkit_logo != blank %}
+              <img src="{{ section.settings.blinkit_logo | image_url: height: 36 }}" alt="Blinkit" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
+            {% else %}
+              <span>blinkit</span>
+            {% endif %}
+          </a>
+        {% endif %}
+        {% if section.settings.show_amazon %}
+          <a href="{{ section.settings.amazon_url }}" class="marketplace-logo marketplace-logo-amazon" target="_blank" rel="noopener" aria-label="Shop on Amazon">
+            {% if section.settings.amazon_logo != blank %}
+              <img src="{{ section.settings.amazon_logo | image_url: height: 36 }}" alt="Amazon" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
+            {% else %}
+              <img src="{{ 'amazon.svg' | asset_url }}" alt="Amazon" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;" width="60" height="18">
+            {% endif %}
+          </a>
+        {% endif %}
+        {% if section.settings.show_flipkart %}
+          <a href="{{ section.settings.flipkart_url }}" class="marketplace-logo marketplace-logo-flipkart" target="_blank" rel="noopener" aria-label="Shop on Flipkart">
+            {% if section.settings.flipkart_logo != blank %}
+              <img src="{{ section.settings.flipkart_logo | image_url: height: 36 }}" alt="Flipkart" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;">
+            {% else %}
+              <img src="{{ 'flipkart_wvl.svg' | asset_url }}" alt="Flipkart" style="width: auto; height: 18px; max-height: 18px; max-width: 76px; object-fit: contain;" width="60" height="18">
+            {% endif %}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="container" style="padding: 0;">
+    <!-- Trust Benefits Bar — Figma: #132820 bg, border-radius 16px -->
+    {% comment %}
+    <div class="trust-badges-bar">
+      {% for block in section.blocks %}
+        {% if block.type == 'trust_badge' %}
+          <div class="trust-item" {{ block.shopify_attributes }}>
+            <div class="trust-icon-box">{{ block.settings.icon }}</div>
+            <div>
+              <div class="trust-title">{{ block.settings.title }}</div>
+              <div class="trust-desc">{{ block.settings.description }}</div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endcomment %}
+
+    <div class="footer-main">
+      <!-- Divider -->
+      <div class="footer-divider" style="margin-bottom: 29px;"></div>
+
+      <!-- Main Content Grid — Figma: 5 columns -->
+      <div class="footer-grid">
+        <!-- Brand Column -->
+        <div class="footer-col">
+          <a href="/" class="footer-brand-logo" aria-label="{{ shop.name }}" style="text-decoration:none; display:inline-block; margin-bottom:16px;">
+            {% assign custom_logo = section.settings.logo | default: settings.logo %}
+            {% assign custom_logo_width = section.settings.logo_width | default: 95 %}
+            {% if custom_logo != blank %}
+              <img
+                src="{{ custom_logo | image_url: width: 600 }}"
+                srcset="{{ custom_logo | image_url: width: 600 }} 1x, {{ custom_logo | image_url: width: 1200 }} 2x"
+                alt="{{ custom_logo.alt | default: shop.name | escape }}"
+                width="{{ custom_logo_width }}"
+                height="{{ custom_logo_width | divided_by: 2 }}"
+                loading="lazy"
+                style="width: {{ custom_logo_width }}px; max-width: 100%; height: auto; object-fit: contain; display: block;"
+              >
+            {% else %}
+              <span class="logo-title" style="color: #FFFFFF; font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700;">{{ shop.name | upcase }}</span>
+            {% endif %}
+          </a>
+          <p class="footer-brand-desc">{{ section.settings.brand_description | default: 'Science-backed wellness, rooted in nature. Thoughtfully formulated supplements designed for everyday health and long-term balance.' }}</p>
+          {% if section.settings.show_social != false and section.settings.show_social_in_brand %}
+            {% render 'social-icons', class: 'footer-social-brand' %}
+          {% endif %}
+        </div>
+
+        <!-- Shop Links -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">{{ section.settings.col2_title | default: 'SHOP' }}</h4>
+          {% assign shop_menu = linklists[section.settings.shop_menu] %}
+          <div class="footer-links">
+            {% for link in shop_menu.links %}
+              <a href="{{ link.url }}">{{ link.title }}</a>
+            {% endfor %}
+            {% if shop_menu.links.size == 0 %}
+              <a href="/collections/all">All Products</a>
+              <a href="/collections/bestsellers">Bestsellers</a>
+              <a href="/collections">Wellness Goals</a>
+              <a href="/collections/combos">Combo Packs</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Help & Support -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">{{ section.settings.col3_title | default: 'HELP & SUPPORT' }}</h4>
+          {% assign help_menu = linklists[section.settings.help_menu] %}
+          <div class="footer-links">
+            {% for link in help_menu.links %}
+              <a href="{{ link.url }}">{{ link.title }}</a>
+            {% endfor %}
+            {% if help_menu.links.size == 0 %}
+              <a href="/pages/faq">FAQs</a>
+              <a href="/pages/track-order">Track Your Order</a>
+              <a href="/pages/shipping">Shipping & Delivery</a>
+              <a href="/pages/returns">Return Policy</a>
+              <a href="/pages/contact">Contact Us</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- About Ayova -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">{{ section.settings.col4_title | default: 'ABOUT AYOVA' }}</h4>
+          {% assign about_menu = linklists[section.settings.about_menu] %}
+          <div class="footer-links">
+            {% for link in about_menu.links %}
+              <a href="{{ link.url }}">{{ link.title }}</a>
+            {% endfor %}
+            {% if about_menu.links.size == 0 %}
+              <a href="/pages/about">Our Story</a>
+              <a href="/pages/terms">Terms & Conditions</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Get in Touch -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">{{ section.settings.col5_title | default: 'GET IN TOUCH' }}</h4>
+          {% if section.settings.phone != blank %}
+            <p class="footer-contact-label">Call us</p>
+            <a href="tel:{{ section.settings.phone | remove: ' ' }}" class="footer-contact-value">{{ section.settings.phone }}</a>
+          {% endif %}
+          {% if section.settings.email != blank %}
+            <p class="footer-contact-label">Email us</p>
+            <a href="mailto:{{ section.settings.email }}" class="footer-contact-value footer-contact-value-sm">{{ section.settings.email }}</a>
+          {% endif %}
+          {% if section.settings.show_social != false and section.settings.show_social_in_contact != false %}
+            <p class="footer-contact-label" style="margin-top: 16px;">{{ section.settings.social_heading | default: 'Follow us' }}</p>
+            {% render 'social-icons' %}
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="footer-divider" style="margin-top: 29px;"></div>
+
+      <!-- Bottom Bar -->
+      <div class="footer-bottom">
+        {% assign current_year = 'now' | date: '%Y' %}
+        {% assign dynamic_copy = section.settings.copyright_text | default: '© [year] [shop_name]. All Rights Reserved.' | replace: '[year]', current_year | replace: '[shop_name]', shop.name %}
+        <p class="footer-copyright">{{ dynamic_copy }}</p>
+        <p class="footer-proudly">{{ section.settings.proudly_text | default: 'Proudly serving customers across India' }}</p>
+        <div class="footer-legal-links">
+          {% if section.settings.terms_url != blank %}
+            <a href="{{ section.settings.terms_url }}">Terms of Services</a>
+          {% endif %}
+          {% if section.settings.privacy_url != blank %}
+            <a href="{{ section.settings.privacy_url }}">Privacy Policy</a>
+          {% endif %}
+          {% if section.settings.refund_url != blank %}
+            <a href="{{ section.settings.refund_url }}">Refund Policy</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Marketplace Section"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_marketplace",
+      "label": "Show Marketplace Section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "marketplace_heading",
+      "label": "Marketplace Heading",
+      "default": "SHOP AYOVA EVERYWHERE"
+    },
+    {
+      "type": "text",
+      "id": "marketplace_subheading",
+      "label": "Marketplace Subheading",
+      "default": "Your wellness essentials, wherever you shop."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_blinkit",
+      "label": "Show Blinkit",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "blinkit_url",
+      "label": "Blinkit URL"
+    },
+    {
+      "type": "image_picker",
+      "id": "blinkit_logo",
+      "label": "Blinkit Logo Image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_amazon",
+      "label": "Show Amazon",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "amazon_url",
+      "label": "Amazon URL"
+    },
+    {
+      "type": "image_picker",
+      "id": "amazon_logo",
+      "label": "Amazon Logo Image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_flipkart",
+      "label": "Show Flipkart",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "flipkart_url",
+      "label": "Flipkart URL"
+    },
+    {
+      "type": "image_picker",
+      "id": "flipkart_logo",
+      "label": "Flipkart Logo Image"
+    },
+    {
+      "type": "header",
+      "content": "Brand Column"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Footer Logo Image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 50,
+      "max": 250,
+      "step": 5,
+      "default": 95,
+      "unit": "px",
+      "label": "Custom footer logo width"
+    },
+    {
+      "type": "textarea",
+      "id": "brand_description",
+      "label": "Brand Description",
+      "default": "Science-backed wellness, rooted in nature. Thoughtfully formulated supplements designed for everyday health and long-term balance."
+    },
+    {
+      "type": "header",
+      "content": "Navigation Menus"
+    },
+    {
+      "type": "text",
+      "id": "col2_title",
+      "label": "Column 2 Title",
+      "default": "SHOP"
+    },
+    {
+      "type": "link_list",
+      "id": "shop_menu",
+      "label": "Shop Menu",
+      "default": "footer"
+    },
+    {
+      "type": "text",
+      "id": "col3_title",
+      "label": "Column 3 Title",
+      "default": "HELP & SUPPORT"
+    },
+    {
+      "type": "link_list",
+      "id": "help_menu",
+      "label": "Help & Support Menu"
+    },
+    {
+      "type": "text",
+      "id": "col4_title",
+      "label": "Column 4 Title",
+      "default": "ABOUT AYOVA"
+    },
+    {
+      "type": "link_list",
+      "id": "about_menu",
+      "label": "About Menu"
+    },
+    {
+      "type": "header",
+      "content": "Contact Info"
+    },
+    {
+      "type": "text",
+      "id": "col5_title",
+      "label": "Column 5 Title",
+      "default": "GET IN TOUCH"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone Number",
+      "default": "+91 91114-53531"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email Address",
+      "default": "info@ayovaorganics.com"
+    },
+    {
+      "type": "header",
+      "content": "Social Media"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "Show Social Media Links",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "social_heading",
+      "label": "Social Heading",
+      "default": "Follow us"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social_in_contact",
+      "label": "Show in 'Get In Touch' Column",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social_in_brand",
+      "label": "Show in Brand Column",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "social_instagram",
+      "label": "Instagram URL (Overrides Theme Settings)"
+    },
+    {
+      "type": "url",
+      "id": "social_facebook",
+      "label": "Facebook URL (Overrides Theme Settings)"
+    },
+    {
+      "type": "url",
+      "id": "social_youtube",
+      "label": "YouTube URL (Overrides Theme Settings)"
+    },
+    {
+      "type": "url",
+      "id": "social_twitter",
+      "label": "Twitter / X URL (Overrides Theme Settings)"
+    },
+    {
+      "type": "url",
+      "id": "social_whatsapp",
+      "label": "WhatsApp URL (Overrides Theme Settings)"
+    },
+    {
+      "type": "url",
+      "id": "social_linkedin",
+      "label": "LinkedIn URL (Overrides Theme Settings)"
+    },
+    {
+      "type": "header",
+      "content": "Bottom Bar"
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "Copyright Text",
+      "default": "© [year] [shop_name]. All Rights Reserved.",
+      "info": "Use [year] for current year and [shop_name] for store name."
+    },
+    {
+      "type": "text",
+      "id": "proudly_text",
+      "label": "Proudly Text",
+      "default": "Proudly serving customers across India"
+    },
+    {
+      "type": "url",
+      "id": "terms_url",
+      "label": "Terms of Services URL"
+    },
+    {
+      "type": "url",
+      "id": "privacy_url",
+      "label": "Privacy Policy URL"
+    },
+    {
+      "type": "url",
+      "id": "refund_url",
+      "label": "Refund Policy URL"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trust_badge",
+      "name": "Trust Badge",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon (emoji or symbol)",
+          "default": "✓"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Secure checkout"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description",
+          "default": "Protected online payments"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        {
+          "type": "trust_badge",
+          "settings": { "icon": "✓", "title": "Secure checkout", "description": "Protected online payments" }
+        },
+        {
+          "type": "trust_badge",
+          "settings": { "icon": "₹", "title": "COD available", "description": "Prepaid and cash on delivery" }
+        },
+        {
+          "type": "trust_badge",
+          "settings": { "icon": "✦", "title": "Quality assured", "description": "FSSAI-approved formulations" }
+        },
+        {
+          "type": "trust_badge",
+          "settings": { "icon": "↗", "title": "Pan-India shipping", "description": "Delivery across India" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

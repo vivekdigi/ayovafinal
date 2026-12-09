@@ -1,0 +1,616 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="{{ settings.color_primary | default: '#173E34' }}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta name="google-site-verification" content="googlec901714615899e5a.html" />
+
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W2HRNQ8K');</script>
+  <!-- End Google Tag Manager -->
+
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+  {%- endif -%}
+
+  <title>
+    {{ page_title }}
+    {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+    {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+    {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  </title>
+
+  {% if page_description %}
+    <meta name="description" content="{{ page_description | escape }}">
+  {% endif %}
+
+  <!-- Google Fonts: Optimized & Non-Render-Blocking -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap">
+  </noscript>
+
+  <!-- Theme CSS -->
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+
+  <!-- Dynamic CSS Variables from Theme Settings -->
+  <style>
+    :root {
+      --color-forest-primary: {{ settings.color_primary | default: '#173E34' }};
+      --color-forest-mid: {{ settings.color_primary_mid | default: '#285044' }};
+      --color-forest-accent: {{ settings.color_accent | default: '#2F5D50' }};
+      --color-terracotta: {{ settings.color_terracotta | default: '#D96C3F' }};
+      --color-bg-white: {{ settings.color_bg_body | default: '#FFFFFF' }};
+      --color-bg-cream: {{ settings.color_bg_cream | default: '#FFFCF9' }};
+      --color-text-heading: {{ settings.color_text_dark | default: '#1F2924' }};
+      --color-text-body: {{ settings.color_text_body | default: '#606B65' }};
+      --color-border-default: {{ settings.color_border | default: '#E2E6DF' }};
+      --font-heading: '{{ settings.heading_font_family | default: "Montserrat" }}', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: '{{ settings.body_font_family | default: "Montserrat" }}', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-accent: '{{ settings.accent_font_family | default: "Inter" }}', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .btn-add-cart {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 14px !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      border-radius: 8px !important;
+    }
+    @media (max-width: 768px) {
+      .btn-add-cart {
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 10px !important;
+        font-size: 12px !important;
+        border-radius: 6px !important;
+      }
+    }
+    .btn-add-cart span {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1 !important;
+      text-align: center !important;
+      transform: translateY(1px) !important;
+    }
+    /* Product Card Marketplace Buttons (Buy now on top, Amazon & Flipkart below) */
+    .ayova-marketplace-bar--card {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      gap: 3px !important;
+      margin-top: 6px !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+    }
+    .ayova-marketplace-bar--card .ayova-marketplace-label {
+      display: block !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      color: #496357 !important;
+      text-align: center !important;
+      margin: 0 0 2px 0 !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+    }
+    @media (max-width: 900px) {
+      .ayova-marketplace-bar--card .ayova-marketplace-label,
+      .ayova-product-card .ayova-marketplace-label {
+        display: none !important;
+      }
+    }
+    .ayova-marketplace-bar--card .ayova-marketplace-links {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      gap: 5px !important;
+      box-sizing: border-box !important;
+    }
+    .ayova-marketplace-bar--card .ayova-marketplace-btn {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      height: 27px !important;
+      padding: 2px 4px !important;
+      border-radius: 6px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      text-decoration: none !important;
+      background: #FFFFFF !important;
+      border: 1px solid #D6DED9 !important;
+    }
+    .ayova-marketplace-bar--card .ayova-marketplace-btn.ayova-mkt-amazon {
+      border-color: #FF9900 !important;
+      background: #FFFDF8 !important;
+    }
+    .ayova-marketplace-bar--card .ayova-marketplace-btn.ayova-mkt-flipkart {
+      border-color: #2874F0 !important;
+      background: #F8FBFF !important;
+    }
+    .ayova-marketplace-bar--card .ayova-mkt-logo {
+      height: 13px !important;
+      width: auto !important;
+      max-width: 82% !important;
+      max-height: 13px !important;
+      object-fit: contain !important;
+      display: block !important;
+    }
+  </style>
+
+  {{ content_for_header }}
+</head>
+
+<body class="template-{{ template.name | handle }} ayova-template-{{ template.name | handle }}">
+  {%- if template.name == 'index' -%}
+    {%- render 'preloader' -%}
+  {%- endif -%}
+
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W2HRNQ8K"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <!-- Skip to Content (Accessibility) -->
+  <a class="skip-to-content" href="#MainContent">Skip to content</a>
+
+  <!-- Header Section Group -->
+  {% section 'header' %}
+
+  <main id="MainContent" class="content-for-layout focus-none" tabindex="-1">
+    {{ content_for_layout }}
+  </main>
+
+  <!-- Footer Section Group -->
+  {% section 'footer' %}
+
+  <!-- Theme Scripts (deferred) -->
+  <script src="{{ 'carousel.js' | asset_url }}" defer></script>
+  <script src="{{ 'theme.js' | asset_url }}" defer></script>
+
+  <!-- WhatsApp & Call Widget -->
+  <style>
+    .floating-widgets {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .floating-widgets a {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      text-align: center;
+      color: white;
+      font-size: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+    }
+    .floating-widgets .whatsapp-widget{
+      animation: bounce01 2s infinite;
+    }
+
+    .whatsapp-widget {
+      background-color: #25d366;
+    }
+
+    .call-widget {
+      background-color: #007bff;
+    }
+      @keyframes bounce01 {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .floating-widgets svg {
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      .floating-widgets {
+        bottom: 20px;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        top: auto;
+        transform: none;
+        right: 12px;
+        gap: 8px;
+        z-index: 990;
+        max-width: calc(100vw - 20px);
+        box-sizing: border-box;
+      }
+      .template-product .floating-widgets,
+      body.template-product .floating-widgets,
+      body:has(.mobile-sticky-action-bar) .floating-widgets {
+        bottom: 72px;
+        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+      }
+      .template-product .floating-widgets .call-widget,
+      body.template-product .floating-widgets .call-widget,
+      body:has(.mobile-sticky-action-bar) .floating-widgets .call-widget {
+        display: none !important;
+      }
+      .template-cart .floating-widgets,
+      body.template-cart .floating-widgets,
+      body:has(.checkout-mobile-sticky-bar) .floating-widgets {
+        bottom: 75px;
+        bottom: calc(75px + env(safe-area-inset-bottom, 0px));
+      }
+      .floating-widgets a {
+        width: 44px;
+        height: 44px;
+      }
+      .floating-widgets a svg {
+        width: 24px;
+        height: 24px;
+      }
+    }
+  </style>
+
+  <div class="floating-widgets">
+    <!-- WhatsApp -->
+    <a href="https://wa.me/919111453531" target="_blank" class="whatsapp-widget" aria-label="WhatsApp">
+      <svg width="30px" height="30px" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" stroke-width="3" stroke="#ffffff" fill="none">
+        <path d="M35.66,35.67a16.71,16.71,0,0,1-7.75-6.78.82.82,0,0,1,.12-.95l1.55-1.69a.8.8,0,0,0,.15-.87l-2.44-4.65S26.21,19.08,24,20.5c0,0-5.81,4.54-2.1,10.78s7.2,8.35,10.34,9.88c2.73,1.33,8.64,3.1,12.21-3.39,0,0,1.25-2,0-2.51-.57-.23-3.68-1.77-5-2.41a.82.82,0,0,0-1,.22l-1.86,2.35A.81.81,0,0,1,35.66,35.67Z"/><path d="M8.86,53.49l4-11.2a23,23,0,1,1,8.64,8.8Z" stroke-linecap="round"/>
+      </svg>
+    </a>
+    <!-- Phone Call -->
+    <a href="tel:+919111453531" class="call-widget" aria-label="Call">
+      <svg width="30px" height="30px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3.833 4h4.49L9.77 7.618l-2.325 1.55A1 1 0 0 0 7 10c.003.094 0 .001 0 .001v.021a2.026 2.026 0 0 0 .006.134c.006.082.016.193.035.33.039.27.114.642.26 1.08.294.88.87 2.019 1.992 3.141 1.122 1.122 2.261 1.698 3.14 1.992.439.146.81.22 1.082.26a4.43 4.43 0 0 0 .463.04l.013.001h.008s.112-.006.001 0a1 1 0 0 0 .894-.553l.67-1.34 4.436.74v4.32c-2.111.305-7.813.606-12.293-3.874C3.227 11.813 3.527 6.11 3.833 4zm5.24 6.486l1.807-1.204a2 2 0 0 0 .747-2.407L10.18 3.257A2 2 0 0 0 8.323 2H3.781c-.909 0-1.764.631-1.913 1.617-.34 2.242-.801 8.864 4.425 14.09 5.226 5.226 11.848 4.764 14.09 4.425.986-.15 1.617-1.004 1.617-1.913v-4.372a2 2 0 0 0-1.671-1.973l-4.436-.739a2 2 0 0 0-2.118 1.078l-.346.693a4.71 4.71 0 0 1-.363-.105c-.62-.206-1.481-.63-2.359-1.508-.878-.878-1.302-1.739-1.508-2.36a4.59 4.59 0 0 1-.125-.447z" fill="#ffffff"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Hidden OTP Authentication Trigger for New Customer Registration -->
+  <a href="/customer_authentication/login" class="account-button ayova-otp-trigger-btn" id="ayovaOtpAuthTrigger" style="display:none !important;" aria-hidden="true" tabindex="-1"></a>
+
+  <!-- Global Ayova First-Time Add-to-Cart Registration Trigger Script -->
+  <script>
+  (function() {
+    window.ayovaIsCustomerLoggedIn = {% if customer %}true{% else %}false{% endif %};
+    window.ayovaUserRegistered = false;
+
+    // Hook localStorage.setItem so whenever OTP+ or auth script sets a session token, we capture it instantly in same window
+    try {
+      var _origSetItem = localStorage.setItem;
+      localStorage.setItem = function(key, val) {
+        try {
+          var k = (key || '').toLowerCase();
+          if (k.includes('otp') || k.includes('token') || k.includes('session') || k.includes('ayova_user')) {
+            window.ayovaUserRegistered = true;
+          }
+        } catch(e) {}
+        return _origSetItem.apply(this, arguments);
+      };
+    } catch(e) {}
+
+    window.checkIsAyovaUserIdentified = function() {
+      if (window.ayovaIsCustomerLoggedIn || window.ayovaUserRegistered) return true;
+      if (window.OTP_PLUS_CUSTOMER && window.OTP_PLUS_CUSTOMER.logged_in) return true;
+      try {
+        if (localStorage.getItem('ayova_user_registered') === 'true' || sessionStorage.getItem('ayova_user_registered') === 'true') return true;
+        if (localStorage.getItem('otp_plus_nca_session_token') || sessionStorage.getItem('otp_plus_nca_session_token')) return true;
+        // Check if any key in storage belongs to OTP+ or customer session
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = (localStorage.key(i) || '').toLowerCase();
+          if ((k.includes('otp') || k.includes('auth') || k.includes('customer_session')) && localStorage.getItem(k)) return true;
+        }
+        for (var j = 0; j < sessionStorage.length; j++) {
+          var sk = (sessionStorage.key(j) || '').toLowerCase();
+          if ((sk.includes('otp') || sk.includes('auth')) && sessionStorage.getItem(sk)) return true;
+        }
+      } catch(e) {}
+      return false;
+    };
+
+    window.shouldPromptAyovaAuth = function() {
+      // If user is already identified/logged in, do not prompt
+      if (window.checkIsAyovaUserIdentified()) return false;
+
+      // Keep prompting until user actually enters mobile number / logs in
+      return true;
+    };
+
+    window.openAyovaOtpModal = function() {
+      // Ensure OTP+ main script is injected if available
+      if (typeof window.OTP_PLUS_MAIN_URL === 'string' && !window.__otpPlusMainInjected) {
+        try {
+          var s = document.createElement('script');
+          s.src = window.OTP_PLUS_MAIN_URL;
+          s.defer = true;
+          document.head.appendChild(s);
+          window.__otpPlusMainInjected = true;
+        } catch(e) {}
+      }
+
+      // Trigger the OTP modal
+      var trigger = document.getElementById('ayovaOtpAuthTrigger');
+      if (trigger) {
+        trigger.click();
+      }
+
+      setTimeout(function() {
+        var modalOpen = document.querySelector('.otpplus, .otp-card, input[placeholder*="Phone" i], input[type="tel"]');
+        if (!modalOpen) {
+          var alt = document.querySelector('.utility-icon-btn.account-button');
+          if (alt && alt !== trigger) {
+            alt.click();
+          }
+        }
+      }, 100);
+
+      // Run auto-select India helper after popup renders
+      if (typeof autoSelectIndia === 'function') {
+        setTimeout(autoSelectIndia, 150);
+        setTimeout(autoSelectIndia, 400);
+        setTimeout(autoSelectIndia, 800);
+      }
+    };
+
+    window.triggerAyovaAuthPrompt = function() {
+      window.openAyovaOtpModal();
+    };
+
+    // Watch for successful OTP registration/session token across other tabs
+    window.addEventListener('storage', function(e) {
+      if (e.key && (e.key.includes('otp') || e.key.includes('session') || e.key === 'ayova_user_registered')) {
+        window.ayovaUserRegistered = true;
+        try {
+          localStorage.setItem('ayova_user_registered', 'true');
+        } catch(err) {}
+      }
+    });
+
+    // Track any valid 10-digit phone number entered by customer
+    document.addEventListener('input', function(e) {
+      var el = e.target;
+      if (el && (el.type === 'tel' || (el.placeholder && /phone|mobile|number/i.test(el.placeholder)) || (el.name && /phone|mobile/i.test(el.name)))) {
+        var digits = (el.value || '').replace(/\D/g, '');
+        if (digits.length >= 10) {
+          window._lastEnteredPhone = digits;
+          try {
+            localStorage.setItem('ayova_user_phone', digits);
+          } catch(err) {}
+        }
+      }
+    }, true);
+
+    // Mark as identified once customer enters phone and clicks "Send OTP", "Verify OTP", "Verify", etc.
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest('button, [role="button"], input[type="submit"]');
+      if (!btn) return;
+      var txt = (btn.textContent || btn.value || '').trim().toLowerCase();
+
+      // Check if button is inside OTP modal or related to OTP/login
+      var isOtpAction = txt.includes('otp') || txt.includes('verify') || txt.includes('submit') || txt.includes('sign in') || txt.includes('continue');
+      var isInOtpModal = btn.closest('.otpplus, .otp-card, [class*="otp"], [id*="otp"], [class*="auth"], [class*="login"]');
+
+      if (isOtpAction || isInOtpModal) {
+        // If customer typed a phone number, or if they clicked Send OTP / Verify OTP
+        var phoneInput = document.querySelector('input[placeholder*="Phone number" i], input[placeholder*="phone" i], input[type="tel"]');
+        var val = phoneInput ? phoneInput.value : '';
+        var digits = (val || '').replace(/\D/g, '');
+        if (digits.length >= 10 || window._lastEnteredPhone || localStorage.getItem('ayova_user_phone') || txt.includes('verify')) {
+          window.ayovaUserRegistered = true;
+          try {
+            localStorage.setItem('ayova_user_registered', 'true');
+            sessionStorage.setItem('ayova_user_registered', 'true');
+          } catch(err) {}
+        }
+      }
+    }, true);
+
+    // Listen to custom OTP events emitted by OTP apps
+    ['otp:verified', 'otp:success', 'otpplus:login', 'otpplus:success', 'customer:login'].forEach(function(evName) {
+      window.addEventListener(evName, function() {
+        window.ayovaUserRegistered = true;
+        try {
+          localStorage.setItem('ayova_user_registered', 'true');
+          sessionStorage.setItem('ayova_user_registered', 'true');
+        } catch(err) {}
+      });
+    });
+
+    // Global Checkout Guard: Require mobile number before proceeding to checkout anywhere on the store (Cart Page, Drawer, PDP)
+    document.addEventListener('click', function(e) {
+      var target = e.target.closest('button, a, input[type="submit"], [role="button"]');
+      if (!target) return;
+      var isCheckoutAction = false;
+      var name = (target.getAttribute('name') || '').toLowerCase();
+      var href = (target.getAttribute('href') || '').toLowerCase();
+      var txt = (target.textContent || target.value || '').trim().toLowerCase();
+      var cls = (target.className || '').toString().toLowerCase();
+
+      if (name === 'checkout' || href === '/checkout' || href.includes('/checkout') || cls.includes('checkout') || txt.includes('proceed to checkout') || txt === 'checkout') {
+        isCheckoutAction = true;
+      }
+
+      if (isCheckoutAction) {
+        if (typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation && e.stopImmediatePropagation();
+          window.triggerAyovaAuthPrompt();
+          return false;
+        }
+      }
+    }, true);
+
+    // Guard Cart Form Submissions (e.g. Enter key or standard form post)
+    document.addEventListener('submit', function(e) {
+      var form = e.target;
+      var action = (form.getAttribute('action') || '').toLowerCase();
+      var isCheckoutSubmit = false;
+      if (action.includes('/checkout')) isCheckoutSubmit = true;
+      if (e.submitter && (e.submitter.name === 'checkout' || (e.submitter.value || '').toLowerCase().includes('checkout'))) {
+        isCheckoutSubmit = true;
+      }
+      if (isCheckoutSubmit) {
+        if (typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation && e.stopImmediatePropagation();
+          window.triggerAyovaAuthPrompt();
+          return false;
+        }
+      }
+    }, true);
+  })();
+  </script>
+
+  <!-- Auto-Select +91 (India) in OTP Verification Modal -->
+  <script>
+  (function() {
+    if (window.__ayovaOtpDefaultIndiaSet) return;
+    window.__ayovaOtpDefaultIndiaSet = true;
+
+    var isRunning = false;
+
+    function autoSelectIndia() {
+      // 1. Check if phone input is present on screen
+      var phoneInput = document.querySelector('input[placeholder*="Phone number" i], input[placeholder*="phone" i], input[type="tel"]');
+      if (!phoneInput) return;
+
+      // 2. Check if India (+91) is already selected in the input container
+      var container = phoneInput.parentElement;
+      if (container) {
+        var cText = (container.textContent || '').trim();
+        if (cText.includes('+91') || cText.includes('91') || container.innerHTML.includes('🇮🇳')) {
+          return; // Already selected! Do nothing.
+        }
+      }
+
+      // 3. Find the Country trigger button (shows "Country ∨" or "Country")
+      var countryBtn = null;
+      var all = document.querySelectorAll('button, [role="button"], div, span');
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (el.contains(phoneInput) || el.querySelector('input')) continue;
+        var txt = (el.textContent || '').trim();
+        if (/^country\b/i.test(txt)) {
+          countryBtn = el;
+          break;
+        }
+      }
+
+      if (!countryBtn) return;
+
+      // Check if country button itself already shows +91
+      var bText = (countryBtn.textContent || '').trim();
+      if (bText.includes('+91') || bText.includes('91') || countryBtn.innerHTML.includes('🇮🇳')) {
+        return;
+      }
+
+      if (isRunning) return;
+      isRunning = true;
+
+      // 4. Open dropdown if not already open
+      var searchBox = document.querySelector('input[placeholder*="Search country" i]');
+      if (!searchBox) {
+        countryBtn.focus && countryBtn.focus();
+        countryBtn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        countryBtn.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+        countryBtn.click();
+      }
+
+      // 5. Poll for India +91 option in the open dropdown and click it
+      var pollCount = 0;
+      var pollInterval = setInterval(function() {
+        pollCount++;
+
+        var allElems = document.querySelectorAll('*');
+        var indiaTarget = null;
+
+        for (var j = allElems.length - 1; j >= 0; j--) {
+          var item = allElems[j];
+          if (item.tagName === 'SCRIPT' || item.tagName === 'STYLE' || item.tagName === 'INPUT') continue;
+          var text = (item.textContent || '').trim();
+          if (text.includes('India') && (text.includes('+91') || text.includes('91'))) {
+            indiaTarget = item.closest('li, [role="option"], button, div[role="button"]') || item;
+            break;
+          }
+        }
+
+        if (indiaTarget) {
+          clearInterval(pollInterval);
+
+          // Click India option cleanly
+          indiaTarget.focus && indiaTarget.focus();
+          indiaTarget.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+          indiaTarget.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+          indiaTarget.click();
+
+          setTimeout(function() {
+            phoneInput.focus();
+            isRunning = false;
+          }, 120);
+        } else if (pollCount >= 25) {
+          clearInterval(pollInterval);
+          isRunning = false;
+        }
+      }, 40);
+    }
+
+    // Trigger when customer clicks Proceed to Checkout
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest('button, a, [role="button"], input[type="submit"]');
+      if (btn) {
+        var t = (btn.textContent || btn.value || '').toLowerCase();
+        if (t.includes('checkout') || t.includes('proceed') || btn.name === 'checkout') {
+          setTimeout(autoSelectIndia, 100);
+          setTimeout(autoSelectIndia, 300);
+          setTimeout(autoSelectIndia, 600);
+        }
+      }
+    });
+
+    // Watch for popup rendering in DOM
+    var debounceTimer = null;
+    var observer = new MutationObserver(function() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(autoSelectIndia, 60);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // Initial run
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', autoSelectIndia);
+    } else {
+      autoSelectIndia();
+    }
+  })();
+  </script>
+</body>
+</html>

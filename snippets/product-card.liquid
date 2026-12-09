@@ -1,0 +1,393 @@
+{% comment %}
+  PRODUCT CARD SNIPPET — Figma: 310x690px card
+  Accepts either a Shopify product object OR manual parameters for fallback
+  
+  Usage:
+    {% render 'product-card', product: product_object %}
+    {% render 'product-card', title: 'Name', price: '389.00', image_url: '...' %}
+{% endcomment %}
+
+{% if product != blank and product != empty %}
+  {%- assign card_title = product.title -%}
+  {%- if card_title == blank -%}
+    {%- assign card_title = title | default: 'Product Name' -%}
+  {%- endif -%}
+  {%- assign card_url = product.url -%}
+  {%- assign card_price = product.price | money -%}
+  {%- if card_price == blank or product.price == 0 -%}
+    {%- if price != blank -%}
+      {%- assign card_price = price -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if card_price != blank -%}
+    {%- unless card_price contains 'Rs' or card_price contains '₹' -%}
+      {%- assign card_price = 'Rs. ' | append: card_price -%}
+      {%- unless card_price contains '.' -%}{%- assign card_price = card_price | append: '.00' -%}{%- endunless -%}
+    {%- endunless -%}
+  {%- endif -%}
+  {%- assign card_compare = product.compare_at_price | money -%}
+  {%- if card_compare == blank and compare_price != blank -%}
+    {%- assign card_compare = compare_price -%}
+  {%- endif -%}
+  {%- if card_compare != blank -%}
+    {%- unless card_compare contains 'Rs' or card_compare contains '₹' -%}
+      {%- assign card_compare = 'Rs. ' | append: card_compare -%}
+      {%- unless card_compare contains '.' -%}{%- assign card_compare = card_compare | append: '.00' -%}{%- endunless -%}
+    {%- endunless -%}
+  {%- endif -%}
+  {%- assign card_has_compare = false -%}
+  {%- if product.compare_at_price > product.price or card_compare != blank -%}
+    {%- assign card_has_compare = true -%}
+  {%- endif -%}
+  {%- assign card_available = product.available -%}
+  {%- assign card_image = custom_image | default: product.featured_image -%}
+  {%- assign card_type = product.type -%}
+  {%- assign card_vendor = product.vendor -%}
+  {%- assign card_first_variant = product.first_available_variant | default: product.selected_or_first_available_variant -%}
+  {%- assign card_amazon_link = product.metafields.custom.amazon_link.value | default: product.metafields.custom.amazon_link -%}
+  {%- if card_amazon_link == blank -%}
+    {%- assign card_amazon_link = product.metafields.custom.amazon_url.value | default: product.metafields.custom.amazon_url -%}
+  {%- endif -%}
+  {%- if card_amazon_link == blank -%}
+    {%- assign card_amazon_link = product.metafields.custom.amazon_product_link.value | default: product.metafields.custom.amazon_product_link -%}
+  {%- endif -%}
+  {%- if card_amazon_link == blank -%}
+    {%- assign card_amazon_link = product.metafields.custom.amazon.value | default: product.metafields.custom.amazon -%}
+  {%- endif -%}
+  {%- if card_amazon_link == blank and product.tags != blank -%}
+    {%- for tag in product.tags -%}
+      {%- assign tag_lower = tag | downcase -%}
+      {%- if tag_lower contains 'amazon:' -%}
+        {%- assign card_amazon_link = tag | remove_first: 'amazon:' | strip -%}
+        {%- break -%}
+      {%- elsif tag_lower contains 'amazon_link:' -%}
+        {%- assign card_amazon_link = tag | remove_first: 'amazon_link:' | strip -%}
+        {%- break -%}
+      {%- elsif tag_lower contains 'amazon_url:' -%}
+        {%- assign card_amazon_link = tag | remove_first: 'amazon_url:' | strip -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- if card_amazon_link != blank -%}
+    {%- unless card_amazon_link contains 'http://' or card_amazon_link contains 'https://' -%}
+      {%- assign card_amazon_link = 'https://' | append: card_amazon_link -%}
+    {%- endunless -%}
+  {%- endif -%}
+
+  {%- assign card_flipkart_link = product.metafields.custom.flipkart_link.value | default: product.metafields.custom.flipkart_link -%}
+  {%- if card_flipkart_link == blank -%}
+    {%- assign card_flipkart_link = product.metafields.custom.flipkart_url.value | default: product.metafields.custom.flipkart_url -%}
+  {%- endif -%}
+  {%- if card_flipkart_link == blank -%}
+    {%- assign card_flipkart_link = product.metafields.custom.flipkart.value | default: product.metafields.custom.flipkart -%}
+  {%- endif -%}
+  {%- if card_flipkart_link == blank and product.tags != blank -%}
+    {%- for tag in product.tags -%}
+      {%- assign tag_lower = tag | downcase -%}
+      {%- if tag_lower contains 'flipkart:' -%}
+        {%- assign card_flipkart_link = tag | remove_first: 'flipkart:' | strip -%}
+        {%- break -%}
+      {%- elsif tag_lower contains 'flipkart_link:' -%}
+        {%- assign card_flipkart_link = tag | remove_first: 'flipkart_link:' | strip -%}
+        {%- break -%}
+      {%- elsif tag_lower contains 'flipkart_url:' -%}
+        {%- assign card_flipkart_link = tag | remove_first: 'flipkart_url:' | strip -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- if card_flipkart_link != blank -%}
+    {%- unless card_flipkart_link contains 'http://' or card_flipkart_link contains 'https://' -%}
+      {%- assign card_flipkart_link = 'https://' | append: card_flipkart_link -%}
+    {%- endunless -%}
+  {%- endif -%}
+{% else %}
+  {%- assign card_title = title | default: 'Product Name' -%}
+  {%- assign card_url = url | default: '#' -%}
+  {%- assign card_price = price | default: 'Rs. 389.00' -%}
+  {%- if card_price != blank -%}
+    {%- unless card_price contains 'Rs' or card_price contains '₹' -%}
+      {%- assign card_price = 'Rs. ' | append: card_price -%}
+      {%- unless card_price contains '.' -%}{%- assign card_price = card_price | append: '.00' -%}{%- endunless -%}
+    {%- endunless -%}
+  {%- endif -%}
+  {%- assign card_compare = compare_price -%}
+  {%- if card_compare != blank -%}
+    {%- unless card_compare contains 'Rs' or card_compare contains '₹' -%}
+      {%- assign card_compare = 'Rs. ' | append: card_compare -%}
+      {%- unless card_compare contains '.' -%}{%- assign card_compare = card_compare | append: '.00' -%}{%- endunless -%}
+    {%- endunless -%}
+  {%- endif -%}
+  {%- assign card_has_compare = false -%}
+  {%- if compare_price != blank -%}
+    {%- assign card_has_compare = true -%}
+  {%- endif -%}
+  {%- assign card_available = true -%}
+  {%- assign card_image = custom_image -%}
+  {%- assign card_type = category | default: 'Category' -%}
+  {%- assign card_vendor = '' -%}
+  {%- assign card_amazon_link = amazon_link | default: amazon_url -%}
+  {%- if card_amazon_link != blank -%}
+    {%- unless card_amazon_link contains 'http://' or card_amazon_link contains 'https://' -%}
+      {%- assign card_amazon_link = 'https://' | append: card_amazon_link -%}
+    {%- endunless -%}
+  {%- endif -%}
+  {%- assign card_flipkart_link = flipkart_link | default: flipkart_url -%}
+  {%- if card_flipkart_link != blank -%}
+    {%- unless card_flipkart_link contains 'http://' or card_flipkart_link contains 'https://' -%}
+      {%- assign card_flipkart_link = 'https://' | append: card_flipkart_link -%}
+    {%- endunless -%}
+  {%- endif -%}
+{% endif %}
+
+{%- liquid
+  assign item_count_display = ''
+  if pack != blank
+    assign item_count_display = pack
+  elsif pack_size != blank
+    assign item_count_display = pack_size
+  elsif product != blank and product.metafields.custom.pack_size != blank
+    assign item_count_display = product.metafields.custom.pack_size.value | default: product.metafields.custom.pack_size
+  elsif product != blank and product.metafields.custom.count != blank
+    assign item_count_display = product.metafields.custom.count.value | default: product.metafields.custom.count
+  elsif product != blank and product.metafields.custom.capsule_count != blank
+    assign item_count_display = product.metafields.custom.capsule_count.value | default: product.metafields.custom.capsule_count
+  endif
+
+  if item_count_display == blank and category != blank
+    assign cat_l = category | downcase
+    if cat_l contains 'capsule' or cat_l contains 'tablet' or cat_l contains 'gumm' or cat_l contains 'ml' or cat_l contains 'count' or cat_l contains 'pack'
+      assign item_count_display = category
+    endif
+  endif
+
+  if item_count_display == blank and product != blank
+    for tag in product.tags
+      assign t_l = tag | downcase
+      if t_l contains 'capsule' or t_l contains 'tablet' or t_l contains 'count' or t_l contains 'gumm' or t_l contains 'ml'
+        assign item_count_display = tag
+        break
+      endif
+    endfor
+  endif
+
+  if item_count_display == blank
+    assign item_count_display = '60 capsules'
+  endif
+-%}
+
+<div class="ayova-product-card" {% if is_bestseller_card %}data-bestseller-card="true"{% endif %} onclick="if('{{ card_url }}' && '{{ card_url }}' !== '#' && !event.target.closest('button, form, a, input, select, textarea, .btn-add-cart, .ayova-marketplace-btn, .ayova-marketplace-bar')) { window.location.href='{{ card_url }}'; }" style="cursor: pointer;">
+  <!-- Image Area — Figma: 278x360px, bg #EEF3EF, border-radius 22px -->
+  <div class="card-image-wrapper">
+    {%- comment -%} Left Pill Badge (e.g. BESTSELLER, NEW) {%- endcomment -%}
+    {%- if badge != blank -%}
+      {%- assign badge_lower = badge | downcase | strip -%}
+      {%- assign is_bestseller = false -%}
+      {%- if badge_lower contains 'bestseller' or badge_lower contains 'best seller' or badge_lower contains 'best-seller' -%}
+        {%- assign is_bestseller = true -%}
+      {%- endif -%}
+      {%- assign show_bestseller = settings.show_bestseller_badge -%}
+      {%- if show_bestseller == nil -%}{%- assign show_bestseller = false -%}{%- endif -%}
+      {%- unless badge contains 'SAVE ' or badge contains 'Save ' or badge contains 'save ' -%}
+        {%- unless is_bestseller and show_bestseller != true -%}
+          <div class="card-badge card-badge--pill">{{ badge }}</div>
+        {%- endunless -%}
+      {%- endunless -%}
+    {%- endif -%}
+
+    {%- comment -%} Right Ribbon Badge: Festive Offer & Discount Percentage {%- endcomment -%}
+    {%- assign ribbon_pct = '' -%}
+    {%- if badge contains 'SAVE ' or badge contains 'Save ' or badge contains 'save ' -%}
+      {%- assign ribbon_pct = badge | remove: 'SAVE ' | remove: 'Save ' | remove: 'save ' | remove: 'OFF' | remove: 'off' | strip -%}
+      {%- unless ribbon_pct contains '%' -%}
+        {%- assign ribbon_pct = ribbon_pct | append: '%' -%}
+      {%- endunless -%}
+    {%- elsif product != blank and product.compare_at_price > product.price -%}
+      {%- assign save_calc = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
+      {%- assign ribbon_pct = save_calc | append: '%' -%}
+    {%- elsif card_has_compare and card_compare != blank -%}
+      {%- assign num_compare = card_compare | remove: 'Rs.' | remove: '₹' | remove: ',' | remove: ' ' | plus: 0 -%}
+      {%- assign num_price = card_price | remove: 'Rs.' | remove: '₹' | remove: ',' | remove: ' ' | plus: 0 -%}
+      {%- if num_compare > num_price and num_price > 0 -%}
+        {%- assign save_calc = num_compare | minus: num_price | times: 100.0 | divided_by: num_compare | round -%}
+        {%- assign ribbon_pct = save_calc | append: '%' -%}
+      {%- else -%}
+        {%- assign ribbon_pct = '30%' -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if ribbon_pct != blank -%}
+      {%- assign show_festive = settings.show_festive_badge -%}
+      {%- if show_festive == nil -%}{%- assign show_festive = true -%}{%- endif -%}
+      {%- assign festive_text = settings.festive_badge_text | default: 'Diwali Offer' -%}
+      {%- assign show_festive_icon = settings.show_festive_icon -%}
+      {%- if show_festive_icon == nil -%}{%- assign show_festive_icon = true -%}{%- endif -%}
+      {%- assign festive_color_theme = settings.festive_badge_color_theme | default: 'festive_gradient' -%}
+      {%- assign festive_anim = settings.festive_badge_animation | default: 'flip_vertical' -%}
+
+      <div class="card-badge card-badge--ribbon{% if show_festive and festive_text != blank %} card-badge--festive card-badge--theme-{{ festive_color_theme }}{% endif %}">
+        {% if show_festive and festive_text != blank %}
+          {%- assign festive_txt_color = settings.festive_badge_text_color | default: '#FFECA8' -%}
+          <span class="card-badge-festive-tag card-badge-festive-tag--{{ festive_anim }}" style="color: {{ festive_txt_color }} !important;">
+            {% if show_festive_icon %}<span class="card-badge-festive-icon">🪔</span>{% endif %}
+            <span class="card-badge-festive-text{% if settings.enable_dynamic_festive_color == true %} festive-text--dynamic-color{% endif %}" style="color: {{ festive_txt_color }} !important;">{{ festive_text }}</span>
+          </span>
+        {% endif %}
+        <div class="card-badge-discount-wrap">
+          <span class="card-badge-num">{{ ribbon_pct }}</span>
+          <span class="card-badge-lbl">OFF</span>
+        </div>
+      </div>
+    {%- endif -%}
+
+    <a href="{{ card_url }}" aria-label="View {{ card_title | escape }}">
+      {% if card_image != blank %}
+        <img
+          src="{{ card_image | image_url: width: 900 }}"
+          srcset="{{ card_image | image_url: width: 500 }} 500w, {{ card_image | image_url: width: 800 }} 800w, {{ card_image | image_url: width: 1000 }} 1000w"
+          sizes="(max-width: 768px) 50vw, 340px"
+          alt="{{ card_image.alt | default: card_title | escape }}"
+          class="card-img"
+          loading="lazy"
+          decoding="async"
+        >
+      {% elsif image_url != blank %}
+        <img src="{{ image_url }}" alt="{{ card_title | escape }}" class="card-img" loading="lazy" decoding="async">
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'card-img' }}
+      {% endif %}
+    </a>
+
+    {%- unless is_bestseller_card -%}
+      <span class="card-quick-view card-desktop-only">Quick View</span>
+    {%- endunless -%}
+  </div>
+
+  <!-- Info Section -->
+  <div class="card-info">
+    {%- liquid
+      assign effective_rating = ''
+      if product != blank
+        if product.metafields.custom.rating != blank
+          assign effective_rating = product.metafields.custom.rating.value | default: product.metafields.custom.rating
+        elsif product.metafields.custom['rating'] != blank
+          assign effective_rating = product.metafields.custom['rating'].value | default: product.metafields.custom['rating']
+        elsif product.metafields.custom.Rating != blank
+          assign effective_rating = product.metafields.custom.Rating.value | default: product.metafields.custom.Rating
+        elsif product.metafields.custom.product_rating != blank
+          assign effective_rating = product.metafields.custom.product_rating.value | default: product.metafields.custom.product_rating
+        elsif product.metafields.reviews.rating != blank
+          assign effective_rating = product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value | default: product.metafields.reviews.rating
+        endif
+      endif
+
+      if effective_rating == blank and reviews != blank
+        assign effective_rating = reviews | split: ' ' | first
+      endif
+
+      if effective_rating == blank
+        assign effective_rating = '4.6'
+      endif
+    -%}
+
+    <!-- Top Header Row: Pack Size Pill on Left, Star Rating on Right (Desktop & Mobile) -->
+    <div class="bestseller-header-row">
+      <!-- Count Pill (e.g. 60 capsules) -->
+      <span class="bestseller-count-pill">{{ item_count_display }}</span>
+
+      <!-- Rating (★ 4.5) -->
+      <div class="bestseller-star-rating">
+        <span class="bestseller-star-icon" aria-hidden="true">★</span>
+        <span class="bestseller-rating-score">{{ effective_rating }}</span>
+      </div>
+    </div>
+
+    <h3 class="card-title">
+      <a href="{{ card_url }}">{{ card_title }}</a>
+    </h3>
+
+    <!-- Short Description -->
+    {% assign short_desc = short_description | default: product.metafields.custom.short_description %}
+    {% if short_desc != blank %}
+      <div class="card-short-desc">
+        {{ short_desc }}
+      </div>
+    {% endif %}
+
+    <!-- Price Row -->
+    <div class="card-price-row">
+      <span class="price-amount">{{ card_price }}</span>
+      {% if card_has_compare %}
+        <span class="price-compare">{{ card_compare }}</span>
+        {%- if product != blank -%}
+          {%- assign save_pct = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
+        {%- else -%}
+          {%- assign save_pct = "30" -%}
+        {%- endif -%}
+        <span class="price-save-badge">SAVE {{ save_pct }}%</span>
+      {% endif %}
+    </div>
+
+    <!-- Per Count (Toggled via settings) -->
+    {% if show_per_count and is_bestseller_card != true %}
+      {% assign count_text = per_count_text | default: product.metafields.custom.per_count_price %}
+      {% if count_text != blank %}
+        <div class="card-per-count">
+          ({{ count_text }})
+        </div>
+      {% endif %}
+    {% endif %}
+
+
+    <!-- Add to Cart Button & Marketplace Row -->
+    {%- assign redirect_val = product.metafields.custom.enable_redirect.value | default: product.metafields.custom.enable_redirect -%}
+    {%- assign is_redirect_true = false -%}
+    {%- if redirect_val == true or redirect_val == 'true' or redirect_val == 'True' or redirect_val == 1 or redirect_val == '1' -%}
+      {%- assign is_redirect_true = true -%}
+    {%- endif -%}
+
+    {%- assign allow_marketplace = false -%}
+    {%- if show_marketplace_buttons != nil -%}
+      {%- assign allow_marketplace = show_marketplace_buttons -%}
+    {%- elsif section.settings.show_marketplace_buttons != nil -%}
+      {%- assign allow_marketplace = section.settings.show_marketplace_buttons -%}
+    {%- elsif settings.show_marketplace_buttons != nil -%}
+      {%- assign allow_marketplace = settings.show_marketplace_buttons -%}
+    {%- endif -%}
+
+    <div class="card-action-wrapper">
+      {% if is_redirect_true and allow_marketplace %}
+        {% if card_amazon_link != blank %}
+          <a href="{{ card_amazon_link }}" target="_blank" rel="noopener noreferrer" class="btn-add-cart" style="text-decoration:none; display:flex; align-items:center; justify-content:center; text-align:center; box-sizing:border-box; width:100%; line-height:1;"><span style="display:inline-flex; align-items:center; justify-content:center; line-height:1; transform:translateY(1px); letter-spacing:0.02em;">BUY ON AMAZON</span></a>
+        {% elsif card_flipkart_link != blank %}
+          <a href="{{ card_flipkart_link }}" target="_blank" rel="noopener noreferrer" class="btn-add-cart" style="text-decoration:none; display:flex; align-items:center; justify-content:center; text-align:center; box-sizing:border-box; width:100%; line-height:1;"><span style="display:inline-flex; align-items:center; justify-content:center; line-height:1; transform:translateY(1px); letter-spacing:0.02em;">BUY ON FLIPKART</span></a>
+        {% elsif product != blank %}
+          <form method="post" action="/cart/add" style="width:100%; margin:0; display:flex; justify-content:center;" onsubmit="event.preventDefault(); event.stopPropagation(); var btn = this.querySelector('button'); if(btn.dataset.added === 'true') { window.location.href='/cart'; return false; } if(typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()){ window.triggerAyovaAuthPrompt(); return false; } btn.innerHTML = '<span>Adding...</span>'; btn.disabled = true; fetch('/cart/add.js', { method: 'POST', body: new FormData(this) }).then(res=>res.json()).then(data=>{ btn.innerHTML = '<span>View Cart</span>'; btn.disabled = false; btn.dataset.added = 'true'; if(window.updateCartCount) window.updateCartCount(); }).catch(err => { btn.innerHTML = '<span>Add to Cart</span>'; btn.disabled = false; }); return false;">
+            <input type="hidden" name="id" value="{{ card_first_variant.id }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn-add-cart" style="display:flex; align-items:center; justify-content:center; text-align:center; width:100%; line-height:1;" {% unless card_available %}disabled{% endunless %}><span style="display:inline-flex; align-items:center; justify-content:center; line-height:1; transform:translateY(1px);">{% if card_available %}Add to Cart{% else %}Sold Out{% endif %}</span></button>
+          </form>
+        {% else %}
+          <button type="button" class="btn-add-cart" style="display:flex; align-items:center; justify-content:center; text-align:center; width:100%; line-height:1;"><span style="display:inline-flex; align-items:center; justify-content:center; line-height:1; transform:translateY(1px);">Add to Cart</span></button>
+        {% endif %}
+      {% else %}
+        {% if product != blank %}
+          <form method="post" action="/cart/add" style="width:100%; margin:0; display:flex; justify-content:center;" onsubmit="event.preventDefault(); event.stopPropagation(); var btn = this.querySelector('button'); if(btn.dataset.added === 'true') { window.location.href='/cart'; return false; } if(typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()){ window.triggerAyovaAuthPrompt(); return false; } btn.innerHTML = '<span>Adding...</span>'; btn.disabled = true; fetch('/cart/add.js', { method: 'POST', body: new FormData(this) }).then(res=>res.json()).then(data=>{ btn.innerHTML = '<span>View Cart</span>'; btn.disabled = false; btn.dataset.added = 'true'; if(window.updateCartCount) window.updateCartCount(); }).catch(err => { btn.innerHTML = '<span>Add to Cart</span>'; btn.disabled = false; }); return false;">
+            <input type="hidden" name="id" value="{{ card_first_variant.id }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn-add-cart" style="display:flex; align-items:center; justify-content:center; text-align:center; width:100%; line-height:1;" {% unless card_available %}disabled{% endunless %}><span style="display:inline-flex; align-items:center; justify-content:center; line-height:1; transform:translateY(1px);">{% if card_available %}Add to Cart{% else %}Sold Out{% endif %}</span></button>
+          </form>
+        {% else %}
+          <button type="button" class="btn-add-cart" style="display:flex; align-items:center; justify-content:center; text-align:center; width:100%; line-height:1;"><span style="display:inline-flex; align-items:center; justify-content:center; line-height:1; transform:translateY(1px);">Add to Cart</span></button>
+        {% endif %}
+
+        {% if allow_marketplace %}
+          {% if card_amazon_link != blank or card_flipkart_link != blank %}
+            {% render 'marketplace-buttons', amazon_link: card_amazon_link, flipkart_link: card_flipkart_link, context: 'product-card', show_marketplace_buttons: allow_marketplace %}
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>

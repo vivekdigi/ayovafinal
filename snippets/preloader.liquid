@@ -1,0 +1,119 @@
+{%- comment -%}
+  Ayova Home Page Preloader (Dot-Dot Circle)
+  Rendered only on the home page (template.name == 'index').
+{%- endcomment -%}
+
+<style>
+  .ayova-page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-bg-cream, #FFFCF9);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  .ayova-page-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .ayova-dot-circle {
+    position: relative;
+    width: 52px;
+    height: 52px;
+  }
+
+  .ayova-dot-circle span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background-color: var(--color-forest-primary, #173E34);
+    animation: ayovaDotPulse 1s linear infinite;
+  }
+
+  .ayova-dot-circle span:nth-child(1) { transform: rotate(0deg)   translateY(-19px); animation-delay: -0.875s; }
+  .ayova-dot-circle span:nth-child(2) { transform: rotate(45deg)  translateY(-19px); animation-delay: -0.75s; }
+  .ayova-dot-circle span:nth-child(3) { transform: rotate(90deg)  translateY(-19px); animation-delay: -0.625s; }
+  .ayova-dot-circle span:nth-child(4) { transform: rotate(135deg) translateY(-19px); animation-delay: -0.5s; }
+  .ayova-dot-circle span:nth-child(5) { transform: rotate(180deg) translateY(-19px); animation-delay: -0.375s; }
+  .ayova-dot-circle span:nth-child(6) { transform: rotate(225deg) translateY(-19px); animation-delay: -0.25s; }
+  .ayova-dot-circle span:nth-child(7) { transform: rotate(270deg) translateY(-19px); animation-delay: -0.125s; }
+  .ayova-dot-circle span:nth-child(8) { transform: rotate(315deg) translateY(-19px); animation-delay: 0s; }
+
+  @keyframes ayovaDotPulse {
+    0%, 100% {
+      opacity: 1;
+      scale: 1;
+    }
+    50% {
+      opacity: 0.25;
+      scale: 0.65;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ayova-dot-circle span {
+      animation: none;
+      opacity: 0.8;
+    }
+  }
+</style>
+
+<noscript>
+  <style>
+    .ayova-page-loader { display: none !important; }
+  </style>
+</noscript>
+
+<div id="ayova-page-loader" class="ayova-page-loader" role="status" aria-label="Loading">
+  <div class="ayova-dot-circle" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var loader = document.getElementById('ayova-page-loader');
+    if (!loader) return;
+
+    var hidden = false;
+    function hideLoader() {
+      if (hidden) return;
+      hidden = true;
+      loader.classList.add('is-hidden');
+      setTimeout(function () {
+        if (loader && loader.parentNode) {
+          loader.parentNode.removeChild(loader);
+        }
+      }, 280);
+    }
+
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+      requestAnimationFrame(hideLoader);
+    } else {
+      document.addEventListener('DOMContentLoaded', hideLoader, { once: true });
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) hideLoader();
+      });
+      // Safety fallback so the loader never blocks the page
+      setTimeout(hideLoader, 1200);
+    }
+  })();
+</script>

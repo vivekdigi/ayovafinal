@@ -1,0 +1,233 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Ayova",
+    "theme_version": "2.0.0",
+    "theme_author": "Ayova Organics",
+    "theme_documentation_url": "https://ayovaorganics.com",
+    "theme_support_url": "https://ayovaorganics.com"
+  },
+  {
+    "name": "Logo",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo Image"
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "min": 50,
+        "max": 200,
+        "step": 5,
+        "unit": "px",
+        "label": "Logo Width",
+        "default": 100
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon"
+      }
+    ]
+  },
+  {
+    "name": "Social Media",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Social Media Links"
+      },
+      {
+        "type": "url",
+        "id": "social_instagram",
+        "label": "Instagram URL"
+      },
+      {
+        "type": "url",
+        "id": "social_facebook",
+        "label": "Facebook URL"
+      },
+      {
+        "type": "url",
+        "id": "social_youtube",
+        "label": "YouTube URL"
+      },
+      {
+        "type": "url",
+        "id": "social_twitter",
+        "label": "Twitter / X URL"
+      },
+      {
+        "type": "url",
+        "id": "social_whatsapp",
+        "label": "WhatsApp URL"
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Cart Type",
+        "options": [
+          {
+            "value": "page",
+            "label": "Cart Page"
+          },
+          {
+            "value": "drawer",
+            "label": "Cart Drawer"
+          }
+        ],
+        "default": "page"
+      }
+    ]
+  },
+  {
+    "name": "Marketplace Logos & Buttons",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Amazon & Flipkart Buy Now Buttons"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_marketplace_buttons",
+        "label": "Show Amazon & Flipkart Buttons",
+        "default": false,
+        "info": "Enable or disable Amazon and Flipkart buy buttons on product cards across the store."
+      },
+      {
+        "type": "text",
+        "id": "marketplace_buy_label",
+        "label": "Buy Now Label Text",
+        "default": "Buy now",
+        "info": "Text displayed beside Amazon & Flipkart logo buttons (e.g. 'Buy now' or 'Buy on')"
+      },
+      {
+        "type": "image_picker",
+        "id": "amazon_logo",
+        "label": "Amazon Logo",
+        "info": "Upload custom Amazon logo image. If left blank, default Amazon SVG logo is used."
+      },
+      {
+        "type": "image_picker",
+        "id": "flipkart_logo",
+        "label": "Flipkart Logo",
+        "info": "Upload custom Flipkart logo image. If left blank, default Flipkart SVG logo is used."
+      }
+    ]
+  },
+  {
+    "name": "Product Badges & Offers",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Festive Offer Badge (Product Cards)"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_festive_badge",
+        "label": "Show Festive Offer Text on Badges",
+        "default": true,
+        "info": "Enable or disable festive text (like 'Diwali Offer') above the discount percentage on product badges."
+      },
+      {
+        "type": "text",
+        "id": "festive_badge_text",
+        "label": "Festive Offer Text",
+        "default": "Diwali Offer",
+        "info": "Text displayed on the badge (e.g. Diwali Offer, Mega Sale, Special Offer)."
+      },
+      {
+        "type": "checkbox",
+        "id": "show_festive_icon",
+        "label": "Show Festive Diya Icon (\ud83e\ude94)",
+        "default": true,
+        "info": "Display celebratory diya icon next to the text."
+      },
+      {
+        "type": "select",
+        "id": "festive_badge_color_theme",
+        "label": "Badge Color Theme",
+        "options": [
+          {
+            "value": "festive_gradient",
+            "label": "Festive Glow (Burgundy to Terracotta Amber)"
+          },
+          {
+            "value": "royal_gold",
+            "label": "Royal Gold & Terracotta"
+          },
+          {
+            "value": "brand_green",
+            "label": "Brand Forest Green"
+          }
+        ],
+        "default": "festive_gradient"
+      },
+      {
+        "type": "color",
+        "id": "festive_badge_text_color",
+        "label": "Festive Text Color",
+        "default": "#FFECA8",
+        "info": "Custom text color for the festive offer label text (applied when dynamic cycle is disabled)."
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_dynamic_festive_color",
+        "label": "Enable Dynamic Text Color Cycle",
+        "default": false,
+        "info": "When enabled, smoothly shifts text color across festive hues. When disabled, uses Festive Text Color above."
+      },
+      {
+        "type": "select",
+        "id": "festive_badge_animation",
+        "label": "Festive Text Animation Effect",
+        "options": [
+          {
+            "value": "flip_vertical",
+            "label": "3D Vertical Flip (Top to Bottom)"
+          },
+          {
+            "value": "flip_horizontal",
+            "label": "3D Horizontal Flip (Coin Flip)"
+          },
+          {
+            "value": "golden_shimmer",
+            "label": "Golden Light Shimmer (Luxury Sweep)"
+          },
+          {
+            "value": "gentle_pulse",
+            "label": "Soft Glow & Diya Pulse (Warm Glow)"
+          },
+          {
+            "value": "subtle_swing",
+            "label": "Festive Ribbon Swing / Tilt"
+          },
+          {
+            "value": "none",
+            "label": "Static (No Animation)"
+          }
+        ],
+        "default": "flip_vertical",
+        "info": "Choose an attractive animation effect for the Diwali Offer text."
+      },
+      {
+        "type": "header",
+        "content": "Pill Badges (Bestseller)"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_bestseller_badge",
+        "label": "Show 'BESTSELLER' Badge on Cards",
+        "default": false,
+        "info": "Check to show the BESTSELLER pill badge on top-left of product cards."
+      }
+    ]
+  }
+]

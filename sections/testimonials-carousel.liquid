@@ -1,0 +1,850 @@
+{% comment %}
+  AYOVA CUSTOMER TESTIMONIALS CAROUSEL & MARQUEE SECTION
+  Features:
+  - Continuously moving smooth marquee (left to right / right to left)
+  - Standard carousel mode with prev/next navigation
+  - Configurable / hidable section heading (default: hidden when blank)
+{% endcomment %}
+
+{% assign show_heading = section.settings.show_heading | default: false %}
+{% assign header_alignment = section.settings.header_alignment | default: 'center' %}
+{% assign items_desktop = section.settings.items_per_view | default: 3 %}
+{% assign continuous_move = section.settings.continuous_move %}
+{% if continuous_move == nil %}
+  {% assign continuous_move = true %}
+{% endif %}
+{% assign scroll_direction = section.settings.scroll_direction | default: 'right_to_left' %}
+{% assign continuous_speed = section.settings.continuous_speed | default: 30 %}
+{% assign pause_on_hover = section.settings.pause_on_hover %}
+{% if pause_on_hover == nil %}
+  {% assign pause_on_hover = true %}
+{% endif %}
+
+<section class="section-padding testimonials-section" id="testimonials">
+  {% if show_heading and section.settings.title != blank or section.settings.badge_text != blank or section.settings.subtitle != blank %}
+    <div class="container">
+      {% if header_alignment == 'center' %}
+        <div class="wellness-header-centered">
+          {% if section.settings.badge_text != blank %}
+            <span class="badge badge-category">{{ section.settings.badge_text }}</span>
+          {% endif %}
+          {% if section.settings.title != blank %}
+            <h2 class="section-title">{{ section.settings.title }}</h2>
+          {% endif %}
+          {% if section.settings.subtitle != blank %}
+            <p class="section-subtitle">{{ section.settings.subtitle }}</p>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="wellness-header-row">
+          <div>
+            {% if section.settings.badge_text != blank %}
+              <span class="badge badge-category">{{ section.settings.badge_text }}</span>
+            {% endif %}
+            {% if section.settings.title != blank %}
+              <h2 class="section-title">{{ section.settings.title }}</h2>
+            {% endif %}
+            {% if section.settings.subtitle != blank %}
+              <p class="section-subtitle">{{ section.settings.subtitle }}</p>
+            {% endif %}
+          </div>
+
+          {% unless continuous_move %}
+            <div class="ayova-carousel-nav">
+              <button type="button" class="ayova-carousel-btn" data-carousel-prev aria-label="Previous">←</button>
+              <button type="button" class="ayova-carousel-btn" data-carousel-next aria-label="Next">→</button>
+            </div>
+          {% endunless %}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if continuous_move %}
+    {% comment %} === CONTINUOUS MARQUEE MODE (Seamless Infinite Moving Loop) === {% endcomment %}
+    <div class="ayova-testimonials-marquee-wrapper" 
+         data-direction="{{ scroll_direction }}"
+         data-pause="{{ pause_on_hover }}">
+      <div class="ayova-testimonials-marquee-track ayova-marquee-{{ scroll_direction }}"
+           style="--marquee-speed: {{ continuous_speed }}s;">
+        
+        {% assign block_count = section.blocks.size %}
+        {% assign repeat_times = 1 %}
+        {% if block_count == 1 %}
+          {% assign repeat_times = 4 %}
+        {% elsif block_count == 2 %}
+          {% assign repeat_times = 3 %}
+        {% elsif block_count == 3 %}
+          {% assign repeat_times = 2 %}
+        {% endif %}
+
+        {% comment %} First Track Group {% endcomment %}
+        <div class="ayova-testimonials-marquee-group">
+          {% if block_count > 0 %}
+            {% for i in (1..repeat_times) %}
+              {% for block in section.blocks %}
+                <div class="testimonial-card-slide" {{ block.shopify_attributes }}>
+                  <div class="testimonial-card">
+                    <div class="verified-pill">
+                      <span class="verified-icon">
+                        <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                          <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </span>
+                      <span>VERIFIED</span>
+                    </div>
+                    {% assign star_uid = 't1-' | append: i | append: '-' | append: block.id %}
+                    {% render 'testimonial-rating', block: block, uid: star_uid, show_score: section.settings.show_card_rating %}
+                    {% if block.settings.review_title != blank %}
+                      <h3 class="testimonial-title">{{ block.settings.review_title }}</h3>
+                    {% endif %}
+                    <div class="testimonial-quote-wrap">
+                      {% assign quote_text = block.settings.quote | default: "The capsules are easy to take and the packaging feels very trustworthy. I have been consistent for six weeks and feel noticeably lighter after meals." %}
+                      <p class="testimonial-quote">"{{ quote_text }}"</p>
+                      {% if quote_text.size > 70 %}
+                        <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                      {% endif %}
+                    </div>
+                    <div class="testimonial-divider"></div>
+                    <div class="testimonial-author">
+                      {% if block.settings.image != blank %}
+                        <img src="{{ block.settings.image | image_url: width: 80 }}" class="testimonial-avatar" alt="{{ block.settings.name | escape }}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin-right: 10px; margin-bottom: 0; flex-shrink: 0;" loading="lazy">
+                      {% endif %}
+                      <div style="min-width: 0; flex: 1; overflow: hidden;">
+                        <h4 class="author-name">{{ block.settings.name | default: "CUSTOMER" | upcase }}</h4>
+                        {% assign prod_str = block.settings.product | default: "Verified Buyer" | strip %}
+                        {% if prod_str == "Verified Buyer" or prod_str == blank %}
+                          <span class="author-product">Verified Buyer</span>
+                        {% elsif prod_str contains "Verified Buyer" %}
+                          <span class="author-product">{{ prod_str }}</span>
+                        {% else %}
+                          <span class="author-product">Verified Buyer - {{ prod_str }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            {% endfor %}
+          {% else %}
+            {% for i in (1..2) %}
+              <div class="testimonial-card-slide">
+                <div class="testimonial-card">
+                  <div class="verified-pill">
+                    <span class="verified-icon">
+                      <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span>VERIFIED</span>
+                  </div>
+                  {% assign star_uid = 'fb1-t1-' | append: i %}
+                  {% render 'testimonial-rating', rating_score: '5.0', uid: star_uid, show_score: section.settings.show_card_rating %}
+                  <h3 class="testimonial-title">Liver wellness that fits my routine</h3>
+                  <div class="testimonial-quote-wrap">
+                    <p class="testimonial-quote">"The capsules are easy to take and the packaging feels very trustworthy. I have been consistent for six weeks and feel noticeably lighter after meals."</p>
+                    <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                  </div>
+                  <div class="testimonial-divider"></div>
+                  <div class="testimonial-author">
+                    <h4 class="author-name">PRIYA</h4>
+                    <span class="author-product">Verified Buyer - Milk Thistle</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="testimonial-card-slide">
+                <div class="testimonial-card">
+                  <div class="verified-pill">
+                    <span class="verified-icon">
+                      <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span>VERIFIED</span>
+                  </div>
+                  {% assign star_uid = 'fb2-t1-' | append: i %}
+                  {% render 'testimonial-rating', rating_score: '4.8', uid: star_uid, show_score: section.settings.show_card_rating %}
+                  <h3 class="testimonial-title">A simple daily wellness upgrade</h3>
+                  <div class="testimonial-quote-wrap">
+                    <p class="testimonial-quote">"I wanted something uncomplicated. The clear dosage guidance, clean ingredients, and quick delivery made Ayova an easy repeat purchase."</p>
+                    <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                  </div>
+                  <div class="testimonial-divider"></div>
+                  <div class="testimonial-author">
+                    <h4 class="author-name">ROHAN</h4>
+                    <span class="author-product">Verified Buyer - Multivitamin Gummies</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="testimonial-card-slide">
+                <div class="testimonial-card">
+                  <div class="verified-pill">
+                    <span class="verified-icon">
+                      <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span>VERIFIED</span>
+                  </div>
+                  {% assign star_uid = 'fb3-t1-' | append: i %}
+                  {% render 'testimonial-rating', rating_score: '4.6', uid: star_uid, show_score: section.settings.show_card_rating %}
+                  <h3 class="testimonial-title">The support team was genuinely helpful</h3>
+                  <div class="testimonial-quote-wrap">
+                    <p class="testimonial-quote">"I had questions before ordering and received a thoughtful response. The probiotics has now become part of my morning routine."</p>
+                    <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                  </div>
+                  <div class="testimonial-divider"></div>
+                  <div class="testimonial-author">
+                    <h4 class="author-name">NEHA</h4>
+                    <span class="author-product">Verified Buyer - Probiotics</span>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        {% comment %} Second Track Group (Seamless Duplicate) {% endcomment %}
+        <div class="ayova-testimonials-marquee-group" aria-hidden="true">
+          {% if block_count > 0 %}
+            {% for i in (1..repeat_times) %}
+              {% for block in section.blocks %}
+                <div class="testimonial-card-slide">
+                  <div class="testimonial-card">
+                    <div class="verified-pill">
+                      <span class="verified-icon">
+                        <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                          <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </span>
+                      <span>VERIFIED</span>
+                    </div>
+                    {% assign star_uid = 't2-' | append: i | append: '-' | append: block.id %}
+                    {% render 'testimonial-rating', block: block, uid: star_uid, show_score: section.settings.show_card_rating %}
+                    {% if block.settings.review_title != blank %}
+                      <h3 class="testimonial-title">{{ block.settings.review_title }}</h3>
+                    {% endif %}
+                    <div class="testimonial-quote-wrap">
+                      {% assign quote_text = block.settings.quote | default: "The capsules are easy to take and the packaging feels very trustworthy. I have been consistent for six weeks and feel noticeably lighter after meals." %}
+                      <p class="testimonial-quote">"{{ quote_text }}"</p>
+                      {% if quote_text.size > 70 %}
+                        <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                      {% endif %}
+                    </div>
+                    <div class="testimonial-divider"></div>
+                    <div class="testimonial-author">
+                      {% if block.settings.image != blank %}
+                        <img src="{{ block.settings.image | image_url: width: 80 }}" class="testimonial-avatar" alt="{{ block.settings.name | escape }}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin-right: 10px; margin-bottom: 0; flex-shrink: 0;" loading="lazy">
+                      {% endif %}
+                      <div style="min-width: 0; flex: 1; overflow: hidden;">
+                        <h4 class="author-name">{{ block.settings.name | default: "CUSTOMER" | upcase }}</h4>
+                        {% assign prod_str = block.settings.product | default: "Verified Buyer" | strip %}
+                        {% if prod_str == "Verified Buyer" or prod_str == blank %}
+                          <span class="author-product">Verified Buyer</span>
+                        {% elsif prod_str contains "Verified Buyer" %}
+                          <span class="author-product">{{ prod_str }}</span>
+                        {% else %}
+                          <span class="author-product">Verified Buyer - {{ prod_str }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            {% endfor %}
+          {% else %}
+            {% for i in (1..2) %}
+              <div class="testimonial-card-slide">
+                <div class="testimonial-card">
+                  <div class="verified-pill">
+                    <span class="verified-icon">
+                      <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span>VERIFIED</span>
+                  </div>
+                  {% assign star_uid = 'fb1-t2-' | append: i %}
+                  {% render 'testimonial-rating', rating_score: '5.0', uid: star_uid, show_score: section.settings.show_card_rating %}
+                  <h3 class="testimonial-title">Liver wellness that fits my routine</h3>
+                  <div class="testimonial-quote-wrap">
+                    <p class="testimonial-quote">"The capsules are easy to take and the packaging feels very trustworthy. I have been consistent for six weeks and feel noticeably lighter after meals."</p>
+                    <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                  </div>
+                  <div class="testimonial-divider"></div>
+                  <div class="testimonial-author">
+                    <h4 class="author-name">PRIYA</h4>
+                    <span class="author-product">Verified Buyer - Milk Thistle</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="testimonial-card-slide">
+                <div class="testimonial-card">
+                  <div class="verified-pill">
+                    <span class="verified-icon">
+                      <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span>VERIFIED</span>
+                  </div>
+                  {% assign star_uid = 'fb2-t2-' | append: i %}
+                  {% render 'testimonial-rating', rating_score: '4.8', uid: star_uid, show_score: section.settings.show_card_rating %}
+                  <h3 class="testimonial-title">A simple daily wellness upgrade</h3>
+                  <div class="testimonial-quote-wrap">
+                    <p class="testimonial-quote">"I wanted something uncomplicated. The clear dosage guidance, clean ingredients, and quick delivery made Ayova an easy repeat purchase."</p>
+                    <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                  </div>
+                  <div class="testimonial-divider"></div>
+                  <div class="testimonial-author">
+                    <h4 class="author-name">ROHAN</h4>
+                    <span class="author-product">Verified Buyer - Multivitamin Gummies</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="testimonial-card-slide">
+                <div class="testimonial-card">
+                  <div class="verified-pill">
+                    <span class="verified-icon">
+                      <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span>VERIFIED</span>
+                  </div>
+                  {% assign star_uid = 'fb3-t2-' | append: i %}
+                  {% render 'testimonial-rating', rating_score: '4.6', uid: star_uid, show_score: section.settings.show_card_rating %}
+                  <h3 class="testimonial-title">The support team was genuinely helpful</h3>
+                  <div class="testimonial-quote-wrap">
+                    <p class="testimonial-quote">"I had questions before ordering and received a thoughtful response. The probiotics has now become part of my morning routine."</p>
+                    <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                  </div>
+                  <div class="testimonial-divider"></div>
+                  <div class="testimonial-author">
+                    <h4 class="author-name">NEHA</h4>
+                    <span class="author-product">Verified Buyer - Probiotics</span>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+  {% else %}
+    {% comment %} === STANDARD STEP CAROUSEL MODE === {% endcomment %}
+    <div class="container">
+      <div class="ayova-carousel-wrapper" 
+           data-ayova-carousel 
+           data-direction="{{ scroll_direction }}"
+           data-autoplay="true"
+           data-autoplay-interval="3500"
+           data-items-per-view="{{ items_desktop }}" 
+           data-gap="24">
+        <div class="ayova-carousel-track">
+
+          {% if section.blocks.size > 0 %}
+            {% for block in section.blocks %}
+              <div class="ayova-carousel-slide" {{ block.shopify_attributes }}>
+                <div class="testimonial-card">
+                  <div class="verified-pill">
+                    <span class="verified-icon">
+                      <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span>VERIFIED</span>
+                  </div>
+                  {% assign star_uid = 'std-' | append: block.id %}
+                  {% render 'testimonial-rating', block: block, uid: star_uid, show_score: section.settings.show_card_rating %}
+                  {% if block.settings.review_title != blank %}
+                    <h3 class="testimonial-title">{{ block.settings.review_title }}</h3>
+                  {% endif %}
+                  <div class="testimonial-quote-wrap">
+                    {% assign quote_text = block.settings.quote | default: "The capsules are easy to take and the packaging feels very trustworthy. I have been consistent for six weeks and feel noticeably lighter after meals." %}
+                    <p class="testimonial-quote">"{{ quote_text }}"</p>
+                    {% if quote_text.size > 70 %}
+                      <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                    {% endif %}
+                  </div>
+                  <div class="testimonial-divider"></div>
+                  <div class="testimonial-author">
+                    {% if block.settings.image != blank %}
+                      <img src="{{ block.settings.image | image_url: width: 80 }}" class="testimonial-avatar" alt="{{ block.settings.name | escape }}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin-right: 10px; margin-bottom: 0; flex-shrink: 0;" loading="lazy">
+                    {% endif %}
+                    <div style="min-width: 0; flex: 1; overflow: hidden;">
+                      <h4 class="author-name">{{ block.settings.name | default: "CUSTOMER" | upcase }}</h4>
+                      {% assign prod_str = block.settings.product | default: "Verified Buyer" | strip %}
+                      {% if prod_str == "Verified Buyer" or prod_str == blank %}
+                        <span class="author-product">Verified Buyer</span>
+                      {% elsif prod_str contains "Verified Buyer" %}
+                        <span class="author-product">{{ prod_str }}</span>
+                      {% else %}
+                        <span class="author-product">Verified Buyer - {{ prod_str }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+
+          {% else %}
+            <!-- Default Fallback Testimonials -->
+            <div class="ayova-carousel-slide">
+              <div class="testimonial-card">
+                <div class="verified-pill">
+                  <span class="verified-icon">
+                    <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span>VERIFIED</span>
+                </div>
+                {% render 'testimonial-rating', rating_score: '5.0', uid: 'std-fb1', show_score: section.settings.show_card_rating %}
+                <h3 class="testimonial-title">Liver wellness that fits my routine</h3>
+                <div class="testimonial-quote-wrap">
+                  <p class="testimonial-quote">"The capsules are easy to take and the packaging feels very trustworthy. I have been consistent for six weeks and feel noticeably lighter after meals."</p>
+                  <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                </div>
+                <div class="testimonial-divider"></div>
+                <div class="testimonial-author">
+                  <h4 class="author-name">PRIYA</h4>
+                  <span class="author-product">Verified Buyer - Milk Thistle</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ayova-carousel-slide">
+              <div class="testimonial-card">
+                <div class="verified-pill">
+                  <span class="verified-icon">
+                    <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span>VERIFIED</span>
+                </div>
+                {% render 'testimonial-rating', rating_score: '4.8', uid: 'std-fb2', show_score: section.settings.show_card_rating %}
+                <h3 class="testimonial-title">A simple daily wellness upgrade</h3>
+                <div class="testimonial-quote-wrap">
+                  <p class="testimonial-quote">"I wanted something uncomplicated. The clear dosage guidance, clean ingredients, and quick delivery made Ayova an easy repeat purchase."</p>
+                  <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                </div>
+                <div class="testimonial-divider"></div>
+                <div class="testimonial-author">
+                  <h4 class="author-name">ROHAN</h4>
+                  <span class="author-product">Verified Buyer - Multivitamin Gummies</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ayova-carousel-slide">
+              <div class="testimonial-card">
+                <div class="verified-pill">
+                  <span class="verified-icon">
+                    <svg width="9" height="7" viewBox="0 0 9 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M1 3.2L3.3 5.5L8 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span>VERIFIED</span>
+                </div>
+                {% render 'testimonial-rating', rating_score: '4.6', uid: 'std-fb3', show_score: section.settings.show_card_rating %}
+                <h3 class="testimonial-title">The support team was genuinely helpful</h3>
+                <div class="testimonial-quote-wrap">
+                  <p class="testimonial-quote">"I had questions before ordering and received a thoughtful response. The probiotics has now become part of my morning routine."</p>
+                  <button type="button" class="testimonial-read-more" aria-label="Read full review">Read more</button>
+                </div>
+                <div class="testimonial-divider"></div>
+                <div class="testimonial-author">
+                  <h4 class="author-name">NEHA</h4>
+                  <span class="author-product">Verified Buyer - Probiotics</span>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+
+        </div>
+
+        <div class="ayova-carousel-dots" data-carousel-dots></div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<style>
+  .testimonials-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ayova-testimonials-marquee-wrapper {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    padding: 10px 0 25px 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+  }
+
+  .ayova-testimonials-marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .ayova-testimonials-marquee-group {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+    padding-right: 24px;
+    flex-shrink: 0;
+  }
+
+  .ayova-testimonials-marquee-group .testimonial-card-slide {
+    width: 380px;
+    min-width: 380px;
+    max-width: 380px;
+    flex: 0 0 380px;
+    box-sizing: border-box;
+    display: flex;
+  }
+
+  .ayova-testimonials-marquee-group .testimonial-card {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Right to Left animation */
+  .ayova-testimonials-marquee-track.ayova-marquee-right_to_left {
+    animation: ayova-testimonials-rtl var(--marquee-speed, 30s) linear infinite;
+  }
+
+  @keyframes ayova-testimonials-rtl {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  /* Left to Right animation */
+  .ayova-testimonials-marquee-track.ayova-marquee-left_to_right {
+    animation: ayova-testimonials-ltr var(--marquee-speed, 30s) linear infinite;
+  }
+
+  @keyframes ayova-testimonials-ltr {
+    0% {
+      transform: translate3d(-50%, 0, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Pause on hover / touch */
+  .ayova-testimonials-marquee-wrapper[data-pause="true"]:hover .ayova-testimonials-marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (max-width: 768px) {
+    .ayova-testimonials-marquee-wrapper {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+      padding: 6px 0 16px 0;
+    }
+    .ayova-testimonials-marquee-group {
+      gap: 16px;
+      padding-right: 16px;
+    }
+    .ayova-testimonials-marquee-group .testimonial-card-slide {
+      width: 300px;
+      min-width: 300px;
+      max-width: 300px;
+      flex: 0 0 300px;
+    }
+  }
+
+  .testimonial-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    line-height: 1;
+    color: #FFC107;
+  }
+
+  .testimonial-star-svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 768px) {
+    .testimonial-star-svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    function initTestimonialReadMore() {
+      if (window._testimonialToggleInit) return;
+      window._testimonialToggleInit = true;
+
+      document.addEventListener('click', function(e) {
+        var readMoreBtn = e.target.closest('.testimonial-read-more');
+        var quoteWrap = e.target.closest('.testimonial-quote-wrap');
+        
+        if (!readMoreBtn && !quoteWrap) return;
+        if (e._testimonialHandled) return;
+        e._testimonialHandled = true;
+
+        if (readMoreBtn) {
+          e.preventDefault();
+          var wrap = readMoreBtn.closest('.testimonial-quote-wrap');
+          if (wrap) {
+            var quote = wrap.querySelector('.testimonial-quote');
+            if (quote) {
+              quote.classList.toggle('is-expanded');
+              readMoreBtn.textContent = quote.classList.contains('is-expanded') ? 'Read less' : 'Read more';
+            }
+          }
+        } else if (quoteWrap) {
+          var quote = quoteWrap.querySelector('.testimonial-quote');
+          var btn = quoteWrap.querySelector('.testimonial-read-more');
+          if (quote && btn) {
+            quote.classList.toggle('is-expanded');
+            btn.textContent = quote.classList.contains('is-expanded') ? 'Read less' : 'Read more';
+          }
+        }
+      });
+    }
+
+    function initMarqueeTouchPause() {
+      document.querySelectorAll('.ayova-testimonials-marquee-wrapper[data-pause="true"]').forEach(function(wrapper) {
+        if (wrapper._touchBound) return;
+        wrapper._touchBound = true;
+        var track = wrapper.querySelector('.ayova-testimonials-marquee-track');
+        if (!track) return;
+
+        wrapper.addEventListener('touchstart', function() {
+          track.style.animationPlayState = 'paused';
+        }, { passive: true });
+
+        wrapper.addEventListener('touchend', function() {
+          track.style.animationPlayState = 'running';
+        }, { passive: true });
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() {
+        initTestimonialReadMore();
+        initMarqueeTouchPause();
+      });
+    } else {
+      initTestimonialReadMore();
+      initMarqueeTouchPause();
+    }
+
+    document.addEventListener('shopify:section:load', function() {
+      initTestimonialReadMore();
+      initMarqueeTouchPause();
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Testimonials Carousel",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Heading Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "Show Heading",
+      "default": false,
+      "info": "Turn on if you want to display the section heading"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+      "default": "Customer Stories"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Heading",
+      "default": "Customer Stories"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Section Subtitle",
+      "default": "Section Subtitle"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Header Alignment",
+      "options": [
+        {
+          "value": "center",
+          "label": "Centered"
+        },
+        {
+          "value": "row",
+          "label": "Row with Controls"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Movement & Scrolling Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "continuous_move",
+      "label": "Continuously Move (Seamless Infinite Marquee)",
+      "default": true,
+      "info": "Keeps testimonial cards constantly floating across the screen"
+    },
+    {
+      "type": "select",
+      "id": "scroll_direction",
+      "label": "Scroll Direction",
+      "options": [
+        {
+          "value": "right_to_left",
+          "label": "Right to Left (←)"
+        },
+        {
+          "value": "left_to_right",
+          "label": "Left to Right (→)"
+        }
+      ],
+      "default": "right_to_left"
+    },
+    {
+      "type": "range",
+      "id": "continuous_speed",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "label": "Continuous Movement Speed",
+      "default": 30,
+      "info": "Lower duration is faster, higher duration is slower"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on Hover / Tap",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Card Display Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_card_rating",
+      "label": "Show Rating Score on Cards",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "items_per_view",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Cards Visible on Desktop (Standard Carousel)",
+      "default": 3
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "select",
+          "id": "star_rating",
+          "label": "Star Rating Option",
+          "options": [
+            { "value": "auto", "label": "Auto (Matches Rating Score below)" },
+            { "value": "5.0", "label": "★★★★★ 5.0 Stars (Full)" },
+            { "value": "4.8", "label": "★★★★¾ 4.8 Stars" },
+            { "value": "4.5", "label": "★★★★½ 4.5 Stars" },
+            { "value": "4.0", "label": "★★★★☆ 4.0 Stars" },
+            { "value": "3.5", "label": "★★★½☆ 3.5 Stars" },
+            { "value": "3.0", "label": "★★★☆☆ 3.0 Stars" },
+            { "value": "2.0", "label": "★★☆☆☆ 2.0 Stars" },
+            { "value": "1.0", "label": "★☆☆☆☆ 1.0 Star" }
+          ],
+          "default": "auto",
+          "info": "Choose star rating or select Auto to match the exact Rating Score number below."
+        },
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "Rating Score Number (e.g. 5.0, 4.8, 4.6)",
+          "default": "5.0",
+          "info": "Display number badge. If Star Rating is Auto, stars fill according to this score."
+        },
+        {
+          "type": "text",
+          "id": "review_title",
+          "label": "Review Title"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Customer Image / Avatar"
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Review Quote"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Customer Name",
+          "default": "Customer Name"
+        },
+        {
+          "type": "text",
+          "id": "product",
+          "label": "Product Purchased",
+          "default": "Verified Buyer"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials Carousel"
+    }
+  ]
+}
+{% endschema %}
