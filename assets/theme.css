@@ -759,17 +759,6 @@ h6 {
     font-weight: 600;
 }
 
-.nav-item.active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background-color: var(--color-forest-primary);
-    border-radius: 1px;
-}
-
 /* Dropdown navigation */
 .nav-dropdown {
     position: absolute;
