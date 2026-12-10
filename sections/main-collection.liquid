@@ -128,45 +128,90 @@
             {% endfor %}
           </div>
 
-          {% comment %}
-          Tags and In-stock (Availability) filters hidden as requested — only Price Range and Categories will show.
-          {% if collection.all_tags.size > 0 %}
-            <div class="filter-group">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h4 class="filter-title">Tags</h4>
-                {% if current_tags %}
-                  <button type="button" class="clear-filters-btn" style="font-size:0.75rem;" onclick="document.querySelectorAll('.custom-tag-checkbox').forEach(i=>i.checked=false); document.getElementById('CollectionFiltersForm').dispatchEvent(new Event('change'));">Clear</button>
-                {% endif %}
-              </div>
-              {% for tag in collection.all_tags %}
-                <label class="filter-label">
-                  <input type="checkbox" class="filter-input-chk custom-tag-checkbox" value="{{ tag | handleize }}">
-                  {{ tag }}
-                </label>
-              {% endfor %}
-            </div>
-          {% endif %}
+          {%- assign has_native_type = false -%}
+          {%- assign has_native_avail = false -%}
+          {%- for filter in collection.filters -%}
+            {%- if filter.param_name == 'filter.p.product_type' and filter.values.size > 0 -%}
+              {%- assign has_native_type = true -%}
+            {%- endif -%}
+            {%- if filter.param_name == 'filter.v.availability' and filter.values.size > 0 -%}
+              {%- assign has_native_avail = true -%}
+            {%- endif -%}
+          {%- endfor -%}
 
-          {% for filter in collection.filters %}
-            {% if filter.type != 'price_range' %}
-              <div class="filter-group">
-                <h4 class="filter-title">{{ filter.label }}</h4>
-                {% for value in filter.values %}
-                  <label class="filter-label" for="Filter-{{ filter.label | escape }}-{{ forloop.index }}">
-                    <input type="checkbox" 
-                           class="filter-input-chk" 
-                           name="{{ value.param_name }}" 
-                           value="{{ value.value }}" 
-                           id="Filter-{{ filter.label | escape }}-{{ forloop.index }}"
-                           {% if value.active %}checked{% endif %}
-                           {% if value.count == 0 and value.active == false %}disabled{% endif %}>
-                    {{ value.label | escape }} ({{ value.count }})
-                  </label>
-                {% endfor %}
-              </div>
+          <!-- Product Type Filter -->
+          <div class="filter-group" id="ShopProductTypeGroup">
+            <h4 class="filter-title">Product type</h4>
+            {% if has_native_type %}
+              {% for filter in collection.filters %}
+                {% if filter.param_name == 'filter.p.product_type' %}
+                  {% for value in filter.values %}
+                    {% if value.count > 0 or value.active %}
+                    <label class="filter-label" for="Filter-Type-{{ forloop.index }}">
+                      <input type="checkbox"
+                             class="filter-input-chk"
+                             name="{{ value.param_name }}"
+                             value="{{ value.value }}"
+                             id="Filter-Type-{{ forloop.index }}"
+                             {% if value.active %}checked{% endif %}>
+                      {{ value.label | escape }} ({{ value.count }})
+                    </label>
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <label class="filter-label shop-type-option" data-type-key="capsules">
+                <input type="checkbox" class="filter-input-chk shop-client-filter shop-type-filter" value="capsules">
+                <span>Capsules <span class="shop-type-count"></span></span>
+              </label>
+              <label class="filter-label shop-type-option" data-type-key="tablets">
+                <input type="checkbox" class="filter-input-chk shop-client-filter shop-type-filter" value="tablets">
+                <span>Tablets <span class="shop-type-count"></span></span>
+              </label>
+              <label class="filter-label shop-type-option" data-type-key="syrups">
+                <input type="checkbox" class="filter-input-chk shop-client-filter shop-type-filter" value="syrups">
+                <span>Syrups &amp; juices <span class="shop-type-count"></span></span>
+              </label>
+              <label class="filter-label shop-type-option" data-type-key="gummies">
+                <input type="checkbox" class="filter-input-chk shop-client-filter shop-type-filter" value="gummies">
+                <span>Gummies <span class="shop-type-count"></span></span>
+              </label>
+              <label class="filter-label shop-type-option" data-type-key="combos">
+                <input type="checkbox" class="filter-input-chk shop-client-filter shop-type-filter" value="combos">
+                <span>Combos <span class="shop-type-count"></span></span>
+              </label>
             {% endif %}
-          {% endfor %}
-          {% endcomment %}
+          </div>
+
+          <!-- Availability Filter (In stock only) -->
+          <div class="filter-group">
+            <h4 class="filter-title">Availability</h4>
+            {% if has_native_avail %}
+              {% for filter in collection.filters %}
+                {% if filter.param_name == 'filter.v.availability' %}
+                  {% for value in filter.values %}
+                    {% if value.value == '1' or value.label == 'In stock' %}
+                      <label class="filter-label" for="Filter-Avail-{{ forloop.index }}">
+                        <input type="checkbox"
+                               class="filter-input-chk"
+                               name="{{ value.param_name }}"
+                               value="{{ value.value }}"
+                               id="Filter-Avail-{{ forloop.index }}"
+                               {% if value.active %}checked{% endif %}>
+                        In stock ({{ value.count }})
+                      </label>
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <label class="filter-label">
+                <input type="checkbox" class="filter-input-chk shop-client-filter shop-stock-filter" value="in-stock">
+                In stock
+              </label>
+            {% endif %}
+          </div>
           </form>
         </div>
 
@@ -211,8 +256,18 @@
             </div>
           {% else %}
             {% for product in collection.products %}
-              {% render 'product-card', product: product, show_marketplace_buttons: section.settings.show_marketplace_buttons %}
+              <div class="shop-product-item"
+                   data-product-type="{{ product.type | downcase | escape }}"
+                   data-product-title="{{ product.title | downcase | escape }}"
+                   data-product-tags="{{ product.tags | join: ',' | downcase | escape }}"
+                   data-in-stock="{{ product.available }}">
+                {% render 'product-card', product: product, show_marketplace_buttons: section.settings.show_marketplace_buttons %}
+              </div>
             {% endfor %}
+            <div id="ShopClientEmptyState" style="display:none; grid-column: 1 / -1; text-align: center; padding: 40px;">
+              <p>No products found matching your selected filters.</p>
+              <button type="button" onclick="document.querySelectorAll('.shop-client-filter').forEach(function(c){c.checked=false;}); window.applyShopClientFilters && window.applyShopClientFilters();" style="background:none; border:none; color: var(--color-terracotta); text-decoration: underline; cursor:pointer; font-weight:600;">Clear Type &amp; Availability Filters</button>
+            </div>
           {% endif %}
         </div>
 
@@ -257,6 +312,7 @@
 .section-padding.collection-page,
 .collection-page {
   padding-top: 8px !important;
+  padding-bottom: 56px !important;
 }
 
 .collection-banner {
@@ -281,6 +337,7 @@
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 36px;
+  align-items: start;
 }
 
 .collection-filters {
@@ -291,6 +348,16 @@
   height: fit-content;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (min-width: 901px) {
+  .collection-filters {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 
 .collection-filters:hover {
@@ -413,6 +480,14 @@
 .sort-select:focus {
   border-color: var(--color-forest-mid, #435D34);
   box-shadow: 0 0 0 2px rgba(40, 80, 68, 0.1);
+}
+
+/* Shop Client Filter Item Wrapper */
+.shop-product-item {
+  display: contents;
+}
+.shop-product-item.is-filtered-out {
+  display: none !important;
 }
 
 /* Pagination Styles */
@@ -1590,6 +1665,13 @@ document.addEventListener('DOMContentLoaded', function() {
           currentModalCount.textContent = newModalCount.textContent;
         }
 
+        if (window.syncUniqueShopTypes) {
+          window.syncUniqueShopTypes();
+        }
+        if (window.applyShopClientFilters) {
+          window.applyShopClientFilters();
+        }
+
         // Remove loading state
         if(gridContainer) {
           gridContainer.style.opacity = '1';
@@ -1630,10 +1712,95 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
+  function matchShopType(typeVal, hay) {
+    if (typeVal === 'capsules') return hay.includes('capsule');
+    if (typeVal === 'tablets') return hay.includes('tablet');
+    if (typeVal === 'syrups') return hay.includes('syrup') || hay.includes('juice');
+    if (typeVal === 'gummies') return hay.includes('gumm');
+    if (typeVal === 'combos') return hay.includes('combo') || hay.includes('kit');
+    return hay.includes(typeVal);
+  }
+
+  window.syncUniqueShopTypes = function() {
+    const group = document.getElementById('ShopProductTypeGroup');
+    if (!group) return;
+    const options = group.querySelectorAll('.shop-type-option');
+    if (!options.length) return;
+
+    const items = document.querySelectorAll('.shop-product-item');
+    let anyVisible = false;
+
+    options.forEach(function(opt) {
+      const key = opt.getAttribute('data-type-key');
+      let count = 0;
+      items.forEach(function(item) {
+        const hay = (item.getAttribute('data-product-type') || '') + ' ' +
+                    (item.getAttribute('data-product-title') || '') + ' ' +
+                    (item.getAttribute('data-product-tags') || '');
+        if (matchShopType(key, hay)) count++;
+      });
+
+      const countSpan = opt.querySelector('.shop-type-count');
+      if (countSpan) countSpan.textContent = count > 0 ? '(' + count + ')' : '';
+
+      if (count > 0) {
+        opt.style.display = 'flex';
+        anyVisible = true;
+      } else {
+        opt.style.display = 'none';
+        const cb = opt.querySelector('input[type="checkbox"]');
+        if (cb) cb.checked = false;
+      }
+    });
+
+    group.style.display = anyVisible ? 'block' : 'none';
+  };
+
+  window.syncUniqueShopTypes();
+
+  window.applyShopClientFilters = function() {
+    const selectedTypes = Array.from(document.querySelectorAll('.shop-type-filter:checked')).map(cb => cb.value);
+    const inStockOnly = !!document.querySelector('.shop-stock-filter:checked');
+    const items = document.querySelectorAll('.shop-product-item');
+    if (!items.length) return;
+
+    let visibleCount = 0;
+    items.forEach(function(item) {
+      const pType = item.getAttribute('data-product-type') || '';
+      const pTitle = item.getAttribute('data-product-title') || '';
+      const pTags = item.getAttribute('data-product-tags') || '';
+      const inStock = item.getAttribute('data-in-stock') === 'true';
+      const hay = pType + ' ' + pTitle + ' ' + pTags;
+
+      const typeOk = selectedTypes.length === 0 || selectedTypes.some(t => matchShopType(t, hay));
+      const stockOk = !inStockOnly || inStock;
+
+      if (typeOk && stockOk) {
+        item.classList.remove('is-filtered-out');
+        visibleCount++;
+      } else {
+        item.classList.add('is-filtered-out');
+      }
+    });
+
+    const countEl = document.querySelector('.product-count strong');
+    if (countEl) countEl.textContent = visibleCount;
+    const modalCount = document.getElementById('MobileModalCount');
+    if (modalCount) modalCount.textContent = visibleCount + ' products';
+
+    const emptyEl = document.getElementById('ShopClientEmptyState');
+    if (emptyEl) emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+  };
+
   // Handle form changes (Checkboxes, Inputs, Sliders)
   filterForm.addEventListener('change', function(e) {
     // Ignore category clicks as they are handled separately
     if(e.target.classList.contains('custom-cat-link')) return;
+
+    if (e.target.classList.contains('shop-client-filter')) {
+      window.applyShopClientFilters();
+      return;
+    }
 
     // Handle Dual Slider Linkage
     if (e.target.classList.contains('price-range-slider')) {

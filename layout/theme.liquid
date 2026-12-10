@@ -612,5 +612,68 @@
     }
   })();
   </script>
+
+  <!-- Global Smooth Scroll-Reveal Transition -->
+  <style>
+    .ayova-scroll-reveal {
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .ayova-scroll-reveal.is-hidden {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .ayova-scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ayova-scroll-reveal,
+      .ayova-scroll-reveal.is-hidden,
+      .ayova-scroll-reveal.is-visible {
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+  <script>
+  (function() {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    function initScrollReveal() {
+      var sections = document.querySelectorAll('#MainContent > .shopify-section');
+      if (!sections.length) return;
+
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var observer = new IntersectionObserver(function(entries, obs) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('is-hidden');
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+      sections.forEach(function(sec, idx) {
+        if (idx === 0) return;
+        var rect = sec.getBoundingClientRect();
+        if (rect.top > vh * 0.92) {
+          sec.classList.add('ayova-scroll-reveal', 'is-hidden');
+          observer.observe(sec);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initScrollReveal);
+    } else {
+      initScrollReveal();
+    }
+  })();
+  </script>
+  {% render 'cart-drawer' %}
 </body>
 </html>

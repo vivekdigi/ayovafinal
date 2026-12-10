@@ -291,6 +291,7 @@
           .then(function (data) {
             form._submitting = false;
             updateCartCount();
+            if (window.AyovaCartDrawer) window.AyovaCartDrawer.open();
             var btn = form.querySelector('button[type="submit"]');
             if (btn) {
               var original = btn.textContent;

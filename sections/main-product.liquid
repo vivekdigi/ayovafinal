@@ -5060,6 +5060,30 @@
   cursor: pointer !important;
   margin: 0 !important;
   width: 100% !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.ayova-figma-pdp .add-button::after,
+.ayova-figma-pdp .buy-button::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 55%;
+  height: 200%;
+  background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-22deg);
+  pointer-events: none;
+  animation: ayovaGlossSweep 3.2s ease-in-out infinite;
+}
+.ayova-figma-pdp .buy-button::after {
+  animation-delay: 1.4s;
+}
+.ayova-figma-pdp .add-button:hover,
+.ayova-figma-pdp .buy-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(52, 73, 40, 0.24);
 }
 .ayova-figma-pdp .add-button {
   background: #191C19 !important;
@@ -5068,6 +5092,10 @@
 .ayova-figma-pdp .buy-button {
   background: #344928 !important;
   color: #FFFFFF !important;
+}
+@keyframes ayovaGlossSweep {
+  0% { left: -75%; }
+  45%, 100% { left: 135%; }
 }
 
 /* Pincode Card */
@@ -5168,9 +5196,29 @@
   cursor: pointer;
   min-height: 86px;
   border: 1px solid #E6E1D8;
-  transition: transform 0.15s ease;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-.ayova-figma-pdp .pdp-coupon-ticket:hover { transform: translateY(-1px); }
+.ayova-figma-pdp .pdp-coupon-ticket::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -75%;
+  width: 50%;
+  height: 180%;
+  background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-22deg);
+  pointer-events: none;
+  animation: ayovaGlossSweep 3.8s ease-in-out infinite;
+}
+.ayova-figma-pdp .pdp-coupon-ticket:nth-child(2)::before {
+  animation-delay: 1.6s;
+}
+.ayova-figma-pdp .pdp-coupon-ticket:hover {
+  transform: translateY(-2px);
+  border-color: #344928;
+  box-shadow: 0 6px 16px rgba(52, 73, 40, 0.12);
+}
 .ayova-figma-pdp .pdp-ticket-left {
   padding: 12px 14px;
   display: flex;

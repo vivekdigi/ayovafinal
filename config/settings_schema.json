@@ -83,7 +83,151 @@
             "label": "Cart Drawer"
           }
         ],
-        "default": "page"
+        "default": "drawer"
+      },
+      {
+        "type": "header",
+        "content": "Unlock More Rewards (Tiers)"
+      },
+      {
+        "type": "checkbox",
+        "id": "cd_show_rewards",
+        "label": "Show Tiered Rewards Bar",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "cd_auto_apply_tier_offer",
+        "label": "Auto-Apply Unlocked Tier Reward Discount",
+        "default": true,
+        "info": "Enable to automatically apply the unlocked tier discount (e.g. 3%, 5%, 7% off) to Estimated Total when reached."
+      },
+      {
+        "type": "number",
+        "id": "cd_free_ship_threshold",
+        "label": "Free Shipping Threshold (₹)",
+        "default": 499
+      },
+      {
+        "type": "number",
+        "id": "cd_tier_1_amount",
+        "label": "Tier 1 Amount (₹)",
+        "default": 2000
+      },
+      {
+        "type": "number",
+        "id": "cd_tier_1_pct",
+        "label": "Tier 1 Discount (%)",
+        "default": 3
+      },
+      {
+        "type": "text",
+        "id": "cd_tier_1_label",
+        "label": "Tier 1 Reward Label",
+        "default": "3% off"
+      },
+      {
+        "type": "number",
+        "id": "cd_tier_2_amount",
+        "label": "Tier 2 Amount (₹)",
+        "default": 3000
+      },
+      {
+        "type": "number",
+        "id": "cd_tier_2_pct",
+        "label": "Tier 2 Discount (%)",
+        "default": 5
+      },
+      {
+        "type": "text",
+        "id": "cd_tier_2_label",
+        "label": "Tier 2 Reward Label",
+        "default": "5% off"
+      },
+      {
+        "type": "number",
+        "id": "cd_tier_3_amount",
+        "label": "Tier 3 Amount (₹)",
+        "default": 4000
+      },
+      {
+        "type": "number",
+        "id": "cd_tier_3_pct",
+        "label": "Tier 3 Discount (%)",
+        "default": 7
+      },
+      {
+        "type": "text",
+        "id": "cd_tier_3_label",
+        "label": "Tier 3 Reward Label",
+        "default": "7% off"
+      },
+      {
+        "type": "header",
+        "content": "Available Offers (Coupons)"
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_1_title",
+        "label": "Offer 1 Title",
+        "default": "Flat 25% Off"
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_1_code",
+        "label": "Offer 1 Code",
+        "default": "AYOVA25"
+      },
+      {
+        "type": "number",
+        "id": "cd_offer_1_pct",
+        "label": "Offer 1 Discount (%)",
+        "default": 25
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_1_desc",
+        "label": "Offer 1 Description",
+        "default": "25% off on eligible orders, subject to offer terms."
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_2_title",
+        "label": "Offer 2 Title",
+        "default": "Flat 15% Off"
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_2_code",
+        "label": "Offer 2 Code",
+        "default": "AYOVA15"
+      },
+      {
+        "type": "number",
+        "id": "cd_offer_2_pct",
+        "label": "Offer 2 Discount (%)",
+        "default": 15
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_2_desc",
+        "label": "Offer 2 Description",
+        "default": "15% off on eligible orders, subject to offer terms."
+      },
+      {
+        "type": "header",
+        "content": "Buy More, Get More (Add-ons)"
+      },
+      {
+        "type": "checkbox",
+        "id": "cd_show_upsells",
+        "label": "Show Buy More, Get More Add-ons",
+        "default": true
+      },
+      {
+        "type": "collection",
+        "id": "cd_upsell_collection",
+        "label": "Add-on Products Collection"
       }
     ]
   },
