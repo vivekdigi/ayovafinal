@@ -1,0 +1,59 @@
+{
+  "sections": {
+    "best_sellers": {
+      "type": "best-sellers-page",
+      "blocks": {
+        "trust_1": {
+          "type": "trust_card",
+          "settings": {
+            "icon": "shield",
+            "title": "Product transparency",
+            "description": "Explore ingredients and product-specific quality details."
+          }
+        },
+        "trust_2": {
+          "type": "trust_card",
+          "settings": {
+            "icon": "lock",
+            "title": "Secure checkout",
+            "description": "Choose your preferred payment method at checkout."
+          }
+        },
+        "trust_3": {
+          "type": "trust_card",
+          "settings": {
+            "icon": "truck",
+            "title": "Delivery information",
+            "description": "Check delivery availability for your PIN code."
+          }
+        },
+        "trust_4": {
+          "type": "trust_card",
+          "settings": {
+            "icon": "support",
+            "title": "Customer support",
+            "description": "Need help? Contact our AYOVA support team."
+          }
+        }
+      },
+      "block_order": [
+        "trust_1",
+        "trust_2",
+        "trust_3",
+        "trust_4"
+      ],
+      "settings": {
+        "heading": "Best Sellers",
+        "subheading": "Shop the most loved AYOVA wellness essentials.",
+        "products_limit": 16,
+        "cta_label": "Add to Cart",
+        "show_promise_strip": true,
+        "promise_eyebrow": "THE AYOVA PROMISE",
+        "promise_title": "Shop with confidence"
+      }
+    }
+  },
+  "order": [
+    "best_sellers"
+  ]
+}

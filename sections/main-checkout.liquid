@@ -1,872 +1,1675 @@
 {% comment %}
-  AYOVA CUSTOM CHECKOUT & PAYMENT SECTION
-  Figma Spec: 3-Step Progress (01 Contact, 02 Delivery Address, 03 Payment Method: UPI, Card, NetBanking, COD) + Order Summary Sidebar
+  AYOVA CHECKOUT & PAYMENT SECTION - Figma Exact Spec (Desktop & Mobile)
+  Step 2: Delivery Details | Step 3: Payment | Sticky Order Summary Sidebar
 {% endcomment %}
 
-<div class="section-padding checkout-page">
-  {% if customer %}
-  <div class="container checkout-main-content">
-    
-    <!-- Checkout Breadcrumb & Header -->
-    <div class="checkout-header-row">
-      <div>
-        <span class="checkout-breadcrumb">Home / Cart / Checkout</span>
-        <h1 class="checkout-title">Secure Checkout</h1>
-        <p class="checkout-subtitle">Complete your delivery details and choose a payment method.</p>
-      </div>
-    </div>
+{% assign free_delivery_threshold = 49900 %}
+{% assign items_subtotal = 0 %}
+{% assign total_mrp_cents = 0 %}
+{% for item in cart.items %}
+  {% assign item_sell = item.variant.price | default: item.original_price %}
+  {% assign item_mrp = item.variant.compare_at_price | default: item.original_price %}
+  {% if item_mrp < item_sell %}{% assign item_mrp = item_sell %}{% endif %}
+  {% assign line_sell = item_sell | times: item.quantity %}
+  {% assign line_mrp = item_mrp | times: item.quantity %}
+  {% assign items_subtotal = items_subtotal | plus: line_sell %}
+  {% assign total_mrp_cents = total_mrp_cents | plus: line_mrp %}
+{% endfor %}
+{% assign total_product_savings_cents = total_mrp_cents | minus: items_subtotal %}
+{% if total_product_savings_cents < 0 %}{% assign total_product_savings_cents = 0 %}{% endif %}
 
-    <!-- 3-Step Progress Indicator -->
-    <div class="checkout-steps-bar">
-      <div class="step-item step-completed">
-        <span class="step-circle">✓</span>
-        <span class="step-label">CART</span>
-      </div>
-      <div class="step-connector active"></div>
-      <div class="step-item step-active">
-        <span class="step-circle">2</span>
-        <span class="step-label">CHECKOUT</span>
-      </div>
-      <div class="step-connector"></div>
-      <div class="step-item">
-        <span class="step-circle">3</span>
-        <span class="step-label">PAYMENT</span>
-      </div>
-    </div>
+<div class="ayova-co-wrapper" id="ayova-checkout-root" data-subtotal-cents="{{ items_subtotal }}" data-savings-cents="{{ total_product_savings_cents }}" data-mrp-cents="{{ total_mrp_cents }}" data-free-threshold="{{ free_delivery_threshold }}">
 
-    <!-- Main Checkout Grid -->
-    <div class="checkout-grid">
-      
-      <!-- Left Form Panels -->
-      <div class="checkout-forms">
-        
-        <!-- Step 1: Contact Details -->
-        <div class="checkout-card">
-          <div class="card-step-header">
-            <span class="step-num">01</span>
-            <div>
-              <h3 class="step-title">Contact details</h3>
-              <p class="step-desc">We’ll use these details for order and delivery updates.</p>
-            </div>
-          </div>
+  <!-- Mobile Top Header -->
+  <div class="co-mobile-header">
+    <button type="button" class="co-mobile-back-btn" id="co-mobile-back" aria-label="Go back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#161B15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </button>
+    <span class="co-mobile-header-title" id="co-mobile-header-title">Checkout</span>
+    <a href="{{ routes.cart_url }}" class="co-mobile-cart-link" aria-label="View cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#161B15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="21" r="1"></circle>
+        <circle cx="20" cy="21" r="1"></circle>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+      </svg>
+      <span class="co-mobile-cart-badge">{{ cart.item_count }}</span>
+    </a>
+  </div>
 
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label">EMAIL ADDRESS</label>
-              <input type="email" placeholder="you@example.com" value="user@example.com" class="form-input">
-            </div>
-            <div class="form-group">
-              <label class="form-label">MOBILE NUMBER</label>
-              <input type="tel" placeholder="+91 98765 43210" value="+91 98765 43210" class="form-input">
-            </div>
-          </div>
+  <div class="co-container">
+    {% if cart.item_count > 0 %}
+
+      <!-- Desktop Breadcrumb -->
+      <nav class="co-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        <span>›</span>
+        <a href="{{ routes.cart_url }}">Shopping Cart</a>
+        <span>›</span>
+        <span id="co-bc-checkout" class="co-bc-current">Checkout</span>
+        <span id="co-bc-payment-sep" style="display:none;">›</span>
+        <strong id="co-bc-payment" style="display:none;">Payment</strong>
+      </nav>
+
+      <!-- Page Title & 3-Step Indicator -->
+      <div class="co-header-row">
+        <div class="co-heading-box">
+          <h1 class="co-page-title" id="co-page-title">Checkout</h1>
+          <p class="co-page-subtitle" id="co-page-subtitle">Complete your delivery details to continue to payment.</p>
         </div>
 
-        <!-- Step 2: Delivery Address -->
-        <div class="checkout-card">
-          <div class="card-step-header">
-            <span class="step-num">02</span>
-            <div>
-              <h3 class="step-title">Delivery address</h3>
-              <p class="step-desc">Enter the address where you want your Ayova order delivered.</p>
-            </div>
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-group">
-              <label class="form-label">FULL NAME</label>
-              <input type="text" placeholder="Your full name" value="Rahul Sharma" class="form-input">
-            </div>
-            <div class="form-group">
-              <label class="form-label">PHONE</label>
-              <input type="tel" placeholder="Mobile number" value="+91 98765 43210" class="form-input">
-            </div>
-            <div class="form-group full-width">
-              <label class="form-label">ADDRESS</label>
-              <input type="text" placeholder="House / Flat / Building / Street" value="Flat 402, Green Park Apartments, Sector 15" class="form-input">
-            </div>
-            <div class="form-group">
-              <label class="form-label">CITY</label>
-              <input type="text" placeholder="City" value="Mumbai" class="form-input">
-            </div>
-            <div class="form-group">
-              <label class="form-label">PIN CODE</label>
-              <input type="text" placeholder="6-digit PIN code" value="400001" class="form-input">
-            </div>
-          </div>
+        <div class="co-steps-box" aria-label="Checkout progress">
+          <a href="{{ routes.cart_url }}" class="co-step-pill is-done">
+            <span class="co-step-badge">✓</span>
+            <strong>Cart</strong>
+          </a>
+          <span class="co-step-line"></span>
+          <button type="button" class="co-step-pill is-active" id="co-step-btn-delivery" data-goto-step="delivery">
+            <span class="co-step-badge" id="co-step-badge-delivery">2</span>
+            <strong>Delivery</strong>
+          </button>
+          <span class="co-step-line"></span>
+          <button type="button" class="co-step-pill" id="co-step-btn-payment" data-goto-step="payment">
+            <span class="co-step-badge" id="co-step-badge-payment">3</span>
+            <strong>Payment</strong>
+          </button>
         </div>
-
-        <!-- Step 3: Payment Method -->
-        <div class="checkout-card">
-          <div class="card-step-header">
-            <span class="step-num">03</span>
-            <div>
-              <h3 class="step-title">Choose payment method</h3>
-              <p class="step-desc">All payment options are processed through secure 256-bit SSL checkout.</p>
-            </div>
-          </div>
-
-          <div class="payment-options">
-            
-            <!-- Option 1: UPI / QR -->
-            <label class="payment-option-card active">
-              <input type="radio" name="payment_type" checked>
-              <div class="payment-option-content">
-                <div class="payment-option-title">UPI / QR (Google Pay, PhonePe, Paytm)</div>
-                <div class="payment-option-sub">Pay instantly using any UPI app or scan QR code</div>
-              </div>
-              <span class="payment-tag">INSTANT</span>
-            </label>
-
-            <!-- Option 2: Card -->
-            <label class="payment-option-card">
-              <input type="radio" name="payment_type">
-              <div class="payment-option-content">
-                <div class="payment-option-title">Credit / Debit Card</div>
-                <div class="payment-option-sub">Visa, Mastercard, RuPay and supported cards</div>
-              </div>
-            </label>
-
-            <!-- Option 3: Net Banking -->
-            <label class="payment-option-card">
-              <input type="radio" name="payment_type">
-              <div class="payment-option-content">
-                <div class="payment-option-title">Net Banking</div>
-                <div class="payment-option-sub">All major Indian banks</div>
-              </div>
-            </label>
-
-            <!-- Option 4: COD -->
-            <label class="payment-option-card">
-              <input type="radio" name="payment_type">
-              <div class="payment-option-content">
-                <div class="payment-option-title">Cash on Delivery (COD)</div>
-                <div class="payment-option-sub">Pay cash upon delivery at your doorstep</div>
-              </div>
-            </label>
-
-          </div>
-        </div>
-
       </div>
 
-      <!-- Right Order Summary Panel -->
-      <div class="checkout-summary-panel">
-        <h3 class="summary-title">Order Summary</h3>
+      <!-- Mobile Sub-heading -->
+      <h2 class="co-mobile-section-heading" id="co-mobile-section-heading">Delivery details</h2>
 
-        <div class="checkout-items-list">
-          {% for item in cart.items %}
-            <div class="summary-item">
-              {% if item.image %}
-                <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.title | escape }}">
+      <!-- Main 2-Column Layout -->
+      <div class="co-grid">
+
+        <!-- LEFT COLUMN -->
+        <div class="co-left-col">
+
+          <!-- ==================== STEP 2: DELIVERY VIEW ==================== -->
+          <div id="co-view-delivery" class="co-step-view is-active">
+
+            <!-- 01 Contact information -->
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-num-badge">01</span>
+                <div>
+                  <h3>Contact information</h3>
+                  <p>We'll use these details to send your order updates.</p>
+                </div>
+              </div>
+
+              <div class="co-form-grid-2">
+                <div class="co-field">
+                  <label for="co-email">Email address <span class="req">*</span></label>
+                  <input type="email" id="co-email" class="co-input" placeholder="Enter email address" value="{{ customer.email | escape }}" required>
+                  <span class="co-field-err" id="err-co-email"></span>
+                </div>
+                <div class="co-field">
+                  <label for="co-phone">Mobile number <span class="req">*</span></label>
+                  <div class="co-phone-wrap">
+                    <span class="co-phone-prefix">+91</span>
+                    <input type="tel" id="co-phone" class="co-input co-phone-input" placeholder="Enter mobile number" value="{{ customer.phone | remove: '+91' | strip | escape }}" maxlength="10" inputmode="numeric" required>
+                  </div>
+                  <span class="co-field-err" id="err-co-phone"></span>
+                </div>
+              </div>
+
+              <label class="co-checkbox-row">
+                <input type="checkbox" id="co-marketing-optin">
+                <span>Send me offers and wellness updates by email (optional)</span>
+              </label>
+            </div>
+
+            <!-- 02 Delivery address -->
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-num-badge">02</span>
+                <div>
+                  <h3>Delivery address</h3>
+                  <p>Enter the address where you would like to receive your order.</p>
+                </div>
+              </div>
+
+              <div class="co-form-grid-2">
+                <div class="co-field">
+                  <label for="co-fname">First name <span class="req">*</span></label>
+                  <input type="text" id="co-fname" class="co-input" placeholder="Enter first name" value="{{ customer.first_name | escape }}" required>
+                  <span class="co-field-err" id="err-co-fname"></span>
+                </div>
+                <div class="co-field">
+                  <label for="co-lname">Last name <span class="req">*</span></label>
+                  <input type="text" id="co-lname" class="co-input" placeholder="Enter last name" value="{{ customer.last_name | escape }}" required>
+                  <span class="co-field-err" id="err-co-lname"></span>
+                </div>
+
+                <div class="co-field co-full">
+                  <label for="co-country">Country / Region <span class="req">*</span></label>
+                  <select id="co-country" class="co-input co-select">
+                    <option value="India" selected>India</option>
+                  </select>
+                </div>
+
+                <div class="co-field co-full">
+                  <label for="co-addr1">Address line 1 <span class="req">*</span></label>
+                  <input type="text" id="co-addr1" class="co-input" placeholder="House / flat no., building, street" value="{{ customer.default_address.address1 | escape }}" required>
+                  <span class="co-field-err" id="err-co-addr1"></span>
+                </div>
+
+                <div class="co-field co-full">
+                  <label for="co-addr2">Address line 2 (optional)</label>
+                  <input type="text" id="co-addr2" class="co-input" placeholder="Area, locality or landmark" value="{{ customer.default_address.address2 | escape }}">
+                </div>
+
+                <div class="co-field">
+                  <label for="co-pin">PIN code <span class="req">*</span></label>
+                  <input type="text" id="co-pin" class="co-input" placeholder="Enter 6-digit PIN code" value="{{ customer.default_address.zip | escape }}" maxlength="6" inputmode="numeric" required>
+                  <span class="co-field-err" id="err-co-pin"></span>
+                </div>
+                <div class="co-field">
+                  <label for="co-city">City <span class="req">*</span></label>
+                  <input type="text" id="co-city" class="co-input" placeholder="Enter city" value="{{ customer.default_address.city | escape }}" required>
+                  <span class="co-field-err" id="err-co-city"></span>
+                </div>
+
+                <div class="co-field co-full">
+                  <label for="co-state">State <span class="req">*</span></label>
+                  <select id="co-state" class="co-input co-select" required>
+                    <option value="">Select state</option>
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                    <option value="Assam">Assam</option>
+                    <option value="Bihar">Bihar</option>
+                    <option value="Chhattisgarh">Chhattisgarh</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Goa">Goa</option>
+                    <option value="Gujarat">Gujarat</option>
+                    <option value="Haryana">Haryana</option>
+                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                    <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                    <option value="Jharkhand">Jharkhand</option>
+                    <option value="Karnataka">Karnataka</option>
+                    <option value="Kerala">Kerala</option>
+                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                    <option value="Maharashtra">Maharashtra</option>
+                    <option value="Manipur">Manipur</option>
+                    <option value="Meghalaya">Meghalaya</option>
+                    <option value="Mizoram">Mizoram</option>
+                    <option value="Nagaland">Nagaland</option>
+                    <option value="Odisha">Odisha</option>
+                    <option value="Punjab">Punjab</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                    <option value="Sikkim">Sikkim</option>
+                    <option value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="Telangana">Telangana</option>
+                    <option value="Tripura">Tripura</option>
+                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                    <option value="Uttarakhand">Uttarakhand</option>
+                    <option value="West Bengal">West Bengal</option>
+                  </select>
+                  <span class="co-field-err" id="err-co-state"></span>
+                </div>
+              </div>
+
+              <label class="co-checkbox-row">
+                <input type="checkbox" id="co-save-addr">
+                <span>Save this address for future orders (optional)</span>
+              </label>
+            </div>
+
+            <!-- 03 Shipping method -->
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-num-badge">03</span>
+                <div>
+                  <h3>Shipping method</h3>
+                  <p>Delivery options for your address.</p>
+                </div>
+              </div>
+
+              <label class="co-radio-card is-selected">
+                <input type="radio" name="co_shipping_method" value="standard" checked>
+                <div class="co-radio-body">
+                  <strong>Standard delivery</strong>
+                  <span>Estimated delivery in 3–5 business days after dispatch.</span>
+                </div>
+                <span class="co-shipping-price">FREE</span>
+              </label>
+            </div>
+
+          </div>
+
+          <!-- ==================== STEP 3: PAYMENT VIEW ==================== -->
+          <div id="co-view-payment" class="co-step-view">
+
+            <!-- 01 Review delivery details -->
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-num-badge">01</span>
+                <div>
+                  <h3>Review delivery details</h3>
+                  <p>Confirm your contact and shipping details before payment.</p>
+                </div>
+              </div>
+
+              <div class="co-review-box">
+                <div class="co-review-info">
+                  <strong>Contact &amp; delivery address</strong>
+                  <p id="co-review-summary-text">Details entered in the previous step will appear here.</p>
+                </div>
+                <button type="button" class="co-edit-btn" id="co-btn-edit-details">Edit details</button>
+              </div>
+
+              <div class="co-review-shipping-row">
+                <div class="co-review-ship-left">
+                  <span class="co-ship-icon" aria-hidden="true">🚚</span>
+                  <div>
+                    <strong>Standard delivery</strong>
+                    <span>Delivery date confirmed after address validation.</span>
+                  </div>
+                </div>
+                <strong class="co-ship-free">FREE</strong>
+              </div>
+            </div>
+
+            <!-- 02 Choose payment method -->
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-num-badge">02</span>
+                <div>
+                  <h3>Choose payment method</h3>
+                  <p>Select how you would like to pay for your order.</p>
+                </div>
+              </div>
+
+              <div class="co-payment-list">
+                <label class="co-pay-option is-selected" data-pay-method="upi">
+                  <div class="co-pay-top">
+                    <div class="co-pay-left">
+                      <input type="radio" name="co_payment_method" value="upi" checked>
+                      <div>
+                        <strong>UPI</strong>
+                        <span>Pay using your preferred UPI app.</span>
+                      </div>
+                    </div>
+                    <span class="co-pay-badge">UPI</span>
+                  </div>
+                  <div class="co-pay-note">
+                    <span>🔒</span>
+                    <span>Continue to the payment gateway to complete your UPI payment.</span>
+                  </div>
+                </label>
+
+                <label class="co-pay-option" data-pay-method="card">
+                  <div class="co-pay-top">
+                    <div class="co-pay-left">
+                      <input type="radio" name="co_payment_method" value="card">
+                      <div>
+                        <strong>Credit / Debit Card</strong>
+                        <span>Pay using an eligible credit or debit card.</span>
+                      </div>
+                    </div>
+                    <span class="co-pay-badge">CARD</span>
+                  </div>
+                  <div class="co-pay-note">
+                    <span>🔒</span>
+                    <span>You will be redirected to our secure 256-bit SSL card payment gateway.</span>
+                  </div>
+                </label>
+
+                <label class="co-pay-option" data-pay-method="bank">
+                  <div class="co-pay-top">
+                    <div class="co-pay-left">
+                      <input type="radio" name="co_payment_method" value="bank">
+                      <div>
+                        <strong>Net Banking</strong>
+                        <span>Pay directly through your bank.</span>
+                      </div>
+                    </div>
+                    <span class="co-pay-badge">BANK</span>
+                  </div>
+                  <div class="co-pay-note">
+                    <span>🔒</span>
+                    <span>Select your bank securely on the payment gateway.</span>
+                  </div>
+                </label>
+
+                <label class="co-pay-option" data-pay-method="cod">
+                  <div class="co-pay-top">
+                    <div class="co-pay-left">
+                      <input type="radio" name="co_payment_method" value="cod">
+                      <div>
+                        <strong>Cash on Delivery</strong>
+                        <span>Pay on delivery if available for your PIN code.</span>
+                      </div>
+                    </div>
+                    <span class="co-pay-badge">COD</span>
+                  </div>
+                  <div class="co-pay-note">
+                    <span>✓</span>
+                    <span>Confirm Cash on Delivery on the next step to place your order.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 03 Billing address -->
+            <div class="co-card">
+              <div class="co-card-head">
+                <span class="co-num-badge">03</span>
+                <div>
+                  <h3>Billing address</h3>
+                  <p>Use your delivery address for billing or enter a different address.</p>
+                </div>
+              </div>
+
+              <div class="co-billing-radios">
+                <label class="co-simple-radio">
+                  <input type="radio" name="co_billing_type" value="same" checked>
+                  <span>Same as delivery address</span>
+                </label>
+                <label class="co-simple-radio">
+                  <input type="radio" name="co_billing_type" value="different">
+                  <span>Use a different billing address</span>
+                </label>
+              </div>
+
+              <div id="co-diff-billing-form" class="co-diff-billing-form" style="display:none;">
+                <div class="co-form-grid-2">
+                  <div class="co-field co-full">
+                    <label for="co-bill-addr1">Billing address line 1</label>
+                    <input type="text" id="co-bill-addr1" class="co-input" placeholder="House / flat no., building, street">
+                  </div>
+                  <div class="co-field">
+                    <label for="co-bill-pin">PIN code</label>
+                    <input type="text" id="co-bill-pin" class="co-input" placeholder="6-digit PIN code" maxlength="6" inputmode="numeric">
+                  </div>
+                  <div class="co-field">
+                    <label for="co-bill-city">City</label>
+                    <input type="text" id="co-bill-city" class="co-input" placeholder="Enter city">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: ORDER SUMMARY SIDEBAR -->
+        <aside class="co-right-col">
+
+          <div class="co-summary-card">
+            <div class="co-summary-head">
+              <h2>Order Summary</h2>
+              <span>{{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %}</span>
+            </div>
+
+            <div class="co-summary-body">
+              <div class="co-summary-items">
+                {% for item in cart.items %}
+                  {% assign item_sell = item.variant.price | default: item.original_price %}
+                  {% assign line_sell = item_sell | times: item.quantity %}
+                  <div class="co-summary-item">
+                    <div class="co-summary-thumb">
+                      {% if item.image %}
+                        <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.product.title | escape }}" loading="lazy">
+                      {% else %}
+                        <div class="co-thumb-placeholder"></div>
+                      {% endif %}
+                    </div>
+                    <div class="co-summary-item-info">
+                      <strong>{{ item.product.title }}</strong>
+                      {% unless item.variant.title == 'Default Title' %}
+                        <span>{{ item.variant.title }}</span>
+                      {% endunless %}
+                      <span>Qty: {{ item.quantity }}</span>
+                    </div>
+                    <strong class="co-summary-item-price">₹{{ line_sell | money_without_currency | remove: '.00' | strip }}</strong>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <div class="co-summary-divider"></div>
+
+              <div class="co-summary-rows">
+                <div class="co-summary-row">
+                  <span>MRP total</span>
+                  <strong>₹{{ total_mrp_cents | money_without_currency | remove: '.00' | strip }}</strong>
+                </div>
+                {% if total_product_savings_cents > 0 %}
+                <div class="co-summary-row">
+                  <span>Product discount</span>
+                  <strong class="co-text-green">− ₹{{ total_product_savings_cents | money_without_currency | remove: '.00' | strip }}</strong>
+                </div>
+                {% endif %}
+                <div class="co-summary-row">
+                  <span>Subtotal</span>
+                  <strong id="co-subtotal-val">₹{{ items_subtotal | money_without_currency | remove: '.00' | strip }}</strong>
+                </div>
+                <div class="co-summary-row">
+                  <span>Coupon discount</span>
+                  <strong id="co-coupon-val" class="co-text-green">₹0</strong>
+                </div>
+                <div class="co-summary-row">
+                  <span>Shipping</span>
+                  <strong class="co-text-green">FREE</strong>
+                </div>
+              </div>
+
+              <div class="co-total-box">
+                <div>
+                  <strong>Total Amount</strong>
+                  <span>Inclusive of applicable taxes</span>
+                </div>
+                <strong class="co-total-amt" id="co-final-total-val">₹{{ items_subtotal | money_without_currency | remove: '.00' | strip }}</strong>
+              </div>
+
+              <div class="co-saved-pill" id="co-saved-pill" {% if total_product_savings_cents == 0 %}style="display:none;"{% endif %}>
+                You saved ₹<span id="co-saved-amt">{{ total_product_savings_cents | money_without_currency | remove: '.00' | strip }}</span> on this order
+              </div>
+
+              <button type="button" class="co-primary-btn" id="co-primary-cta">
+                CONTINUE TO PAYMENT →
+              </button>
+
+              <div class="co-secure-foot">
+                <span>🔒</span>
+                <span>Secure checkout</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free Shipping Card -->
+          <div class="co-side-card">
+            <div class="co-side-card-title">
+              <span>🚚</span>
+              {% if items_subtotal >= free_delivery_threshold %}
+                <strong>Your order qualifies for free shipping!</strong>
               {% else %}
-                <div style="width:60px; height:60px; background:#eee; border-radius:4px;"></div>
+                {% assign rem_free = free_delivery_threshold | minus: items_subtotal | divided_by: 100.0 | round %}
+                <strong>Add ₹{{ rem_free }} more for free shipping</strong>
               {% endif %}
-              <div>
-                <h4 class="summary-item-name">{{ item.product.title }}</h4>
-                <p class="summary-item-qty">
-                  {% unless item.product.has_only_default_variant %}{{ item.variant.title }} • {% endunless %}Qty {{ item.quantity }}
-                </p>
-                <span class="summary-item-price">{{ item.final_line_price | money }}</span>
-              </div>
             </div>
-          {% endfor %}
-        </div>
-
-        <div class="coupon-card">
-          <div class="coupon-header">Offer & Coupons</div>
-          <div class="coupon-input-group">
-            <input type="text" placeholder="Apply Coupon" class="coupon-input">
-            <button type="button" class="btn-coupon">Apply</button>
+            <div class="co-progress-track">
+              <div class="co-progress-fill" style="width: {% if items_subtotal >= free_delivery_threshold %}100{% else %}{{ items_subtotal | times: 100 | divided_by: free_delivery_threshold }}{% endif %}%;"></div>
+            </div>
+            <p>Free shipping on orders above ₹499.</p>
           </div>
-        </div>
 
-        <div class="summary-totals">
-          <div class="summary-row">
-            <span>Item total</span>
-            <span>{{ cart.items_subtotal_price | money }}</span>
-          </div>
-          <div class="summary-row">
-            <span>Shipping</span>
-            {% if cart.total_price >= 49900 %}
-              <span class="free-text">FREE</span>
-            {% else %}
-              <span>Calculated at checkout</span>
-            {% endif %}
-          </div>
-          <div class="summary-row total-payable">
-            <span>Amount payable</span>
-            <span>{{ cart.total_price | money }}</span>
-          </div>
-        </div>
+          <!-- Support Card -->
+          <a href="/pages/contact" class="co-side-card co-side-link-card">
+            <div class="co-side-card-title">
+              <span>🎧</span>
+              <strong>Need help with your order?</strong>
+            </div>
+            <p>Contact our customer support</p>
+          </a>
 
-        <button type="button" class="btn btn-accent btn-pay" onclick="alert('Order Placed! Please note: Submitting orders from a custom page requires a backend app or API integration.');">
-          PAY {{ cart.total_price | money }} SECURELY →
-        </button>
+        </aside>
 
-        <p class="checkout-terms">
-          🔒 By continuing, you agree to Ayova’s Terms of Use and Refund Policy.
-        </p>
       </div>
 
-    </div>
-
-  </div>
-  {% else %}
-  <div class="container checkout-login-prompt">
-    <div class="login-prompt-card">
-      <h2>Looks like you're new here</h2>
-      <p>Please login or sign up with your Email ID to access Secure Checkout.</p>
-      <a href="/customer_authentication/login?return_to=%2Fpages%2Fcheckout" class="btn btn-accent btn-pay" style="display:inline-block; margin-top: 20px; max-width: 300px; text-decoration: none; text-align: center;">
-        LOGIN TO CONTINUE →
-      </a>
-    </div>
-  </div>
-  {% endif %}
-
-  <!-- Mobile Sticky Checkout Action Bar -->
-  <div class="checkout-mobile-sticky-bar">
-    <div class="checkout-sticky-price">
-      <span class="sticky-price-label">TOTAL PAYABLE</span>
-      <span class="sticky-price-val">{{ cart.total_price | money }}</span>
-    </div>
-    {% if customer %}
-      <button type="button" class="btn btn-accent btn-pay-sticky" onclick="var p=document.querySelector('.checkout-summary-panel .btn-pay'); if(p) p.click(); else alert('Order Placed! Please note: Submitting orders from a custom page requires a backend app or API integration.');">
-        PAY NOW →
-      </button>
     {% else %}
-      <a href="/customer_authentication/login?return_to=%2Fpages%2Fcheckout" class="btn btn-accent btn-pay-sticky">
-        LOGIN TO PAY →
-      </a>
+      <div class="co-empty-box">
+        <h2>Your cart is empty</h2>
+        <p>Add some Ayova wellness essentials to your cart before checking out.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="co-primary-btn" style="display:inline-flex; max-width:260px; text-decoration:none;">
+          CONTINUE SHOPPING →
+        </a>
+      </div>
     {% endif %}
   </div>
+
+  {% if cart.item_count > 0 %}
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="co-mobile-sticky-bar">
+    <div class="co-mobile-sticky-left">
+      <span>Total Amount</span>
+      <strong id="co-mobile-total-val">₹{{ items_subtotal | money_without_currency | remove: '.00' | strip }}</strong>
+    </div>
+    <button type="button" class="co-mobile-sticky-btn" id="co-mobile-cta">
+      CONTINUE TO PAYMENT →
+    </button>
+  </div>
+  {% endif %}
 </div>
 
 <style>
-.checkout-login-prompt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 50vh;
+.ayova-co-wrapper {
+  background: #F9FBF7;
+  min-height: 80vh;
+  padding: 24px 0 64px;
+  font-family: var(--font-body, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+  color: #161B15;
 }
-.login-prompt-card {
-  background: var(--color-white);
-  border: 1px solid var(--color-sage-border);
-  border-radius: var(--radius-lg);
-  padding: 40px;
-  text-align: center;
-  max-width: 500px;
-  box-shadow: var(--shadow-sm);
-}
-.login-prompt-card h2 {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  color: var(--color-forest-primary);
-  margin-bottom: 12px;
-  font-size: 24px;
-}
-.login-prompt-card p {
-  color: var(--color-text-muted);
-  font-size: 15px;
+.co-container {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
-/* --- Authentication Modals CSS --- */
-.auth-overlay {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease;
-}
-.auth-overlay.active {
-  opacity: 1;
-  visibility: visible;
-}
-.auth-modal {
-  background: #fff;
-  width: 90%;
-  max-width: 460px;
-  border-radius: 8px;
-  padding: 40px;
-  position: relative;
-  display: none;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-.auth-modal.active {
-  display: block;
-}
-.auth-modal-header {
-  margin-bottom: 24px;
-}
-.auth-modal-header.center {
-  text-align: center;
-  margin-top: 20px;
-}
-.auth-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: #111;
-  margin: 0 0 8px 0;
-}
-.auth-subtitle {
-  font-size: 14px;
-  color: #555;
-  margin: 0;
-}
-.auth-form-group {
-  margin-bottom: 16px;
-}
-.auth-form-group label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: #111;
-  margin-bottom: 6px;
-}
-.auth-form-group input[type="text"],
-.auth-form-group input[type="email"],
-.auth-form-group input[type="date"] {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid #ccd1d9;
-  border-radius: 6px;
-  font-size: 14px;
-  outline: none;
-}
-.auth-form-group input:focus {
-  border-color: #285044;
-}
-.auth-radio-group {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.auth-radio-group label.auth-radio-main-label {
-  margin-bottom: 0;
-  margin-right: 8px;
-}
-.auth-radio-group label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  font-size: 13px;
-  margin: 0;
-}
-.auth-terms {
-  margin: 24px 0;
-}
-.auth-checkbox {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 11px;
-  color: #555;
-  line-height: 1.5;
-  cursor: pointer;
-}
-.auth-checkbox input {
-  margin-top: 3px;
-}
-.btn-auth-submit {
-  width: 100%;
-  background: #e2e6ea;
-  color: #888;
-  border: none;
-  padding: 14px;
-  border-radius: 24px;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-#signupForm:valid .btn-auth-submit,
-#otpForm:valid .btn-auth-submit {
-  background: #232f3e;
-  color: #fff;
-}
-.auth-close-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: none;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-  color: #333;
-}
-.otp-inputs {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 16px;
-}
-.otp-box {
-  width: 200px;
-  padding: 12px;
-  border: 1px solid #ccd1d9;
-  border-radius: 6px;
-  font-size: 20px;
-  outline: none;
-}
-.otp-resend {
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: #111;
-  margin-bottom: 24px;
-}
-.otp-timer {
-  color: #888;
-  font-weight: 400;
-}
-.otp-terms {
-  text-align: center;
-  font-size: 11px;
-  color: #555;
-  margin-top: 24px;
-}
-.checkout-main-content.hidden {
+/* Mobile Header (hidden on desktop) */
+.co-mobile-header,
+.co-mobile-section-heading,
+.co-mobile-sticky-bar {
   display: none;
 }
 
-/* --- Checkout CSS --- */
-.checkout-breadcrumb {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-}
-
-.checkout-title {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 2.2rem;
-  color: var(--color-forest-primary);
-  margin: 4px 0;
-}
-
-.checkout-subtitle {
-  color: var(--color-text-muted);
-  margin-bottom: 24px;
-}
-
-.checkout-steps-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: var(--color-white);
-  padding: 16px 24px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-sage-border);
-}
-
-.step-item {
+/* Breadcrumb */
+.co-breadcrumb {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  color: #6B7280;
+  margin-bottom: 14px;
 }
-
-.step-circle {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--color-sage-light);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
+.co-breadcrumb a {
+  color: #6B7280;
+  text-decoration: none;
+}
+.co-breadcrumb a:hover {
+  color: #344928;
+}
+.co-breadcrumb strong,
+.co-bc-current {
+  color: #161B15;
   font-weight: 700;
 }
 
-.step-completed .step-circle {
-  background: var(--color-forest-mid);
-  color: var(--color-white);
-}
-
-.step-active .step-circle {
-  background: #1f2924;
-  color: var(--color-white);
-}
-
-.step-active .step-label {
-  font-weight: 700;
-  color: var(--color-forest-primary);
-}
-
-.step-connector {
-  flex-grow: 1;
-  height: 2px;
-  background: var(--color-sage-border);
-}
-
-.step-connector.active {
-  background: var(--color-forest-mid);
-}
-
-.checkout-grid {
-  display: grid;
-  grid-template-columns: 1fr 400px;
-  gap: 36px;
-}
-
-.checkout-forms {
+/* Header & Stepper */
+.co-header-row {
   display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.checkout-card {
-  background: var(--color-white);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-sage-border);
-  padding: 5px 20px;
-  margin-bottom: 5px;
-}
-
-.card-step-header {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.step-num {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 1.5rem;
-  color: var(--color-terracotta);
-  margin: 0;
-}
-
-.step-title {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 1.3rem;
-  color: var(--color-forest-primary);
-  margin: 0 0 4px 0;
-}
-
-.step-desc {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  margin: 0;
-}
-
-.form-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.form-group.full-width {
-  grid-column: span 2;
-}
-
-.form-label {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-forest-primary);
-  margin: 0 0 4px 0;
-  letter-spacing: 0.05em;
-}
-
-.form-input {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-sage-border);
-  font-size: 0.95rem;
-  margin: 0;
-}
-
-.payment-options {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  border: 1px solid var(--color-sage-border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.payment-option-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--color-sage-border);
-  background: var(--color-white);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.payment-option-card:last-child {
-  border-bottom: none;
-}
-
-.payment-option-card.active, .payment-option-card:hover {
-  background: var(--color-sage-light);
-}
-
-.payment-option-title {
-  font-weight: 700;
-  color: var(--color-forest-primary);
-  font-size: 0.95rem;
-}
-
-.payment-option-sub {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-}
-
-.payment-tag {
-  margin-left: auto;
-  background: var(--color-terracotta);
-  color: var(--color-white);
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-}
-
-.checkout-summary-panel {
-  background: var(--color-white);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-sage-border);
-  padding: 28px;
-  height: fit-content;
-  box-shadow: var(--shadow-sm);
-}
-
-.checkout-items-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--color-sage-border);
-  padding-bottom: 20px;
-}
-
-.summary-item {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-
-.summary-item img {
-  width: 60px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  background: var(--color-sage-light);
-}
-
-.summary-item-name {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--color-forest-primary);
-}
-
-.summary-item-qty {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-}
-
-.summary-item-price {
-  font-weight: 700;
-  color: var(--color-forest-dark);
-}
-
-.summary-totals {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 24px;
-}
-
-.summary-row {
-  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
+  gap: 24px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
 }
-
-.total-payable {
-  font-family: var(--font-heading);
+.co-page-title {
+  margin: 0 0 6px;
+  font-size: 32px;
   font-weight: 700;
-  font-size: 1.3rem;
-  color: var(--color-forest-dark);
-  border-top: 1px solid var(--color-sage-border);
-  padding-top: 12px;
+  line-height: 1.15;
+  color: #161B15;
+  font-family: var(--font-heading, inherit);
 }
-
-.btn-pay {
-  width: 100%;
-  height: 42px;
-  padding: 8px 18px;
+.co-page-subtitle {
+  margin: 0;
   font-size: 13.5px;
-  font-weight: 700;
-  border-radius: 22px;
-  background: var(--color-terracotta, #D96C3F);
-  color: #fff;
-  border: none;
+  color: #6B7280;
+}
+.co-steps-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E5EAE0;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.co-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #E5EAE0;
+  background: #F6F8F4;
+  color: #6B7280;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+.co-step-pill strong {
+  font-weight: 600;
+}
+.co-step-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
-  margin-bottom: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #E5EAE0;
+  color: #4B5563;
 }
-.btn-pay:hover {
-  background: #c25b30;
-  transform: scale(0.99);
+.co-step-pill.is-done {
+  background: #E9F0E2;
+  border-color: #D5E2C8;
+  color: #344928;
 }
-
-.checkout-terms {
-  font-size: 13px;
-  color: var(--color-text-muted);
-  text-align: center;
-  margin-top: 12px;
+.co-step-pill.is-done .co-step-badge {
+  background: #344928;
+  color: #FFFFFF;
 }
-
-/* Coupon Styles */
-.coupon-card {
-  background: var(--color-bg-cream);
-  border: 1px solid var(--color-sage-border);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  margin-bottom: 24px;
+.co-step-pill.is-active {
+  background: #344928;
+  border-color: #344928;
+  color: #FFFFFF;
 }
-.coupon-header {
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--color-text-heading);
-  margin-bottom: 12px;
+.co-step-pill.is-active .co-step-badge {
+  background: #FFFFFF;
+  color: #344928;
 }
-.coupon-input-group {
-  display: flex;
-  position: relative;
-}
-.coupon-input {
-  flex: 1;
-  border: 1px solid var(--color-sage-border);
-  border-radius: 30px;
-  padding: 10px 95px 10px 16px; /* Space for absolute button */
-  font-size: 13px;
-  outline: none;
-}
-.coupon-input:focus {
-  border-color: var(--color-forest-mid);
-}
-.btn-coupon {
-  position: absolute;
-  right: 2px;
-  top: 2px;
-  bottom: 2px;
-  height: calc(100% - 4px);
-  background: #1F2924;
-  color: #fff;
-  border: none;
-  border-radius: 26px;
-  padding: 0 18px;
-  font-weight: 600;
-  font-size: 12.5px;
-  cursor: pointer;
-  transition: opacity 0.3s ease;
-}
-.btn-coupon:hover {
-  opacity: 0.9;
+.co-step-line {
+  width: 14px;
+  height: 1.5px;
+  background: #D1D8CC;
 }
 
-.checkout-mobile-sticky-bar {
+/* Main 2-Col Grid */
+.co-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  gap: 24px;
+  align-items: start;
+}
+.co-step-view {
   display: none;
 }
+.co-step-view.is-active {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
 
-@media (max-width: 900px) {
-  .checkout-grid {
+/* Form Cards */
+.co-card {
+  background: #FFFFFF;
+  border: 1px solid #E5EAE0;
+  border-radius: 14px;
+  padding: 22px 24px;
+}
+.co-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.co-num-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #E9F0E2;
+  color: #344928;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.co-card-head h3 {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #161B15;
+}
+.co-card-head p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #6B7280;
+}
+
+/* Form Fields */
+.co-form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+.co-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.co-field.co-full {
+  grid-column: 1 / -1;
+}
+.co-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1F2937;
+}
+.co-field label .req {
+  color: #1F2937;
+}
+.co-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #DCE2D6;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: #161B15;
+  background: #FFFFFF;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.co-input::placeholder {
+  color: #9CA3AF;
+}
+.co-input:focus {
+  border-color: #344928;
+  box-shadow: 0 0 0 3px rgba(43, 65, 33, 0.08);
+}
+.co-input.has-error {
+  border-color: #DC2626;
+}
+.co-phone-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid #DCE2D6;
+  border-radius: 8px;
+  background: #FFFFFF;
+  overflow: hidden;
+  height: 42px;
+}
+.co-phone-wrap:focus-within {
+  border-color: #344928;
+  box-shadow: 0 0 0 3px rgba(43, 65, 33, 0.08);
+}
+.co-phone-wrap.has-error {
+  border-color: #DC2626;
+}
+.co-phone-prefix {
+  padding: 0 10px 0 12px;
+  font-size: 13.5px;
+  color: #6B7280;
+  font-weight: 500;
+  user-select: none;
+}
+.co-phone-input {
+  border: none !important;
+  box-shadow: none !important;
+  padding-left: 2px;
+  height: 100%;
+}
+.co-select {
+  appearance: auto;
+  cursor: pointer;
+}
+.co-field-err {
+  font-size: 11.5px;
+  color: #DC2626;
+  min-height: 0;
+  display: none;
+}
+.co-field-err.visible {
+  display: block;
+}
+.co-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: #374151;
+  cursor: pointer;
+}
+.co-checkbox-row input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #344928;
+  cursor: pointer;
+}
+
+/* Shipping Method Card */
+.co-radio-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #344928;
+  background: #F9FBF7;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.co-radio-card input[type="radio"] {
+  accent-color: #344928;
+  width: 16px;
+  height: 16px;
+}
+.co-radio-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.co-radio-body strong {
+  font-size: 13.5px;
+  color: #161B15;
+}
+.co-radio-body span {
+  font-size: 12px;
+  color: #6B7280;
+}
+.co-shipping-price {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #344928;
+}
+
+/* Step 3: Review Delivery Box */
+.co-review-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #F9FBF7;
+  border: 1px solid #E5EAE0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.co-review-info strong {
+  display: block;
+  font-size: 13px;
+  color: #161B15;
+  margin-bottom: 3px;
+}
+.co-review-info p {
+  margin: 0;
+  font-size: 12px;
+  color: #4B5563;
+  line-height: 1.45;
+}
+.co-edit-btn {
+  padding: 8px 14px;
+  border: 1px solid #344928;
+  background: #FFFFFF;
+  color: #344928;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.co-edit-btn:hover {
+  background: #E9F0E2;
+}
+.co-review-shipping-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 0;
+}
+.co-review-ship-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.co-review-ship-left strong {
+  display: block;
+  font-size: 13px;
+  color: #161B15;
+}
+.co-review-ship-left span {
+  font-size: 12px;
+  color: #6B7280;
+}
+.co-ship-free {
+  font-size: 12.5px;
+  color: #344928;
+  font-weight: 700;
+}
+
+/* Step 3: Payment Options */
+.co-payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.co-pay-option {
+  border: 1px solid #E5EAE0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: #FFFFFF;
+}
+.co-pay-option.is-selected {
+  border-color: #344928;
+  background: #F9FBF7;
+}
+.co-pay-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.co-pay-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.co-pay-left input[type="radio"] {
+  margin-top: 3px;
+  accent-color: #344928;
+  width: 16px;
+  height: 16px;
+}
+.co-pay-left strong {
+  display: block;
+  font-size: 13.5px;
+  color: #161B15;
+  margin-bottom: 2px;
+}
+.co-pay-left span {
+  font-size: 12px;
+  color: #6B7280;
+}
+.co-pay-badge {
+  min-width: 68px;
+  text-align: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #E5EAE0;
+  background: #F4F6F1;
+  font-size: 11px;
+  font-weight: 700;
+  color: #374151;
+  letter-spacing: 0.04em;
+}
+.co-pay-option.is-selected .co-pay-badge {
+  background: #E9F0E2;
+  border-color: #D5E2C8;
+  color: #344928;
+}
+.co-pay-note {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #E5EAE0;
+  font-size: 12px;
+  color: #4B5563;
+}
+.co-pay-option.is-selected .co-pay-note {
+  display: flex;
+}
+
+/* Billing Radios */
+.co-billing-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.co-simple-radio {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #161B15;
+  cursor: pointer;
+}
+.co-simple-radio input[type="radio"] {
+  accent-color: #344928;
+  width: 15px;
+  height: 15px;
+}
+.co-diff-billing-form {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #E5EAE0;
+}
+
+/* Right Column: Order Summary */
+.co-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 24px;
+}
+.co-summary-card {
+  background: #FFFFFF;
+  border: 1px solid #E5EAE0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(22, 27, 21, 0.04);
+}
+.co-summary-head {
+  background: #24381E;
+  color: #FFFFFF;
+  padding: 16px 20px;
+}
+.co-summary-head h2 {
+  margin: 0 0 2px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.co-summary-head span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.co-summary-body {
+  padding: 18px 20px;
+}
+.co-summary-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.co-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.co-summary-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  border: 1px solid #E5EAE0;
+  background: #F9FBF7;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.co-summary-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.co-thumb-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #E5EAE0;
+}
+.co-summary-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.co-summary-item-info strong {
+  font-size: 13px;
+  color: #161B15;
+  line-height: 1.3;
+}
+.co-summary-item-info span {
+  font-size: 11.5px;
+  color: #6B7280;
+}
+.co-summary-item-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #161B15;
+}
+.co-summary-divider {
+  height: 1px;
+  background: #E5EAE0;
+  margin: 16px 0;
+}
+.co-summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.co-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #4B5563;
+}
+.co-summary-row strong {
+  color: #161B15;
+  font-weight: 600;
+}
+.co-text-green {
+  color: #2B6B2E !important;
+  font-weight: 700 !important;
+}
+.co-total-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #F9FBF7;
+  border: 1px solid #E5EAE0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 16px;
+}
+.co-total-box strong {
+  display: block;
+  font-size: 14px;
+  color: #161B15;
+}
+.co-total-box span {
+  font-size: 11px;
+  color: #6B7280;
+}
+.co-total-amt {
+  font-size: 24px !important;
+  font-weight: 800;
+  color: #161B15;
+}
+.co-saved-pill {
+  margin-top: 12px;
+  background: #E9F0E2;
+  color: #344928;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+.co-primary-btn {
+  margin-top: 14px;
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: 10px;
+  background: #344928;
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s, transform 0.1s;
+}
+.co-primary-btn:hover {
+  background: #283A1F;
+}
+.co-primary-btn:active {
+  transform: scale(0.99);
+}
+.co-secure-foot {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #6B7280;
+}
+
+/* Side Info Cards */
+.co-side-card {
+  background: #FFFFFF;
+  border: 1px solid #E5EAE0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.co-side-link-card:hover {
+  border-color: #344928;
+}
+.co-side-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #161B15;
+  margin-bottom: 6px;
+}
+.co-side-card p {
+  margin: 0;
+  font-size: 12px;
+  color: #6B7280;
+}
+.co-progress-track {
+  width: 100%;
+  height: 5px;
+  background: #E5EAE0;
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.co-progress-fill {
+  height: 100%;
+  background: #344928;
+  border-radius: 99px;
+}
+
+/* Empty Cart */
+.co-empty-box {
+  background: #FFFFFF;
+  border: 1px solid #E5EAE0;
+  border-radius: 14px;
+  padding: 48px 24px;
+  text-align: center;
+  max-width: 520px;
+  margin: 40px auto;
+}
+.co-empty-box h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+.co-empty-box p {
+  margin: 0 0 20px;
+  color: #6B7280;
+}
+
+/* ==================== MOBILE STYLES (<= 768px) ==================== */
+@media (max-width: 960px) {
+  .co-grid {
     grid-template-columns: 1fr;
   }
-  .form-grid-2 {
-    grid-template-columns: 1fr;
-  }
-  .form-group.full-width {
-    grid-column: span 1;
+  .co-right-col {
+    position: static;
   }
 }
 
 @media (max-width: 768px) {
-  .checkout-page {
-    padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px)) !important;
+  .ayova-co-wrapper {
+    padding: 0 0 92px;
+    background: #F7F9F4;
   }
-  .checkout-mobile-sticky-bar {
+  .co-container {
+    padding: 0 14px;
+  }
+  .co-mobile-header {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E5EAE0;
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .co-mobile-back-btn {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .co-mobile-header-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #161B15;
+  }
+  .co-mobile-cart-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: #161B15;
+    text-decoration: none;
+    padding: 4px;
+  }
+  .co-mobile-cart-badge {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 99px;
+    background: #344928;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+  .co-breadcrumb,
+  .co-header-row {
+    display: none;
+  }
+  .co-mobile-section-heading {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    color: #161B15;
+    margin: 16px 0 12px;
+  }
+  .co-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+  .co-form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  /* Keep First/Last Name & PIN/City side-by-side on mobile like Figma */
+  #co-view-delivery .co-card:nth-child(2) .co-form-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .co-review-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .co-mobile-sticky-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    width: 100%;
-    z-index: 998;
-    background: rgba(23, 62, 52, 0.98);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 8px 16px;
-    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    box-sizing: border-box;
+    background: #FFFFFF;
+    border-top: 1px solid #E5EAE0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    z-index: 60;
   }
-  .checkout-sticky-price {
+  .co-mobile-sticky-left {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
   }
-  .sticky-price-label {
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.7);
-    letter-spacing: 0.04em;
-    font-weight: 600;
-    line-height: 1.2;
-    text-transform: uppercase;
+  .co-mobile-sticky-left span {
+    font-size: 11px;
+    color: #6B7280;
   }
-  .sticky-price-val {
-    font-size: 15px;
+  .co-mobile-sticky-left strong {
+    font-size: 17px;
+    font-weight: 800;
+    color: #161B15;
+  }
+  .co-mobile-sticky-btn {
+    background: #344928;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 12.5px;
     font-weight: 700;
-    color: #ffffff;
-    line-height: 1.2;
-  }
-  .btn-pay-sticky {
-    width: auto !important;
-    height: 36px !important;
-    padding: 6px 18px !important;
-    border-radius: 20px !important;
-    font-size: 12.5px !important;
-    font-weight: 700 !important;
-    background: var(--color-terracotta, #D96C3F) !important;
-    color: #ffffff !important;
-    border: none !important;
-    box-shadow: 0 2px 8px rgba(217, 108, 63, 0.35) !important;
-    white-space: nowrap !important;
-    text-decoration: none !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-  }
-  .btn-pay-sticky:active {
-    transform: scale(0.98);
+    cursor: pointer;
+    white-space: nowrap;
   }
 }
 </style>
+
+<script>
+(function() {
+  var root = document.getElementById('ayova-checkout-root');
+  if (!root) return;
+
+  var currentStep = 'delivery';
+  var subtotalCents = parseInt(root.getAttribute('data-subtotal-cents') || '0', 10);
+  var productSavingsCents = parseInt(root.getAttribute('data-savings-cents') || '0', 10);
+  var couponDiscountCents = 0;
+
+  function formatInr(cents) {
+    var rupees = Math.round(cents / 100);
+    return '₹' + rupees.toLocaleString('en-IN');
+  }
+
+  // Hydrate coupon applied on Cart page if present
+  try {
+    var rawCoupon = sessionStorage.getItem('ayova_coupon_data');
+    if (rawCoupon) {
+      var parsed = JSON.parse(rawCoupon);
+      if (parsed && parsed.discountCents > 0) {
+        couponDiscountCents = Math.min(parsed.discountCents, subtotalCents);
+      }
+    }
+  } catch (e) {}
+
+  function refreshTotals() {
+    var finalCents = Math.max(0, subtotalCents - couponDiscountCents);
+    var totalSavings = productSavingsCents + couponDiscountCents;
+
+    var couponEl = document.getElementById('co-coupon-val');
+    var finalEl = document.getElementById('co-final-total-val');
+    var mobileFinalEl = document.getElementById('co-mobile-total-val');
+    var savedPill = document.getElementById('co-saved-pill');
+    var savedAmt = document.getElementById('co-saved-amt');
+
+    if (couponEl) couponEl.textContent = couponDiscountCents > 0 ? '− ' + formatInr(couponDiscountCents) : '₹0';
+    if (finalEl) finalEl.textContent = formatInr(finalCents);
+    if (mobileFinalEl) mobileFinalEl.textContent = formatInr(finalCents);
+    if (savedPill && savedAmt) {
+      if (totalSavings > 0) {
+        savedPill.style.display = 'block';
+        savedAmt.textContent = Math.round(totalSavings / 100).toLocaleString('en-IN');
+      } else {
+        savedPill.style.display = 'none';
+      }
+    }
+    return finalCents;
+  }
+
+  var finalPayableCents = refreshTotals();
+
+  function setError(id, msg) {
+    var input = document.getElementById(id);
+    var err = document.getElementById('err-' + id);
+    if (input) {
+      if (id === 'co-phone' && input.parentElement) {
+        input.parentElement.classList.toggle('has-error', !!msg);
+      } else {
+        input.classList.toggle('has-error', !!msg);
+      }
+    }
+    if (err) {
+      err.textContent = msg || '';
+      err.classList.toggle('visible', !!msg);
+    }
+  }
+
+  function validateDelivery() {
+    var valid = true;
+    var email = document.getElementById('co-email').value.trim();
+    var phone = document.getElementById('co-phone').value.replace(/\D/g, '');
+    var fname = document.getElementById('co-fname').value.trim();
+    var lname = document.getElementById('co-lname').value.trim();
+    var addr1 = document.getElementById('co-addr1').value.trim();
+    var pin = document.getElementById('co-pin').value.replace(/\D/g, '');
+    var city = document.getElementById('co-city').value.trim();
+    var state = document.getElementById('co-state').value.trim();
+
+    setError('co-email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Please enter a valid email address.' : '');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) valid = false;
+
+    setError('co-phone', phone.length !== 10 ? 'Enter a valid 10-digit mobile number.' : '');
+    if (phone.length !== 10) valid = false;
+
+    setError('co-fname', !fname ? 'First name is required.' : '');
+    if (!fname) valid = false;
+
+    setError('co-lname', !lname ? 'Last name is required.' : '');
+    if (!lname) valid = false;
+
+    setError('co-addr1', !addr1 ? 'Address line 1 is required.' : '');
+    if (!addr1) valid = false;
+
+    setError('co-pin', pin.length !== 6 ? 'Enter a valid 6-digit PIN code.' : '');
+    if (pin.length !== 6) valid = false;
+
+    setError('co-city', !city ? 'City is required.' : '');
+    if (!city) valid = false;
+
+    setError('co-state', !state ? 'Please select your state.' : '');
+    if (!state) valid = false;
+
+    return valid;
+  }
+
+  function updateReviewSummary() {
+    var fname = document.getElementById('co-fname').value.trim();
+    var lname = document.getElementById('co-lname').value.trim();
+    var email = document.getElementById('co-email').value.trim();
+    var phone = document.getElementById('co-phone').value.trim();
+    var addr1 = document.getElementById('co-addr1').value.trim();
+    var addr2 = document.getElementById('co-addr2').value.trim();
+    var city = document.getElementById('co-city').value.trim();
+    var state = document.getElementById('co-state').value.trim();
+    var pin = document.getElementById('co-pin').value.trim();
+
+    var parts = [
+      (fname + ' ' + lname).trim(),
+      [addr1, addr2].filter(Boolean).join(', '),
+      [city, state, pin].filter(Boolean).join(', '),
+      [email, phone ? '+91 ' + phone : ''].filter(Boolean).join(' · ')
+    ].filter(Boolean);
+
+    var summaryEl = document.getElementById('co-review-summary-text');
+    if (summaryEl) {
+      summaryEl.textContent = parts.length ? parts.join(' — ') : 'Details entered in the previous step will appear here.';
+    }
+  }
+
+  function switchStep(step) {
+    currentStep = step;
+    var deliveryView = document.getElementById('co-view-delivery');
+    var paymentView = document.getElementById('co-view-payment');
+    var btnDelivery = document.getElementById('co-step-btn-delivery');
+    var badgeDelivery = document.getElementById('co-step-badge-delivery');
+    var btnPayment = document.getElementById('co-step-btn-payment');
+
+    var pageTitle = document.getElementById('co-page-title');
+    var pageSub = document.getElementById('co-page-subtitle');
+    var mobileHeading = document.getElementById('co-mobile-section-heading');
+    var bcCheckout = document.getElementById('co-bc-checkout');
+    var bcSep = document.getElementById('co-bc-payment-sep');
+    var bcPay = document.getElementById('co-bc-payment');
+    var primaryCta = document.getElementById('co-primary-cta');
+    var mobileCta = document.getElementById('co-mobile-cta');
+
+    if (step === 'payment') {
+      updateReviewSummary();
+      deliveryView.classList.remove('is-active');
+      paymentView.classList.add('is-active');
+
+      btnDelivery.classList.remove('is-active');
+      btnDelivery.classList.add('is-done');
+      badgeDelivery.textContent = '✓';
+      btnPayment.classList.add('is-active');
+
+      pageTitle.textContent = 'Payment';
+      pageSub.textContent = 'Review your order and choose a payment method.';
+      if (mobileHeading) mobileHeading.textContent = 'Payment';
+      bcCheckout.classList.remove('co-bc-current');
+      bcSep.style.display = 'inline';
+      bcPay.style.display = 'inline';
+
+      var payLabel = 'PAY ' + formatInr(finalPayableCents) + ' →';
+      if (primaryCta) primaryCta.textContent = payLabel;
+      if (mobileCta) mobileCta.textContent = payLabel;
+    } else {
+      paymentView.classList.remove('is-active');
+      deliveryView.classList.add('is-active');
+
+      btnDelivery.classList.remove('is-done');
+      btnDelivery.classList.add('is-active');
+      badgeDelivery.textContent = '2';
+      btnPayment.classList.remove('is-active');
+
+      pageTitle.textContent = 'Checkout';
+      pageSub.textContent = 'Complete your delivery details to continue to payment.';
+      if (mobileHeading) mobileHeading.textContent = 'Delivery details';
+      bcCheckout.classList.add('co-bc-current');
+      bcSep.style.display = 'none';
+      bcPay.style.display = 'none';
+
+      if (primaryCta) primaryCta.textContent = 'CONTINUE TO PAYMENT →';
+      if (mobileCta) mobileCta.textContent = 'CONTINUE TO PAYMENT →';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handlePrimaryAction() {
+    if (currentStep === 'delivery') {
+      if (validateDelivery()) {
+        switchStep('payment');
+      } else {
+        var firstErr = root.querySelector('.has-error');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    // Step 3: Save delivery/payment attributes to cart and proceed to Shopify checkout
+    var selectedPay = root.querySelector('input[name="co_payment_method"]:checked');
+    var payMethod = selectedPay ? selectedPay.value.toUpperCase() : 'UPI';
+    var attrs = {
+      'Checkout Email': document.getElementById('co-email').value.trim(),
+      'Checkout Phone': '+91 ' + document.getElementById('co-phone').value.trim(),
+      'Delivery Name': (document.getElementById('co-fname').value.trim() + ' ' + document.getElementById('co-lname').value.trim()).trim(),
+      'Delivery Address': [document.getElementById('co-addr1').value.trim(), document.getElementById('co-addr2').value.trim()].filter(Boolean).join(', '),
+      'Delivery City': document.getElementById('co-city').value.trim(),
+      'Delivery State': document.getElementById('co-state').value.trim(),
+      'Delivery PIN': document.getElementById('co-pin').value.trim(),
+      'Preferred Payment': payMethod
+    };
+
+    var ctaBtn = document.getElementById('co-primary-cta');
+    if (ctaBtn) {
+      ctaBtn.disabled = true;
+      ctaBtn.textContent = 'REDIRECTING TO SECURE PAYMENT...';
+    }
+
+    fetch('/cart/update.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ attributes: attrs })
+    }).finally(function() {
+      var params = new URLSearchParams(window.location.search);
+      var discount = params.get('discount');
+      window.location.href = discount ? '/checkout?discount=' + encodeURIComponent(discount) : '/checkout';
+    });
+  }
+
+  // Event bindings
+  var primaryCta = document.getElementById('co-primary-cta');
+  var mobileCta = document.getElementById('co-mobile-cta');
+  if (primaryCta) primaryCta.addEventListener('click', handlePrimaryAction);
+  if (mobileCta) mobileCta.addEventListener('click', handlePrimaryAction);
+
+  var btnDelivery = document.getElementById('co-step-btn-delivery');
+  var btnPayment = document.getElementById('co-step-btn-payment');
+  var btnEdit = document.getElementById('co-btn-edit-details');
+  var mobileBack = document.getElementById('co-mobile-back');
+
+  if (btnDelivery) btnDelivery.addEventListener('click', function() { switchStep('delivery'); });
+  if (btnEdit) btnEdit.addEventListener('click', function() { switchStep('delivery'); });
+  if (btnPayment) {
+    btnPayment.addEventListener('click', function() {
+      if (currentStep === 'delivery' && validateDelivery()) switchStep('payment');
+    });
+  }
+  if (mobileBack) {
+    mobileBack.addEventListener('click', function() {
+      if (currentStep === 'payment') switchStep('delivery');
+      else window.location.href = '{{ routes.cart_url }}';
+    });
+  }
+
+  // Payment option selection
+  root.querySelectorAll('.co-pay-option input[type="radio"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+      root.querySelectorAll('.co-pay-option').forEach(function(card) {
+        card.classList.remove('is-selected');
+      });
+      var parent = radio.closest('.co-pay-option');
+      if (parent) parent.classList.add('is-selected');
+    });
+  });
+
+  // Billing address toggle
+  root.querySelectorAll('input[name="co_billing_type"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+      var diffForm = document.getElementById('co-diff-billing-form');
+      if (diffForm) diffForm.style.display = radio.value === 'different' ? 'block' : 'none';
+    });
+  });
+})();
+</script>
 
 {% schema %}
 {

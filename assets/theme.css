@@ -7,12 +7,12 @@
 /* ── Design Tokens (Figma-Exact) ──────────────────────────────────────────── */
 :root {
     /* Brand Colors — Figma Palette */
-    --color-forest-primary: #173E34;
-    --color-forest-mid: #285044;
-    --color-forest-accent: #2F5D50;
-    --color-forest-deep: #14332B;
-    --color-forest-dark: #12251E;
-    --color-forest-text: #203225;
+    --color-forest-primary: #344928;
+    --color-forest-mid: #435D34;
+    --color-forest-accent: #4D6A3C;
+    --color-forest-deep: #283A1F;
+    --color-forest-dark: #24381E;
+    --color-forest-text: #1F2D18;
 
     --color-terracotta: #D96C3F;
     --color-terracotta-dark: #B84724;
@@ -54,9 +54,9 @@
     --color-footer-label: #A6B5AD;
     --color-footer-value: #F9F4E8;
     --color-footer-trust-text: #B0C9B0;
-    --color-footer-divider: #405C4D;
-    --color-footer-icon-bg: #214033;
-    --color-footer-trust-border: #2E4A3C;
+    --color-footer-divider: #4D6A3C;
+    --color-footer-icon-bg: #344928;
+    --color-footer-trust-border: #435D34;
 
     /* Accent Colors */
     --color-gold-star: #D19138;
@@ -546,7 +546,7 @@ h6 {
 }
 
 .ayova-carousel-dot.active {
-    background: #173E34;
+    background: var(--color-forest-primary, #344928);
     width: 26px;
     border-radius: 10px;
 }
@@ -1824,7 +1824,7 @@ h6 {
 }
 
 .card-badge--ribbon.card-badge--theme-brand_green {
-    background: linear-gradient(135deg, #0E2E25 0%, #173E34 60%, #245749 100%) !important;
+    background: linear-gradient(135deg, #24381E 0%, #344928 60%, #4D6A3C 100%) !important;
     box-shadow: 0 3px 10px rgba(23, 62, 52, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
     border-color: rgba(255, 230, 160, 0.35) !important;
 }

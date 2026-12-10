@@ -31,10 +31,10 @@
     background: #FFFFFF;
     display: flex;
     flex-direction: column;
-    box-shadow: -12px 0 36px rgba(15, 28, 23, 0.18);
+    box-shadow: -12px 0 36px rgba(22, 27, 21, 0.18);
     transform: translateX(100%);
     transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-    font-family: var(--font-body, 'Montserrat', sans-serif);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   }
   .ayova-cd-panel.is-open {
     transform: translateX(0);
@@ -45,22 +45,22 @@
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
-    border-bottom: 1px solid #E8ECE9;
-    background: #FFFCF9;
+    border-bottom: 1px solid #DCE1D5;
+    background: #FFFFFF;
   }
   .ayova-cd-title {
     display: flex;
     align-items: center;
     gap: 10px;
     margin: 0;
-    font-family: var(--font-heading, 'Montserrat', sans-serif);
-    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
     font-weight: 700;
-    color: #173E34;
+    color: #161B15;
   }
   .ayova-cd-count-pill {
-    background: #EAF5EC;
-    color: #173E34;
+    background: #E8EEDB;
+    color: #344928;
     font-size: 12px;
     font-weight: 700;
     padding: 2px 9px;
@@ -70,9 +70,9 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 1px solid #DCE3DE;
-    background: #FFFFFF;
-    color: #1F2924;
+    border: 1px solid #DCE1D5;
+    background: #F8FAF5;
+    color: #161B15;
     font-size: 20px;
     line-height: 1;
     display: inline-flex;
@@ -82,19 +82,19 @@
     transition: background 0.2s ease, color 0.2s ease;
   }
   .ayova-cd-close:hover {
-    background: #173E34;
+    background: #344928;
     color: #FFFFFF;
-    border-color: #173E34;
+    border-color: #344928;
   }
 
   .ayova-cd-trust-strip {
-    background: #EAF5EC;
-    color: #173E34;
+    background: #344928;
+    color: #FFFFFF;
     font-size: 12px;
     font-weight: 600;
     text-align: center;
-    padding: 8px 14px;
-    border-bottom: 1px solid #D7E9DB;
+    padding: 10px 14px;
+    border-bottom: 1px solid #283A1E;
   }
 
   .ayova-cd-body {
@@ -118,7 +118,7 @@
     margin: 0 auto 14px;
     border-radius: 50%;
     background: #F1F6F3;
-    color: #173E34;
+    color: var(--color-forest-primary, #344928);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -127,7 +127,7 @@
     margin: 0 0 6px;
     font-size: 16px;
     font-weight: 700;
-    color: #173E34;
+    color: var(--color-forest-primary, #344928);
   }
   .ayova-cd-empty p {
     margin: 0 0 18px;
@@ -138,7 +138,7 @@
     align-items: center;
     justify-content: center;
     padding: 11px 22px;
-    background: #173E34;
+    background: var(--color-forest-primary, #344928);
     color: #FFFFFF;
     border-radius: 10px;
     font-size: 13px;
@@ -225,7 +225,7 @@
     height: 26px;
     border: none;
     background: transparent;
-    color: #173E34;
+    color: var(--color-forest-primary, #344928);
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
@@ -246,7 +246,7 @@
   .ayova-cd-item-price {
     font-size: 14px;
     font-weight: 700;
-    color: #173E34;
+    color: var(--color-forest-primary, #344928);
   }
 
   .ayova-cd-footer {
@@ -276,14 +276,14 @@
   }
   .ayova-cd-coupon-input:focus {
     outline: none;
-    border-color: #173E34;
+    border-color: var(--color-forest-primary, #344928);
   }
   .ayova-cd-coupon-btn {
     height: 38px;
     padding: 0 16px;
     border: none;
-    border-radius: 9px;
-    background: #285044;
+    border-radius: 8px;
+    background: #344928;
     color: #FFFFFF;
     font-size: 12.5px;
     font-weight: 700;
@@ -291,7 +291,7 @@
     letter-spacing: 0.03em;
   }
   .ayova-cd-coupon-btn:hover {
-    background: #173E34;
+    background: #283A1E;
   }
   .ayova-cd-coupon-msg {
     display: none;
@@ -304,8 +304,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #EAF5EC;
-    color: #173E34;
+    background: #E8EEDB;
+    color: #344928;
   }
   .ayova-cd-coupon-msg.is-error {
     display: block;
@@ -318,7 +318,7 @@
     flex-direction: column;
     gap: 5px;
     font-size: 13px;
-    color: #49564F;
+    color: #62695F;
   }
   .ayova-cd-sum-row {
     display: flex;
@@ -328,9 +328,9 @@
   .ayova-cd-sum-row.is-total {
     font-size: 16px;
     font-weight: 700;
-    color: #173E34;
+    color: #161B15;
     padding-top: 6px;
-    border-top: 1px dashed #DCE4DF;
+    border-top: 1px dashed #DCE1D5;
     margin-top: 2px;
   }
 
@@ -338,19 +338,19 @@
     width: 100%;
     height: 50px;
     border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #173E34 0%, #24594B 100%);
+    border-radius: 10px;
+    background: #344928;
     color: #FFFFFF;
-    font-family: var(--font-heading, 'Montserrat', sans-serif);
-    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(23, 62, 52, 0.24);
+    box-shadow: 0 6px 18px rgba(52, 73, 40, 0.22);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     text-decoration: none;
   }
@@ -370,7 +370,7 @@
     color: #5C6B63;
   }
   .ayova-cd-view-cart {
-    color: #173E34;
+    color: var(--color-forest-primary, #344928);
     font-weight: 600;
     text-decoration: underline;
   }
@@ -484,14 +484,31 @@
   var customerOrdersCount = {% if customer %}{{ customer.orders_count | default: 0 }}{% else %}null{% endif %};
 
   var drawerCoupons = {
-    'AYOVA10': { val: 5 },
-    'AYOVA5': { val: 5 },
-    'MEGA30': { val: 10 },
-    'BLACKFRIDAY': { val: 10 },
-    'SAVE10': { val: 10 },
-    'WELCOME10': { val: 10 },
-    'SECOND25': { val: 25, minOrders: 1 }
+    'AYOVA10': { type: 'percent', val: 5 },
+    'AYOVA5': { type: 'percent', val: 5 },
+    'MEGA30': { type: 'percent', val: 10 },
+    'BLACKFRIDAY': { type: 'percent', val: 10 },
+    'SAVE10': { type: 'percent', val: 10 },
+    'WELCOME10': { type: 'percent', val: 10 },
+    'SECOND25': { type: 'percent', val: 25, minOrders: 1 },
+    'BULK10': { type: 'percent', val: 20, minQty: 10 }
   };
+
+  (function syncDynamicCouponsFromCart() {
+    fetch('/cart?section_id=main-cart')
+      .then(function(r) { return r.text(); })
+      .then(function(html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var el = doc.getElementById('ayova-coupons-json');
+        if (el && el.textContent) {
+          var parsed = JSON.parse(el.textContent);
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+            drawerCoupons = parsed;
+          }
+        }
+      })
+      .catch(function() {});
+  })();
 
   var activeCouponCode = '';
   var lastCart = null;
@@ -517,9 +534,15 @@
     var discPaise = 0;
 
     if (activeCouponCode && drawerCoupons[activeCouponCode]) {
-      discPaise = Math.round((subPaise * drawerCoupons[activeCouponCode].val) / 100);
+      var cRule = drawerCoupons[activeCouponCode];
+      if (cRule.type === 'fixed') {
+        discPaise = Math.min(subPaise, Math.round((cRule.val || 0) * 100));
+        discountLabel.textContent = 'Coupon (' + activeCouponCode + ' - ₹' + cRule.val + ')';
+      } else {
+        discPaise = Math.round((subPaise * (cRule.val || 0)) / 100);
+        discountLabel.textContent = 'Coupon (' + activeCouponCode + ' - ' + cRule.val + '%)';
+      }
       discountRow.style.display = 'flex';
-      discountLabel.textContent = 'Coupon (' + activeCouponCode + ' - ' + drawerCoupons[activeCouponCode].val + '%)';
       discountVal.textContent = '-' + formatInr(discPaise);
     } else {
       discountRow.style.display = 'none';
@@ -676,6 +699,18 @@
       return;
     }
 
+    if (rule.minQty && lastCart && (lastCart.item_count || 0) < rule.minQty) {
+      couponMsg.classList.add('is-error');
+      couponMsg.textContent = 'Minimum ' + rule.minQty + ' items required to use coupon "' + code + '".';
+      return;
+    }
+
+    if (rule.min && lastCart && ((lastCart.total_price || 0) / 100) < rule.min) {
+      couponMsg.classList.add('is-error');
+      couponMsg.textContent = 'Minimum order amount for coupon "' + code + '" is ₹' + rule.min + '.';
+      return;
+    }
+
     activeCouponCode = code;
     couponInput.value = code;
     couponMsg.classList.add('is-success');
@@ -706,9 +741,9 @@
     payBtn.disabled = true;
     payText.textContent = 'Redirecting...';
     if (activeCouponCode) {
-      window.location.href = '/checkout?discount=' + encodeURIComponent(activeCouponCode);
+      window.location.href = '/pages/checkout?discount=' + encodeURIComponent(activeCouponCode);
     } else {
-      window.location.href = '/checkout';
+      window.location.href = '/pages/checkout';
     }
   });
 

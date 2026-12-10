@@ -183,6 +183,103 @@
   </div>
 </footer>
 
+<style>
+  /* === AYOVA Figma Footer Overrides === */
+  #shopify-section-{{ section.id }} .ayova-footer {
+    background: #191C19 !important;
+    color: #FFFFFF !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding-top: 32px !important;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer .footer-top {
+    padding-bottom: 12px !important;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer .marketplace-logos {
+    margin-bottom: 8px !important;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer .footer-main {
+    background: #191C19 !important;
+    padding: 24px 72px 32px !important;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer .footer-main > div,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-grid {
+    max-width: 1296px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer .footer-logo,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-brand-logo {
+    background: transparent !important;
+    border-radius: 0;
+    padding: 0;
+    width: auto;
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer .footer-logo img,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-brand-logo img {
+    max-width: 100%;
+    height: auto !important;
+    object-fit: contain;
+    display: block;
+    image-rendering: auto;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer h2,
+  #shopify-section-{{ section.id }} .ayova-footer h3,
+  #shopify-section-{{ section.id }} .ayova-footer h4,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-heading,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-col-title {
+    color: #FFFFFF !important;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer p,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-desc {
+    color: #E5E8E4;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer a,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-link {
+    color: #FFFFFF !important;
+    font-size: 15px;
+    opacity: 0.9;
+    transition: opacity 0.15s ease;
+    text-decoration: none;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer a:hover,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-link:hover {
+    opacity: 1;
+    text-decoration: underline;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer .footer-bottom {
+    background: #191C19 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    padding: 20px 72px 28px !important;
+    max-width: 1440px;
+    margin: 0 auto;
+    color: #C1C6C0 !important;
+    font-size: 14px;
+  }
+  #shopify-section-{{ section.id }} .ayova-footer .footer-copyright,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-proudly,
+  #shopify-section-{{ section.id }} .ayova-footer .footer-legal-links a {
+    color: #C1C6C0 !important;
+    font-size: 14px !important;
+  }
+  @media (max-width: 768px) {
+    #shopify-section-{{ section.id }} .ayova-footer .footer-main {
+      padding: 24px 16px !important;
+    }
+    #shopify-section-{{ section.id }} .ayova-footer .footer-bottom {
+      padding: 18px 16px 24px !important;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+  }
+</style>
+
 {% schema %}
 {
   "name": "Footer",

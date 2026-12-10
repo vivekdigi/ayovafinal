@@ -1,0 +1,2 @@
+[environments.dev]
+store = "hf16d3-0c.myshopify.com"

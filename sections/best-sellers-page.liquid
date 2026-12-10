@@ -1,0 +1,605 @@
+{% comment %}
+  AYOVA — Best Sellers / Shop All Page Section (Figma #198:526)
+  Supports both Collection template (collection.best-sellers.json) and Page template (page.best-sellers.json).
+{% endcomment %}
+
+{%- liquid
+  assign active_collection = collection
+  if active_collection == blank and section.settings.collection != blank
+    assign active_collection = section.settings.collection
+  endif
+  if active_collection == blank
+    assign active_collection = collections['best-sellers']
+  endif
+  if active_collection == blank
+    assign active_collection = collections['bestsellers']
+  endif
+  if active_collection == blank
+    assign active_collection = collections['all']
+  endif
+
+  assign page_heading = section.settings.heading
+  if page_heading == blank and active_collection != blank
+    assign page_heading = active_collection.title
+  endif
+  if page_heading == blank
+    assign page_heading = 'Find your everyday essentials'
+  endif
+
+  assign page_subheading = section.settings.subheading
+  if page_subheading == blank and active_collection != blank and active_collection.description != blank
+    assign page_subheading = active_collection.description | strip_html | truncate: 120
+  endif
+  if page_subheading == blank
+    assign page_subheading = 'Shop the full range of AYOVA products.'
+  endif
+
+  assign products_limit = section.settings.products_limit | default: 16
+-%}
+
+<section class="ayova-bs-page" id="ayova-bs-{{ section.id }}">
+  {% if section.settings.show_promise_strip %}
+    <div class="ayova-bs-promise">
+      <div class="ayova-bs-container">
+        <div class="ayova-bs-promise-head">
+          {% if section.settings.promise_eyebrow != blank %}
+            <span class="ayova-bs-eyebrow">{{ section.settings.promise_eyebrow }}</span>
+          {% endif %}
+          {% if section.settings.promise_title != blank %}
+            <h2 class="ayova-bs-promise-title">{{ section.settings.promise_title }}</h2>
+          {% endif %}
+        </div>
+
+        <div class="ayova-bs-trust-grid">
+          {% for block in section.blocks %}
+            {% if block.type == 'trust_card' %}
+              <div class="ayova-bs-trust-card" {{ block.shopify_attributes }}>
+                <div class="ayova-bs-trust-icon" aria-hidden="true">
+                  {% case block.settings.icon %}
+                    {% when 'shield' %}
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    {% when 'lock' %}
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    {% when 'truck' %}
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    {% else %}
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                  {% endcase %}
+                </div>
+                <h3 class="ayova-bs-trust-title">{{ block.settings.title }}</h3>
+                <p class="ayova-bs-trust-desc">{{ block.settings.description }}</p>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="ayova-bs-catalog">
+    <div class="ayova-bs-container">
+      <div class="ayova-bs-header">
+        <div>
+          <h1 class="ayova-bs-title">{{ page_heading }}</h1>
+          <p class="ayova-bs-sub">{{ page_subheading }}</p>
+        </div>
+        {% if active_collection != blank %}
+          <span class="ayova-bs-count">{{ active_collection.products_count }} products</span>
+        {% endif %}
+      </div>
+
+      {% if active_collection != blank and active_collection.products.size > 0 %}
+        <div class="ayova-bs-grid">
+          {% for product in active_collection.products limit: products_limit %}
+            {%- liquid
+              assign current_variant = product.selected_or_first_available_variant
+              assign price = current_variant.price
+              assign compare_price = current_variant.compare_at_price
+              assign discount_pct = 0
+              if compare_price > price and compare_price > 0
+                assign diff = compare_price | minus: price
+                assign discount_pct = diff | times: 100 | divided_by: compare_price
+              endif
+
+              assign pack_label = product.metafields.custom.pack_size.value | default: ''
+              if pack_label == blank
+                assign title_down = product.title | downcase
+                if title_down contains '60 capsules'
+                  assign pack_label = '60 capsules'
+                elsif title_down contains '60 tablets'
+                  assign pack_label = '60 tablets'
+                elsif product.type != blank
+                  assign pack_label = product.type
+                else
+                  assign pack_label = '60 capsules'
+                endif
+              endif
+
+              assign rating_val = product.metafields.reviews.rating.value.rating | default: '4.5'
+            -%}
+
+            <article class="ayova-bs-card">
+              <a href="{{ product.url }}" class="ayova-bs-img-wrap" aria-label="{{ product.title | escape }}">
+                {% if discount_pct > 0 %}
+                  <span class="ayova-bs-badge">{{ discount_pct }}% OFF</span>
+                {% endif %}
+                {% if product.featured_image != blank %}
+                  <img
+                    src="{{ product.featured_image | image_url: width: 600 }}"
+                    srcset="{{ product.featured_image | image_url: width: 350 }} 350w, {{ product.featured_image | image_url: width: 600 }} 600w"
+                    sizes="(max-width: 768px) 46vw, 280px"
+                    alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                    loading="lazy"
+                    width="300"
+                    height="300"
+                  >
+                {% else %}
+                  {{ 'product-1' | placeholder_svg_tag: 'ayova-bs-placeholder' }}
+                {% endif %}
+              </a>
+
+              <div class="ayova-bs-meta">
+                <span class="ayova-bs-pack">{{ pack_label }}</span>
+                <span class="ayova-bs-rating">
+                  <span class="ayova-bs-star" aria-hidden="true">★</span> {{ rating_val | round: 1 }}
+                </span>
+              </div>
+
+              <a href="{{ product.url }}" class="ayova-bs-card-title">{{ product.title }}</a>
+
+              <div class="ayova-bs-price-row">
+                <span class="ayova-bs-price">{{ price | money }}</span>
+                {% if compare_price > price %}
+                  <span class="ayova-bs-mrp">{{ compare_price | money }}</span>
+                {% endif %}
+              </div>
+
+              <form action="/cart/add" method="post" class="ayova-bs-form">
+                <input type="hidden" name="id" value="{{ current_variant.id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button
+                  type="submit"
+                  class="ayova-bs-atc"
+                  {% unless current_variant.available %}disabled{% endunless %}
+                >
+                  {% if current_variant.available %}
+                    {{ section.settings.cta_label | default: 'Add to Cart' }}
+                  {% else %}
+                    Sold Out
+                  {% endif %}
+                </button>
+              </form>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="ayova-bs-empty">
+          <p>No products found in this collection yet. Select a collection in Theme Customizer or add products to your Best Sellers collection.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #ayova-bs-{{ section.id }} {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #FFFFFF;
+    color: #11160F;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-container {
+    max-width: 1296px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Promise Trust Strip */
+  #ayova-bs-{{ section.id }} .ayova-bs-promise {
+    background: #F6F7F2;
+    padding: 40px 0 44px;
+    border-bottom: 1px solid #E2E7DC;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-promise-head {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6B7565;
+    margin-bottom: 6px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-promise-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #11160F;
+    line-height: 1.2;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-trust-card {
+    background: #FFFFFF;
+    border: 1px solid #DCE1D5;
+    border-radius: 14px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 9px;
+    min-height: 164px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-trust-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    background: #ECF1E5;
+    color: #3C4B22;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-trust-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #11160F;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-trust-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #5C6459;
+  }
+
+  /* Catalog Section */
+  #ayova-bs-{{ section.id }} .ayova-bs-catalog {
+    padding: 44px 0 64px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-title {
+    margin: 0 0 6px;
+    font-size: 32px;
+    font-weight: 700;
+    color: #11160F;
+    line-height: 1.2;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-sub {
+    margin: 0;
+    font-size: 15px;
+    color: #5C6459;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-count {
+    font-size: 14px;
+    font-weight: 600;
+    color: #3C4B22;
+    white-space: nowrap;
+  }
+
+  #ayova-bs-{{ section.id }} .ayova-bs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E7DC;
+    border-radius: 20px;
+    box-shadow: 0 4px 16px rgba(31, 46, 26, 0.07);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(31, 46, 26, 0.11);
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-img-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F6F5F0;
+    border-radius: 14px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    padding: 12px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-img-wrap img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #3C4B22;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    z-index: 2;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #6B7565;
+    font-weight: 500;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-rating {
+    color: #11160F;
+    font-weight: 600;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-star {
+    color: #E59819;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-card-title {
+    color: #11160F;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 58px;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-card-title:hover {
+    color: #3C4B22;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: auto;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: #11160F;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-mrp {
+    font-size: 13px;
+    color: #889085;
+    text-decoration: line-through;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-form {
+    margin: 0;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-atc {
+    width: 100%;
+    height: 40px;
+    background: #3C4B22;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-atc:hover:not(:disabled) {
+    background: #2C3818;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-atc:disabled {
+    background: #A9B0A4;
+    cursor: not-allowed;
+  }
+  #ayova-bs-{{ section.id }} .ayova-bs-empty {
+    padding: 48px 24px;
+    text-align: center;
+    background: #F6F7F2;
+    border-radius: 16px;
+    color: #5C6459;
+  }
+
+  @media (max-width: 1024px) {
+    #ayova-bs-{{ section.id }} .ayova-bs-trust-grid,
+    #ayova-bs-{{ section.id }} .ayova-bs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    #ayova-bs-{{ section.id }} .ayova-bs-container {
+      padding: 0 14px;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-promise {
+      padding: 28px 0;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-promise-title {
+      font-size: 22px;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-catalog {
+      padding: 28px 0 44px;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-title {
+      font-size: 24px;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-grid {
+      gap: 12px;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-card {
+      padding: 10px;
+      border-radius: 14px;
+      gap: 8px;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-card-title {
+      font-size: 13px;
+      min-height: 54px;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-price {
+      font-size: 16px;
+    }
+    #ayova-bs-{{ section.id }} .ayova-bs-atc {
+      height: 36px;
+      font-size: 13px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Best Sellers Grid",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Best Sellers Collection (Dynamic)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Page Heading",
+      "default": "Best Sellers"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Page Subheading",
+      "default": "Shop the most loved AYOVA wellness essentials."
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "min": 4,
+      "max": 48,
+      "step": 4,
+      "default": 16,
+      "label": "Products to Show"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button Text",
+      "default": "Add to Cart"
+    },
+    {
+      "type": "header",
+      "content": "Trust / Promise Strip"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_promise_strip",
+      "label": "Show Promise Trust Cards",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "promise_eyebrow",
+      "label": "Promise Eyebrow",
+      "default": "THE AYOVA PROMISE"
+    },
+    {
+      "type": "text",
+      "id": "promise_title",
+      "label": "Promise Heading",
+      "default": "Shop with confidence"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trust_card",
+      "name": "Trust Card",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "shield", "label": "Transparency / Shield" },
+            { "value": "lock", "label": "Secure Checkout" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "support", "label": "Support" }
+          ],
+          "default": "shield"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Product transparency"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description",
+          "default": "Explore ingredients and product-specific quality details."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Best Sellers Grid",
+      "blocks": [
+        {
+          "type": "trust_card",
+          "settings": {
+            "icon": "shield",
+            "title": "Product transparency",
+            "description": "Explore ingredients and product-specific quality details."
+          }
+        },
+        {
+          "type": "trust_card",
+          "settings": {
+            "icon": "lock",
+            "title": "Secure checkout",
+            "description": "Choose your preferred payment method at checkout."
+          }
+        },
+        {
+          "type": "trust_card",
+          "settings": {
+            "icon": "truck",
+            "title": "Delivery information",
+            "description": "Check delivery availability for your PIN code."
+          }
+        },
+        {
+          "type": "trust_card",
+          "settings": {
+            "icon": "support",
+            "title": "Customer support",
+            "description": "Need help? Contact our AYOVA support team."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
