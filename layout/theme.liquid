@@ -443,50 +443,8 @@
       });
     });
 
-    // Global Checkout Guard: Require mobile number before proceeding to checkout anywhere on the store (Cart Page, Drawer, PDP)
-    document.addEventListener('click', function(e) {
-      var target = e.target.closest('button, a, input[type="submit"], [role="button"]');
-      if (!target) return;
-      var isCheckoutAction = false;
-      var name = (target.getAttribute('name') || '').toLowerCase();
-      var href = (target.getAttribute('href') || '').toLowerCase();
-      var txt = (target.textContent || target.value || '').trim().toLowerCase();
-      var cls = (target.className || '').toString().toLowerCase();
-
-      if (name === 'checkout' || href === '/checkout' || href.includes('/checkout') || cls.includes('checkout') || txt.includes('proceed to checkout') || txt === 'checkout') {
-        isCheckoutAction = true;
-      }
-
-      if (isCheckoutAction) {
-        if (typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()) {
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation && e.stopImmediatePropagation();
-          window.triggerAyovaAuthPrompt();
-          return false;
-        }
-      }
-    }, true);
-
-    // Guard Cart Form Submissions (e.g. Enter key or standard form post)
-    document.addEventListener('submit', function(e) {
-      var form = e.target;
-      var action = (form.getAttribute('action') || '').toLowerCase();
-      var isCheckoutSubmit = false;
-      if (action.includes('/checkout')) isCheckoutSubmit = true;
-      if (e.submitter && (e.submitter.name === 'checkout' || (e.submitter.value || '').toLowerCase().includes('checkout'))) {
-        isCheckoutSubmit = true;
-      }
-      if (isCheckoutSubmit) {
-        if (typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()) {
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation && e.stopImmediatePropagation();
-          window.triggerAyovaAuthPrompt();
-          return false;
-        }
-      }
-    }, true);
+    // Checkout remains available to guest customers; account actions can still
+    // open the OTP prompt without blocking the cart's checkout controls.
   })();
   </script>
 

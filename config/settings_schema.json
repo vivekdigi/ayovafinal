@@ -170,49 +170,49 @@
         "type": "text",
         "id": "cd_offer_1_title",
         "label": "Offer 1 Title",
-        "default": "Flat 25% Off"
+        "default": "Flat 5% Off"
       },
       {
         "type": "text",
         "id": "cd_offer_1_code",
         "label": "Offer 1 Code",
-        "default": "AYOVA25"
+        "default": "AYOVA10"
       },
       {
         "type": "number",
         "id": "cd_offer_1_pct",
         "label": "Offer 1 Discount (%)",
-        "default": 25
+        "default": 5
       },
       {
         "type": "text",
         "id": "cd_offer_1_desc",
         "label": "Offer 1 Description",
-        "default": "25% off on eligible orders, subject to offer terms."
+        "default": "5% off on eligible orders; combines with order discounts."
       },
       {
         "type": "text",
         "id": "cd_offer_2_title",
         "label": "Offer 2 Title",
-        "default": "Flat 15% Off"
+        "default": "Flat 10% Off"
       },
       {
         "type": "text",
         "id": "cd_offer_2_code",
         "label": "Offer 2 Code",
-        "default": "AYOVA15"
+        "default": "MEGA30"
       },
       {
         "type": "number",
         "id": "cd_offer_2_pct",
         "label": "Offer 2 Discount (%)",
-        "default": 15
+        "default": 10
       },
       {
         "type": "text",
         "id": "cd_offer_2_desc",
         "label": "Offer 2 Description",
-        "default": "15% off on eligible orders, subject to offer terms."
+        "default": "10% off on eligible orders; does not combine with other discounts."
       },
       {
         "type": "header",

@@ -1403,6 +1403,7 @@
   var subtotalCents = parseInt(root.getAttribute('data-subtotal-cents') || '0', 10);
   var productSavingsCents = parseInt(root.getAttribute('data-savings-cents') || '0', 10);
   var couponDiscountCents = 0;
+  var couponFinalTotalCents = null;
 
   function formatInr(cents) {
     var rupees = Math.round(cents / 100);
@@ -1417,12 +1418,17 @@
       if (parsed && parsed.discountCents > 0) {
         couponDiscountCents = Math.min(parsed.discountCents, subtotalCents);
       }
+      if (parsed && Number.isFinite(Number(parsed.finalTotalCents)) && Number(parsed.finalTotalCents) >= 0) {
+        couponFinalTotalCents = Math.min(Number(parsed.finalTotalCents), subtotalCents);
+      }
     }
   } catch (e) {}
 
   function refreshTotals() {
-    var finalCents = Math.max(0, subtotalCents - couponDiscountCents);
-    var totalSavings = productSavingsCents + couponDiscountCents;
+    var finalCents = couponFinalTotalCents === null
+      ? Math.max(0, subtotalCents - couponDiscountCents)
+      : couponFinalTotalCents;
+    var totalSavings = productSavingsCents + Math.max(couponDiscountCents, subtotalCents - finalCents);
 
     var couponEl = document.getElementById('co-coupon-val');
     var finalEl = document.getElementById('co-final-total-val');
@@ -1621,7 +1627,13 @@
     }).finally(function() {
       var params = new URLSearchParams(window.location.search);
       var discount = params.get('discount');
-      window.location.href = discount ? '/checkout?discount=' + encodeURIComponent(discount) : '/checkout';
+      try {
+        var savedCoupon = JSON.parse(sessionStorage.getItem('ayova_coupon_data') || 'null');
+        if (savedCoupon && savedCoupon.code) discount = savedCoupon.code;
+      } catch (e) {}
+      window.location.href = discount
+        ? '/discount/' + encodeURIComponent(discount) + '?redirect=%2Fcheckout'
+        : '/checkout';
     });
   }
 

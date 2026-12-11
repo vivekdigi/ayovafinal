@@ -164,17 +164,27 @@
                 <button type="button" class="cart-view-offers-link" id="coupon-trigger-header-bar">View Offers ›</button>
               </div>
 
-              <div class="cart-figma-tickets-row">
-                {%- assign ticket_count = 0 -%}
+              <div class="cart-figma-tickets-row" style="flex-wrap: wrap;">
                 {%- for block in section.blocks -%}
-                  {%- if block.type == 'coupon' and block.settings.enabled and ticket_count < 2 -%}
+                  {%- if block.type == 'coupon' and block.settings.enabled -%}
                     {%- assign c_code = block.settings.code | strip | upcase -%}
                     {%- if c_code != blank -%}
-                      {%- assign ticket_count = ticket_count | plus: 1 -%}
                       <div class="cart-figma-ticket" onclick="window.applyCartTicket('{{ c_code }}')">
                         <div class="ticket-info">
                           <strong>{% if block.settings.discount_type == 'fixed' %}Flat ₹{{ block.settings.discount_value }} Off{% else %}Flat {{ block.settings.discount_value }}% Off{% endif %}</strong>
-                          <span>Sample code</span>
+                          <span>
+                            {%- if block.settings.min_orders > 0 -%}
+                              2nd+ order only
+                            {%- elsif block.settings.min_qty > 0 -%}
+                              Min {{ block.settings.min_qty }} items
+                            {%- elsif block.settings.min_amount > 0 -%}
+                              Min ₹{{ block.settings.min_amount }}
+                            {%- elsif block.settings.combines_with_order -%}
+                              Stacks with auto tier
+                            {%- else -%}
+                              All orders
+                            {%- endif -%}
+                          </span>
                           <code>{{ c_code }}</code>
                         </div>
                         <button type="button" class="ticket-copy-strip"><span>Copy</span></button>
@@ -185,7 +195,7 @@
 
                 <div class="cart-figma-offer-hint">
                   <strong>Have an offer code?</strong>
-                  <span>Copy a code and apply it below.</span>
+                  <span>Tap a code or enter below.</span>
                 </div>
               </div>
 
@@ -230,6 +240,10 @@
                 <div class="summary-row">
                   <span>Subtotal</span>
                   <strong id="cart-subtotal-val">₹{{ items_subtotal | money_without_currency | remove: '.00' | strip }}</strong>
+                </div>
+                <div class="summary-row" id="cart-auto-tier-row" style="display:none;">
+                  <span id="cart-auto-tier-label">Auto tier discount</span>
+                  <strong id="cart-auto-tier-val" class="text-green">₹0</strong>
                 </div>
                 <div class="summary-row">
                   <span>Coupon discount</span>
@@ -1178,7 +1192,8 @@
     "val": {{ block.settings.discount_value | default: 0 }},
     "min": {{ block.settings.min_amount | default: 0 }},
     "minQty": {{ block.settings.min_qty | default: 0 }},
-    "minOrders": {{ block.settings.min_orders | default: 0 }}
+    "minOrders": {{ block.settings.min_orders | default: 0 }},
+    "combines": {{ block.settings.combines_with_order | default: false }}
   }
       {%- endif -%}
     {%- endif -%}
@@ -1276,12 +1291,52 @@ document.addEventListener('DOMContentLoaded', function() {
       val: {{ block.settings.discount_value | default: 0 }},
       min: {{ block.settings.min_amount | default: 0 }},
       minQty: {{ block.settings.min_qty | default: 0 }},
-      minOrders: {{ block.settings.min_orders | default: 0 }}
+      minOrders: {{ block.settings.min_orders | default: 0 }},
+      combines: {{ block.settings.combines_with_order | default: false }}
     }
         {%- endif -%}
       {%- endif -%}
     {%- endfor -%}
   };
+
+  var autoTiers = [
+    { min: {{ settings.cd_tier_3_amount | default: 4000 }}, pct: {{ settings.cd_tier_3_pct | default: 7 }}, label: 'Auto {{ settings.cd_tier_3_amount | default: 4000 }} ({{ settings.cd_tier_3_pct | default: 7 }}%)' },
+    { min: {{ settings.cd_tier_2_amount | default: 3000 }}, pct: {{ settings.cd_tier_2_pct | default: 5 }}, label: 'Auto {{ settings.cd_tier_2_amount | default: 3000 }} ({{ settings.cd_tier_2_pct | default: 5 }}%)' },
+    { min: {{ settings.cd_tier_1_amount | default: 2000 }}, pct: {{ settings.cd_tier_1_pct | default: 3 }}, label: 'Auto {{ settings.cd_tier_1_amount | default: 2000 }} ({{ settings.cd_tier_1_pct | default: 3 }}%)' }
+  ];
+
+  function getAutoTierDiscount(total) {
+    for (var i = 0; i < autoTiers.length; i++) {
+      var t = autoTiers[i];
+      if (t.min > 0 && total >= t.min) {
+        var disc = parseFloat(((total * t.pct) / 100).toFixed(2));
+        return { label: t.label, pct: t.pct, discount: disc };
+      }
+    }
+    return null;
+  }
+
+  function getEffectiveBaseTotal() {
+    var tier = getAutoTierDiscount(rawBasePrice);
+    return tier ? parseFloat(Math.max(0, rawBasePrice - tier.discount).toFixed(2)) : rawBasePrice;
+  }
+
+  function updateAutoTierUI(showTier) {
+    var tierRow = document.getElementById('cart-auto-tier-row');
+    var tierLbl = document.getElementById('cart-auto-tier-label');
+    var tierVal = document.getElementById('cart-auto-tier-val');
+    var tier = showTier ? getAutoTierDiscount(rawBasePrice) : null;
+    if (tierRow) {
+      if (tier && tier.discount > 0) {
+        tierRow.style.display = '';
+        if (tierLbl) tierLbl.textContent = tier.label;
+        if (tierVal) tierVal.textContent = '− ' + formatInr(tier.discount);
+      } else {
+        tierRow.style.display = 'none';
+      }
+    }
+    return tier;
+  }
 
   function computeCouponDiscount(code, total) {
     code = (code || '').toUpperCase().trim();
@@ -1299,9 +1354,11 @@ document.addEventListener('DOMContentLoaded', function() {
       if (item.min && item.min > 0 && total < item.min) {
         return { error: 'Minimum order amount for coupon ' + code + ' is ₹' + item.min + '.' };
       }
-      var disc = item.type === 'percent' ? parseFloat(((total * item.val) / 100).toFixed(2)) : item.val;
-      var newTotal = parseFloat(Math.max(0, total - disc).toFixed(2));
-      return { code: code, discount: disc, newTotal: newTotal, pct: item.val };
+      var tier = item.combines ? getAutoTierDiscount(total) : null;
+      var baseAfterTier = tier ? Math.max(0, total - tier.discount) : total;
+      var disc = item.type === 'percent' ? parseFloat(((baseAfterTier * item.val) / 100).toFixed(2)) : Math.min(baseAfterTier, item.val);
+      var newTotal = parseFloat(Math.max(0, baseAfterTier - disc).toFixed(2));
+      return { code: code, discount: disc, newTotal: newTotal, pct: item.val, combines: !!item.combines, tier: tier };
     }
 
     // Invalid coupon code
@@ -1408,6 +1465,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     window.ayovaAppliedDiscount = data;
+    try {
+      sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
+        code: data.code,
+        discountCents: Math.round((data.discount || 0) * 100),
+        finalTotalCents: Math.round((data.newTotal || 0) * 100)
+      }));
+    } catch (e) {}
+    updateAutoTierUI(!!data.combines);
 
     var couponDiscEl = document.getElementById('cart-coupon-discount-val');
     if (couponDiscEl) couponDiscEl.textContent = '− ' + formatInr(data.discount || 0);
@@ -1415,7 +1480,9 @@ document.addEventListener('DOMContentLoaded', function() {
     if (finalTotEl) finalTotEl.textContent = formattedTotal;
 
     // Tell Shopify backend about the discount code dynamically
-    fetch('/discount/' + encodeURIComponent(data.code)).catch(function(){});
+    try {
+      fetch('/discount/' + encodeURIComponent(data.code), { method: 'GET', credentials: 'same-origin', keepalive: true }).catch(function(){});
+    } catch (e) {}
     if (typeof window.triggerAyovaCodSync === 'function') window.triggerAyovaCodSync();
   }
 
@@ -1427,16 +1494,33 @@ document.addEventListener('DOMContentLoaded', function() {
 
     try {
       var data = window.ayovaAppliedDiscount;
-      // If discount is active, use newTotal; if discount is removed, use original cart total (e.g. ₹1,598 or ₹299)
-      var targetTotal = (data && data.newTotal) ? data.newTotal : rawBasePrice;
+      // If discount is active, use newTotal; if discount is removed, use auto-tier adjusted cart total
+      var targetTotal = (data && typeof data.newTotal === 'number') ? data.newTotal : getEffectiveBaseTotal();
 
       var formattedTotal = formatInr(targetTotal);
       var fullPayAmt = formatInr(Math.max(0, targetTotal - 20));
       var codRemainder = formatInr(Math.max(0, targetTotal - 50));
       var codFullAmt = formatInr(targetTotal + 20);
 
-      // Search all elements on page for Penguin COD unique landmarks
-      var all = document.querySelectorAll('*');
+      // Search only inside the Penguin COD modal. Searching the full document
+      // lets the sibling fallbacks below overwrite the cart's main content.
+      var modalRoots = document.querySelectorAll('.cod-modal, [id*="codModal"], [id*="cod-modal"]');
+      if (!modalRoots.length) return;
+      modalRoots.forEach(function(modal) {
+        var totalEl = modal.querySelector('#codHeaderTotal, .cod-popup-header-total');
+        var fullPayEl = modal.querySelector('#codFullAmountValue');
+        var partialCodEl = modal.querySelector('#codPartialCodValue');
+        var codTotalEl = modal.querySelector('#codFullCodValue');
+        if (totalEl) totalEl.textContent = formattedTotal;
+        if (fullPayEl) fullPayEl.textContent = fullPayAmt;
+        if (partialCodEl) partialCodEl.textContent = '+ ' + codRemainder + ' COD';
+        if (codTotalEl) codTotalEl.textContent = codFullAmt + ' COD';
+      });
+      var all = [];
+      modalRoots.forEach(function(modal) {
+        all.push(modal);
+        Array.prototype.push.apply(all, modal.querySelectorAll('*'));
+      });
       for (var i = 0; i < all.length; i++) {
         var el = all[i];
 
@@ -1594,11 +1678,16 @@ document.addEventListener('DOMContentLoaded', function() {
   function removeCoupon() {
     window.ayovaAppliedDiscount = null;
     try {
-      sessionStorage.removeItem('ayova_coupon_data');
+      sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
+        code: '',
+        discountCents: 0,
+        finalTotalCents: Math.round(getEffectiveBaseTotal() * 100)
+      }));
     } catch(e) {}
-    fetch('/discount/CLEAR').catch(function(){});
+    fetch('/discount/CLEAR', { method: 'GET', credentials: 'same-origin', keepalive: true }).catch(function(){});
 
-    var formattedRaw = formatInr(rawBasePrice);
+    updateAutoTierUI(true);
+    var formattedRaw = formatInr(getEffectiveBaseTotal());
 
     // Reset Drawer state
     var drawerPayable = document.getElementById('drawer-payable-total');
@@ -1640,12 +1729,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // Auto-clear coupon on page refresh / load
+  // Restore a coupon through cart reloads so the checkout summary and Shopify
+  // discount session remain aligned. Explicit removal still clears the code.
   window.ayovaAppliedDiscount = null;
-  try {
-    sessionStorage.removeItem('ayova_coupon_data');
-    fetch('/discount/CLEAR').catch(function(){});
-  } catch(e) {}
 
   if (drawerInput) drawerInput.value = '';
   if (drawerApplyBtn) {
@@ -1657,8 +1743,12 @@ document.addEventListener('DOMContentLoaded', function() {
     drawerMsg.style.display = 'none';
     drawerMsg.textContent = '';
   }
+  updateAutoTierUI(true);
+  var effectiveInitTotal = getEffectiveBaseTotal();
   var drawerPayable = document.getElementById('drawer-payable-total');
-  if (drawerPayable) drawerPayable.textContent = formatInr(rawBasePrice);
+  if (drawerPayable) drawerPayable.textContent = formatInr(effectiveInitTotal);
+  var initFinalTotEl = document.getElementById('cart-final-total-val');
+  if (initFinalTotEl) initFinalTotEl.textContent = formatInr(effectiveInitTotal);
 
   if (desktopInput) desktopInput.value = '';
   if (desktopApplyBtn) {
@@ -1674,38 +1764,54 @@ document.addEventListener('DOMContentLoaded', function() {
     desktopSub.textContent = 'Have a promo code?';
   }
 
-  // Hook into checkout button clicks to check auth and sync popup
+  var restoredCouponCode = '';
+  try {
+    var savedCoupon = JSON.parse(sessionStorage.getItem('ayova_coupon_data') || 'null');
+    restoredCouponCode = savedCoupon && savedCoupon.code ? String(savedCoupon.code).toUpperCase() : '';
+  } catch (e) {}
+  if (restoredCouponCode) {
+    var restoredDiscount = computeCouponDiscount(restoredCouponCode, rawBasePrice);
+    if (restoredDiscount && !restoredDiscount.error) {
+      applyDiscountState(restoredDiscount);
+    } else {
+      try { sessionStorage.removeItem('ayova_coupon_data'); } catch (e) {}
+      try {
+        sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
+          code: '',
+          discountCents: 0,
+          finalTotalCents: Math.round(effectiveInitTotal * 100)
+        }));
+      } catch (e) {}
+    }
+  } else {
+    try {
+      sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
+        code: '',
+        discountCents: 0,
+        finalTotalCents: Math.round(effectiveInitTotal * 100)
+      }));
+    } catch (e) {}
+  }
+
+  // Checkout should remain available to guest customers. Keep the COD popup
+  // totals in sync, but do not gate checkout behind the optional OTP modal.
   document.addEventListener('click', function(e) {
     var btn = e.target.closest('button, a, [role="button"], input[type="submit"]');
     if (btn) {
       var t = (btn.textContent || btn.value || '').toLowerCase();
       if (t.includes('checkout') || t.includes('proceed') || btn.name === 'checkout') {
-        if (typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()) {
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation && e.stopImmediatePropagation();
-          window.triggerAyovaAuthPrompt();
-          return false;
-        }
         if (typeof window.triggerAyovaCodSync === 'function') {
           window.triggerAyovaCodSync();
+        }
+        var checkoutCouponCode = window.ayovaAppliedDiscount && window.ayovaAppliedDiscount.code;
+        if (checkoutCouponCode) {
+          fetch('/discount/' + encodeURIComponent(checkoutCouponCode), {
+            method: 'GET', credentials: 'same-origin', keepalive: true
+          }).catch(function(){});
         }
       }
     }
   }, true);
-
-  var cartForm = document.getElementById('cart-form');
-  if (cartForm) {
-    cartForm.addEventListener('submit', function(e) {
-      if (typeof window.shouldPromptAyovaAuth === 'function' && window.shouldPromptAyovaAuth()) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation && e.stopImmediatePropagation();
-        window.triggerAyovaAuthPrompt();
-        return false;
-      }
-    });
-  }
 
   // Cart Quantity Live Update Listener
   document.querySelectorAll('[data-cart-qty-change]').forEach(function(btn) {
@@ -2384,6 +2490,12 @@ window.applyCartTicket = function(code) {
           "id": "min_orders",
           "label": "Minimum Previous Orders (0 = all customers, 1 = repeat only)",
           "default": 0
+        },
+        {
+          "type": "checkbox",
+          "id": "combines_with_order",
+          "label": "Combines with Auto Tier Discounts (Auto 2000/3000/4000)",
+          "default": false
         }
       ]
     }

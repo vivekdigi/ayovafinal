@@ -12,19 +12,8 @@
             "discount_value": 5,
             "min_amount": 0,
             "min_qty": 0,
-            "min_orders": 0
-          }
-        },
-        "coupon_ayova5": {
-          "type": "coupon",
-          "settings": {
-            "enabled": true,
-            "code": "AYOVA5",
-            "discount_type": "percent",
-            "discount_value": 5,
-            "min_amount": 0,
-            "min_qty": 0,
-            "min_orders": 0
+            "min_orders": 0,
+            "combines_with_order": true
           }
         },
         "coupon_mega30": {
@@ -36,7 +25,8 @@
             "discount_value": 10,
             "min_amount": 0,
             "min_qty": 0,
-            "min_orders": 0
+            "min_orders": 0,
+            "combines_with_order": false
           }
         },
         "coupon_second25": {
@@ -48,7 +38,8 @@
             "discount_value": 25,
             "min_amount": 0,
             "min_qty": 0,
-            "min_orders": 1
+            "min_orders": 1,
+            "combines_with_order": false
           }
         },
         "coupon_bulk10": {
@@ -60,13 +51,13 @@
             "discount_value": 20,
             "min_amount": 0,
             "min_qty": 10,
-            "min_orders": 0
+            "min_orders": 0,
+            "combines_with_order": false
           }
         }
       },
       "block_order": [
         "coupon_ayova10",
-        "coupon_ayova5",
         "coupon_mega30",
         "coupon_second25",
         "coupon_bulk10"
