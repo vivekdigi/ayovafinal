@@ -82,7 +82,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 15px 18px;
+    padding: 10px 16px;
     border-bottom: 1px solid #E5EAE0;
     background: #FFFFFF;
   }
@@ -137,20 +137,20 @@
   }
   .ayova-cd-body {
     flex: 1 1 auto;
-    min-height: 110px;
+    min-height: 75px;
     overflow-y: auto;
-    padding: 8px 16px;
+    padding: 6px 14px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     scrollbar-width: thin;
   }
   .ayova-cd-bottom-static {
     flex-shrink: 0;
-    padding: 6px 16px 8px;
+    padding: 6px 14px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     background: #F9FBF7;
     border-top: 1px solid #E5EAE0;
   }
@@ -159,36 +159,40 @@
   .ayova-cd-rewards-card {
     background: #FFFFFF;
     border: 1px solid #E5EAE0;
-    border-radius: 12px;
-    padding: 12px 14px;
+    border-radius: 10px;
+    padding: 6px 10px;
     flex-shrink: 0;
+  }
+  .ayova-cd-screen--cart > .ayova-cd-rewards-card {
+    margin: 6px 14px 2px;
   }
   .ayova-cd-rewards-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
   .ayova-cd-rewards-top strong {
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 700;
     color: #161B15;
   }
   .ayova-cd-rewards-top span {
-    font-size: 11px;
+    font-size: 10px;
     color: #6B7280;
   }
   .ayova-cd-rewards-msg {
-    font-size: 12px;
+    font-size: 11px;
     color: #4B5563;
-    margin: 0 0 10px;
+    margin: 0 0 4px;
+    line-height: 1.25;
   }
   .ayova-cd-progress-track {
     position: relative;
-    height: 6px;
+    height: 4px;
     background: #E5EAE0;
     border-radius: 99px;
-    margin-bottom: 10px;
+    margin-bottom: 5px;
     overflow: hidden;
   }
   .ayova-cd-progress-fill {
@@ -200,25 +204,26 @@
   .ayova-cd-tiers-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    gap: 4px;
     text-align: center;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
   }
   .ayova-cd-tier-col {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 2px;
-    padding: 4px;
-    border-radius: 6px;
+    justify-content: center;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 5px;
   }
   .ayova-cd-tier-col strong {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     color: #161B15;
   }
   .ayova-cd-tier-col span {
-    font-size: 10.5px;
+    font-size: 10px;
     color: #6B7280;
   }
   .ayova-cd-tier-col.is-unlocked {
@@ -230,10 +235,10 @@
     font-weight: 700;
   }
   .ayova-cd-ship-note {
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 600;
     color: #344928;
-    padding-top: 6px;
+    padding-top: 3px;
     border-top: 1px dashed #E5EAE0;
   }
 
@@ -241,25 +246,25 @@
   .ayova-cd-items-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
   .ayova-cd-item {
     background: #FFFFFF;
     border: 1px solid #E5EAE0;
-    border-radius: 12px;
-    padding: 12px;
+    border-radius: 10px;
+    padding: 9px 10px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 7px;
   }
   .ayova-cd-item-top {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     align-items: flex-start;
   }
   .ayova-cd-item-img {
-    width: 68px;
-    height: 68px;
+    width: 58px;
+    height: 58px;
     border-radius: 8px;
     border: 1px solid #E5EAE0;
     object-fit: cover;
@@ -376,21 +381,21 @@
   .ayova-cd-offers-card {
     background: #FFFFFF;
     border: 1px solid #E5EAE0;
-    border-radius: 12px;
-    padding: 12px;
+    border-radius: 10px;
+    padding: 8px 10px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
     flex-shrink: 0;
   }
   .ayova-cd-savings-strip {
     background: #E9F0E2;
-    border-radius: 8px;
-    padding: 8px 12px;
+    border-radius: 6px;
+    padding: 5px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 11.5px;
   }
   .ayova-cd-savings-strip strong {
     color: #2B4121;
@@ -402,7 +407,7 @@
     width: 100%;
     background: none;
     border: none;
-    padding: 2px 0;
+    padding: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -411,15 +416,15 @@
   }
   .ayova-cd-view-offers-btn strong {
     display: block;
-    font-size: 13.5px;
+    font-size: 13px;
     color: #161B15;
   }
   .ayova-cd-view-offers-btn small {
-    font-size: 11.5px;
+    font-size: 11px;
     color: #6B7280;
   }
   .ayova-cd-view-offers-right {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #344928;
     white-space: nowrap;
@@ -428,8 +433,8 @@
   /* Buy More, Get More Upsell Box */
   .ayova-cd-upsell-box {
     background: #24381E;
-    border-radius: 12px;
-    padding: 12px;
+    border-radius: 10px;
+    padding: 8px 10px;
     color: #FFFFFF;
     flex-shrink: 0;
   }
@@ -437,46 +442,46 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
   .ayova-cd-upsell-head strong {
-    font-size: 13.5px;
+    font-size: 13px;
     color: #FFFFFF;
   }
   .ayova-cd-upsell-head span {
-    font-size: 11px;
+    font-size: 10.5px;
     color: rgba(255, 255, 255, 0.75);
   }
   .ayova-cd-upsell-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 8px;
   }
   .ayova-cd-upsell-card {
     background: #FFFFFF;
-    border-radius: 10px;
-    padding: 8px;
+    border-radius: 8px;
+    padding: 6px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     color: #161B15;
   }
   .ayova-cd-upsell-top {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
   }
   .ayova-cd-upsell-top img {
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
     border-radius: 6px;
     object-fit: cover;
     border: 1px solid #E5EAE0;
     flex-shrink: 0;
   }
   .ayova-cd-upsell-title {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     color: #161B15;
     line-height: 1.25;
@@ -486,19 +491,19 @@
     overflow: hidden;
   }
   .ayova-cd-upsell-price {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #344928;
     margin-top: 2px;
   }
   .ayova-cd-upsell-add {
     width: 100%;
-    height: 30px;
+    height: 26px;
     border: 1px solid #DCE1D5;
     border-radius: 6px;
     background: #FFFFFF;
     color: #161B15;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.18s ease;
@@ -514,19 +519,19 @@
     flex-shrink: 0;
     background: #FFFFFF;
     border-top: 1px solid #E5EAE0;
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
     box-shadow: 0 -6px 20px rgba(22, 27, 21, 0.06);
   }
   .ayova-cd-saved-banner {
     background: #E9F0E2;
     color: #2B4121;
     text-align: center;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
-    padding: 6px 10px;
+    padding: 4px 8px;
     border-radius: 6px;
   }
   .ayova-cd-est-row {
@@ -559,7 +564,7 @@
     text-decoration: line-through;
   }
   .ayova-cd-est-total {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 800;
     color: #161B15;
   }
@@ -570,12 +575,12 @@
   }
   .ayova-cd-pay-btn {
     width: 100%;
-    height: 46px;
+    height: 40px;
     border: none;
     border-radius: 8px;
     background: #344928;
     color: #FFFFFF;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.03em;
     display: flex;
@@ -590,7 +595,7 @@
   }
   .ayova-cd-foot-note {
     text-align: center;
-    font-size: 11px;
+    font-size: 10.5px;
     color: #6B7280;
   }
 
@@ -946,11 +951,16 @@
     border-color: #344928;
   }
 
+  @media (max-height: 720px) {
+    .ayova-cd-body { min-height: 0; }
+  }
+
   @media (max-width: 480px) {
     .ayova-cd-panel { max-width: 100%; }
     .ayova-cd-header { padding: 12px 14px; }
     .ayova-cd-top-static { padding: 8px 12px 4px; }
     .ayova-cd-rewards-card { padding: 10px 12px; }
+    .ayova-cd-screen--cart > .ayova-cd-rewards-card { margin: 8px 12px 4px; }
     .ayova-cd-body { padding: 6px 12px; }
     .ayova-cd-item { padding: 10px; }
     .ayova-cd-item-img { width: 56px; height: 56px; }
@@ -998,93 +1008,83 @@
       <button type="button" class="ayova-cd-close" data-cd-close aria-label="Close cart">&times;</button>
     </div>
 
-    <div id="ayova-cd-body" class="ayova-cd-body">
-      {% if settings.cd_show_rewards != false %}
-      <div class="ayova-cd-rewards-card" id="ayova-cd-rewards-card" style="display:none;">
-        <div class="ayova-cd-rewards-top">
-          <strong id="ayova-cd-rewards-title">Unlock more rewards</strong>
-          <span>Tiered rewards</span>
-        </div>
-        <p class="ayova-cd-rewards-msg" id="ayova-cd-rewards-msg"></p>
-        <div class="ayova-cd-progress-track">
-          <div class="ayova-cd-progress-fill" id="ayova-cd-rewards-fill" style="width:0%;"></div>
-        </div>
-        <div class="ayova-cd-tiers-row">
-          <div class="ayova-cd-tier-col" id="ayova-cd-tier-1">
-            <strong>₹{{ cd_t1_amt }}</strong>
-            <span>{{ cd_t1_lbl }}</span>
-          </div>
-          <div class="ayova-cd-tier-col" id="ayova-cd-tier-2">
-            <strong>₹{{ cd_t2_amt }}</strong>
-            <span>{{ cd_t2_lbl }}</span>
-          </div>
-          <div class="ayova-cd-tier-col" id="ayova-cd-tier-3">
-            <strong>₹{{ cd_t3_amt }}</strong>
-            <span>{{ cd_t3_lbl }}</span>
-          </div>
-        </div>
-        <div class="ayova-cd-ship-note" id="ayova-cd-ship-note">Free shipping unlocked on this order.</div>
+    {% if settings.cd_show_rewards != false %}
+    <div class="ayova-cd-rewards-card" id="ayova-cd-rewards-card" style="display:none;">
+      <div class="ayova-cd-rewards-top">
+        <strong id="ayova-cd-rewards-title">Unlock more rewards</strong>
+        <span>Tiered rewards</span>
       </div>
-      {% endif %}
+      <p class="ayova-cd-rewards-msg" id="ayova-cd-rewards-msg"></p>
+      <div class="ayova-cd-progress-track">
+        <div class="ayova-cd-progress-fill" id="ayova-cd-rewards-fill" style="width:0%;"></div>
+      </div>
+      <div class="ayova-cd-tiers-row">
+        <div class="ayova-cd-tier-col" id="ayova-cd-tier-1">
+          <strong>₹{{ cd_t1_amt }}</strong>
+          <span>{{ cd_t1_lbl }}</span>
+        </div>
+        <div class="ayova-cd-tier-col" id="ayova-cd-tier-2">
+          <strong>₹{{ cd_t2_amt }}</strong>
+          <span>{{ cd_t2_lbl }}</span>
+        </div>
+        <div class="ayova-cd-tier-col" id="ayova-cd-tier-3">
+          <strong>₹{{ cd_t3_amt }}</strong>
+          <span>{{ cd_t3_lbl }}</span>
+        </div>
+      </div>
+      <div class="ayova-cd-ship-note" id="ayova-cd-ship-note">Free shipping unlocked on this order.</div>
+    </div>
+    {% endif %}
 
+    <div id="ayova-cd-body" class="ayova-cd-body">
       <!-- Dynamic Scrollable Items Rendered by JS -->
       <div id="ayova-cd-items-container"></div>
+    </div>
 
-      <div class="ayova-cd-bottom-static" id="ayova-cd-bottom-static" style="display:none; padding:0; border-top:none; background:transparent;">
-        <!-- Savings & View All Offers -->
-        <div class="ayova-cd-offers-card" id="ayova-cd-offers-trigger-card">
-          <div class="ayova-cd-savings-strip">
-            <strong id="ayova-cd-product-savings-lbl">₹0 product savings</strong>
-            <span style="display:inline-flex; align-items:center; gap:6px;">
-              <span id="ayova-cd-coupon-status-lbl">No coupon applied</span>
-              <button type="button" id="ayova-cd-remove-coupon-inline" style="display:none; background:none; border:none; color:#C0392B; font-size:11px; font-weight:700; cursor:pointer; padding:0; text-decoration:underline;">Remove</button>
-            </span>
+    <!-- Fixed Bottom Offers & Upsell (Outside Scrollable Body) -->
+    <div class="ayova-cd-bottom-static" id="ayova-cd-bottom-static" style="display:none;">
+      <!-- View All Offers -->
+      <div class="ayova-cd-offers-card" id="ayova-cd-offers-trigger-card">
+        <button type="button" class="ayova-cd-view-offers-btn" id="ayova-cd-open-offers">
+          <div>
+            <strong>View all offers</strong>
+            <small>Coupons &bull; Payment offers</small>
           </div>
-          <button type="button" class="ayova-cd-view-offers-btn" id="ayova-cd-open-offers">
-            <div>
-              <strong>View all offers</strong>
-              <small>Coupons &bull; Payment offers</small>
-            </div>
-            <span class="ayova-cd-view-offers-right" id="ayova-cd-offers-count-lbl">2 offers &rsaquo;</span>
-          </button>
-        </div>
-
-        <!-- Buy More, Get More (Dynamic Collection Upsells) -->
-        {% if settings.cd_show_upsells != false and cd_upsell_col.products.size > 0 %}
-        <div class="ayova-cd-upsell-box" id="ayova-cd-upsell-box" style="display:none;">
-          <div class="ayova-cd-upsell-head">
-            <strong>Buy More, Get More</strong>
-            <span>Optional add-ons</span>
-          </div>
-          <div class="ayova-cd-upsell-grid">
-            {% for prod in cd_upsell_col.products limit: 6 %}
-              {% if prod.available %}
-                <div class="ayova-cd-upsell-card" data-upsell-product-id="{{ prod.id }}" style="display:none;">
-                  <div class="ayova-cd-upsell-top">
-                    {% if prod.featured_image %}
-                      <img src="{{ prod.featured_image | image_url: width: 120 }}" alt="{{ prod.title | escape }}" loading="lazy">
-                    {% endif %}
-                    <div>
-                      <div class="ayova-cd-upsell-title">{{ prod.title }}</div>
-                      <div class="ayova-cd-upsell-price">₹{{ prod.price | money_without_currency | remove: '.00' | strip }}</div>
-                    </div>
-                  </div>
-                  <button type="button" class="ayova-cd-upsell-add" data-upsell-add="{{ prod.first_available_variant.id }}">+ ADD</button>
-                </div>
-              {% endif %}
-            {% endfor %}
-          </div>
-        </div>
-        {% endif %}
+          <span class="ayova-cd-view-offers-right" id="ayova-cd-offers-count-lbl">2 offers &rsaquo;</span>
+        </button>
       </div>
+
+      <!-- Buy More, Get More (Dynamic Collection Upsells) -->
+      {% if settings.cd_show_upsells != false and cd_upsell_col.products.size > 0 %}
+      <div class="ayova-cd-upsell-box" id="ayova-cd-upsell-box" style="display:none;">
+        <div class="ayova-cd-upsell-head">
+          <strong>Buy More, Get More</strong>
+          <span>Optional add-ons</span>
+        </div>
+        <div class="ayova-cd-upsell-grid">
+          {% for prod in cd_upsell_col.products limit: 6 %}
+            {% if prod.available %}
+              <div class="ayova-cd-upsell-card" data-upsell-product-id="{{ prod.id }}" style="display:none;">
+                <div class="ayova-cd-upsell-top">
+                  {% if prod.featured_image %}
+                    <img src="{{ prod.featured_image | image_url: width: 120 }}" alt="{{ prod.title | escape }}" loading="lazy">
+                  {% endif %}
+                  <div>
+                    <div class="ayova-cd-upsell-title">{{ prod.title }}</div>
+                    <div class="ayova-cd-upsell-price">₹{{ prod.price | money_without_currency | remove: '.00' | strip }}</div>
+                  </div>
+                </div>
+                <button type="button" class="ayova-cd-upsell-add" data-upsell-add="{{ prod.first_available_variant.id }}">+ ADD</button>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
     </div>
 
     <!-- Fixed Bottom Footer -->
     <div id="ayova-cd-footer" class="ayova-cd-footer" style="display:none;">
-      <div class="ayova-cd-saved-banner" id="ayova-cd-saved-banner" style="display:none;">
-        ₹<span id="ayova-cd-saved-total">0</span> saved so far!
-      </div>
-
       <div class="ayova-cd-est-row">
         <div class="ayova-cd-est-left">
           <strong>Estimated total</strong>
@@ -1100,6 +1100,7 @@
       </div>
 
       <form action="{{ routes.cart_url }}" method="post" id="ayova-cd-checkout-form" style="margin:0;">
+        <input type="hidden" name="discount" id="ayova-cd-discount-input" value="">
         <button type="submit" name="checkout" id="ayova-cd-pay-btn" class="ayova-cd-pay-btn">
           <span id="ayova-cd-pay-text">PROCEED TO CHECKOUT</span>
           <span aria-hidden="true">&rarr;</span>
@@ -1448,11 +1449,13 @@
       estOffEl.style.display = 'none';
     }
 
-    if (totalSaved > 0) {
-      savedBanner.style.display = 'block';
-      savedTotalEl.textContent = Math.round(totalSaved / 100).toLocaleString('en-IN');
-    } else {
-      savedBanner.style.display = 'none';
+    if (savedBanner && savedTotalEl) {
+      if (totalSaved > 0) {
+        savedBanner.style.display = 'block';
+        savedTotalEl.textContent = Math.round(totalSaved / 100).toLocaleString('en-IN');
+      } else {
+        savedBanner.style.display = 'none';
+      }
     }
 
     var prodSavLbl = document.getElementById('ayova-cd-product-savings-lbl');
@@ -1464,10 +1467,18 @@
     if (inlineRemoveBtn) inlineRemoveBtn.style.display = activeCouponCode ? 'inline-block' : 'none';
     if (offersRemoveBtn) offersRemoveBtn.style.display = activeCouponCode ? 'inline-block' : 'none';
     window._ayovaDrawerFinalPaise = finalPaise;
+    window._ayovaDrawerEstimatedRupees = Math.round(finalPaise / 100);
 
     var checkoutForm = document.getElementById('ayova-cd-checkout-form');
     if (checkoutForm) {
       checkoutForm.dataset.ayovaEstimatedTotal = String(Math.round(finalPaise / 100));
+      checkoutForm.action = activeCouponCode
+        ? ('{{ routes.cart_url }}?discount=' + encodeURIComponent(activeCouponCode))
+        : '{{ routes.cart_url }}';
+    }
+    var discountInput = document.getElementById('ayova-cd-discount-input');
+    if (discountInput) {
+      discountInput.value = activeCouponCode || '';
     }
 
     var estSubEl = document.getElementById('ayova-cd-est-sub');
@@ -1775,6 +1786,13 @@
     });
   }
 
+  function syncShopifyDiscountCookie(code) {
+    var path = code ? ('/discount/' + encodeURIComponent(code)) : '/discount/CLEAR';
+    try {
+      fetch(path, { method: 'GET', credentials: 'same-origin', keepalive: true }).catch(function() {});
+    } catch (e) {}
+  }
+
   // Coupon Apply, Remove & Ticket Copy/Apply
   function applyCode(code) {
     var clean = String(code || '').trim().toUpperCase();
@@ -1787,13 +1805,14 @@
       return;
     }
     activeCouponCode = clean;
+    try { sessionStorage.setItem('ayova_coupon_data', JSON.stringify({ code: clean })); } catch (e) {}
     if (couponInput) couponInput.value = clean;
     if (couponMsg) {
       couponMsg.style.display = '';
       couponMsg.className = 'ayova-cd-coupon-msg is-success';
       couponMsg.textContent = 'Coupon ' + clean + ' applied!';
     }
-    fetch('/discount/' + encodeURIComponent(clean)).catch(function() {});
+    syncShopifyDiscountCookie(clean);
     if (lastCart) updateSummaryAndOffers(lastCart);
   }
 
@@ -1806,7 +1825,7 @@
       couponMsg.textContent = '';
     }
     try { sessionStorage.removeItem('ayova_coupon_data'); } catch (e) {}
-    fetch('/discount/CLEAR').catch(function() {});
+    syncShopifyDiscountCookie('');
     if (lastCart) updateSummaryAndOffers(lastCart);
   }
 
@@ -1836,19 +1855,24 @@
     }
   });
 
-  // Sync Penguin Partial COD Modal with discounted Drawer total
+  // Sync Penguin COD Modal (.cod-modal / #codHeaderTotal) with discounted Drawer Estimated Total
   var _isSyncingDrawerCod = false;
   var _modalObserver = null;
+  var _codTimer = null;
 
   function getTargetRupees() {
+    if (totalEl && totalEl.textContent) {
+      var cleaned = totalEl.textContent.replace(/[^0-9.]/g, '');
+      var parsedDom = parseFloat(cleaned);
+      if (!Number.isNaN(parsedDom)) return Math.max(0, Math.round(parsedDom));
+    }
     if (typeof window._ayovaDrawerFinalPaise === 'number') {
       return Math.max(0, Math.round(window._ayovaDrawerFinalPaise / 100));
     }
     if (lastCart && typeof lastCart.total_price === 'number') {
       return Math.max(0, Math.round(lastCart.total_price / 100));
     }
-    var domVal = parseFloat((totalEl && totalEl.textContent ? totalEl.textContent : '').replace(/[^0-9.]/g, ''));
-    return Number.isNaN(domVal) ? 0 : Math.max(0, Math.round(domVal));
+    return 0;
   }
 
   function syncDrawerPenguinModal() {
@@ -1869,9 +1893,16 @@
       var rawRemStr = fmt(Math.max(0, rawRupees - 50));
       var rawCodStr = fmt(rawRupees + 20);
 
-      function walkRoot(rootNode) {
+      function applyAmountsToContainer(rootNode) {
         if (!rootNode) return;
-        // 1. Direct text-node replacement inside Penguin modal containers
+
+        // Direct update for #codHeaderTotal
+        var headerTotalEl = rootNode.querySelector ? rootNode.querySelector('#codHeaderTotal, .cod-popup-header-total') : null;
+        if (headerTotalEl && headerTotalEl.textContent !== formattedTotal) {
+          headerTotalEl.textContent = formattedTotal;
+        }
+
+        // Direct text-node replacement for un-discounted cart amounts
         var walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, null, false);
         var txtNode;
         while ((txtNode = walker.nextNode())) {
@@ -1886,20 +1917,23 @@
           }
         }
 
-        // 2. Landmark-based replacement & recursive ShadowRoot traversal
+        // Landmark-based updates + recursive ShadowRoot traversal
         var all = rootNode.querySelectorAll('*');
         for (var i = 0; i < all.length; i++) {
           var el = all[i];
-          if (el.shadowRoot) walkRoot(el.shadowRoot);
+          if (el.shadowRoot) applyAmountsToContainer(el.shadowRoot);
           if (el.closest && el.closest('#ayova-cd-panel')) continue;
           var t = (el.textContent || '').trim();
 
-          if (el.children.length === 0 && t.toUpperCase() === 'CART TOTAL' && el.parentElement) {
-            el.parentElement.querySelectorAll('*').forEach(function(ch) {
-              if (ch !== el && ch.children.length === 0 && /^₹\s*[\d,]+(\.\d+)?$/.test((ch.textContent || '').trim())) {
-                if (ch.textContent !== formattedTotal) ch.textContent = formattedTotal;
-              }
-            });
+          if (el.children.length === 0 && t.toUpperCase() === 'CART TOTAL') {
+            var headerBox = el.parentElement;
+            if (headerBox) {
+              headerBox.querySelectorAll('*').forEach(function(ch) {
+                if (ch !== el && ch.children.length === 0 && /^₹\s*[\d,]+(\.\d+)?$/.test((ch.textContent || '').trim())) {
+                  if (ch.textContent !== formattedTotal) ch.textContent = formattedTotal;
+                }
+              });
+            }
             if (el.previousElementSibling && /^₹\s*[\d,]+(\.\d+)?$/.test((el.previousElementSibling.textContent || '').trim())) {
               if (el.previousElementSibling.textContent !== formattedTotal) el.previousElementSibling.textContent = formattedTotal;
             }
@@ -1948,35 +1982,19 @@
         }
       }
 
-      function findPenguinModalRoot(root) {
-        var nodes = root.querySelectorAll('div, section, aside, dialog');
+      var codModals = document.querySelectorAll('.cod-modal, [id*="codModal"], [id*="cod-modal"]');
+      if (codModals.length) {
+        codModals.forEach(function(m) { applyAmountsToContainer(m); });
+      } else {
+        var nodes = document.body.querySelectorAll('div, section, aside, dialog, form');
         for (var i = 0; i < nodes.length; i++) {
           var el = nodes[i];
           if (el.id === 'ayova-cd-panel' || (el.closest && el.closest('#ayova-cd-panel'))) continue;
-          var txt = el.textContent || '';
-          if (
-            (txt.indexOf('Choose Payment Option') !== -1 || txt.indexOf('Partial COD') !== -1 || txt.indexOf('Cash on Delivery') !== -1) &&
-            txt.indexOf('CART TOTAL') !== -1 &&
-            txt.length < 2500
-          ) {
-            return el;
+          var txt = (el.textContent || '').toLowerCase();
+          if (txt.indexOf('cart total') !== -1 && (txt.indexOf('choose payment option') !== -1 || txt.indexOf('full payment') !== -1 || txt.indexOf('partial prepaid') !== -1 || txt.indexOf('cash on delivery') !== -1) && (el.textContent || '').length < 6000) {
+            applyAmountsToContainer(el);
+            break;
           }
-        }
-        return null;
-      }
-
-      var modalRoot = findPenguinModalRoot(document.body);
-      if (modalRoot) {
-        walkRoot(modalRoot);
-      } else {
-        var iframes = document.querySelectorAll('iframe');
-        for (var f = 0; f < iframes.length; f++) {
-          try {
-            if (iframes[f].contentDocument && iframes[f].contentDocument.body) {
-              var iframeModal = findPenguinModalRoot(iframes[f].contentDocument.body);
-              if (iframeModal) walkRoot(iframeModal);
-            }
-          } catch (err) {}
         }
       }
     } finally {
@@ -1993,35 +2011,69 @@
       }
     });
     _modalObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['open', 'class', 'style'],
       childList: true,
       characterData: true,
       subtree: true
     });
+
+    if (_codTimer) clearInterval(_codTimer);
+    var ticks = 0;
+    _codTimer = setInterval(function() {
+      syncDrawerPenguinModal();
+      ticks++;
+      if (ticks > 90) {
+        clearInterval(_codTimer);
+        _codTimer = null;
+      }
+    }, 150);
+
     setTimeout(function() {
       if (_modalObserver) {
         _modalObserver.disconnect();
         _modalObserver = null;
       }
-    }, 15000);
+    }, 18000);
   }
 
-  // Proceed to Checkout (triggers Penguin Partial COD app & syncs discounted price)
-  var _codTimer = null;
+  // Proceed to Checkout (triggers Penguin Partial COD app & syncs discounted estimated price)
   if (payBtn) {
     payBtn.addEventListener('click', function() {
+      if (activeCouponCode) syncShopifyDiscountCookie(activeCouponCode);
+      if (lastCart) updateSummaryAndOffers(lastCart);
       closeDrawer();
       startPenguinSyncWatcher();
-      if (_codTimer) clearInterval(_codTimer);
+    }, true);
+  }
 
-      var ticks = 0;
-      _codTimer = setInterval(function() {
-        syncDrawerPenguinModal();
-        ticks++;
-        if (ticks > 75) {
-          clearInterval(_codTimer);
-          _codTimer = null;
+  // Ensure Shopify discount cookie stays synced when clicking Proceed to Checkout inside Penguin COD modal
+  document.addEventListener('click', function(e) {
+    if (!activeCouponCode) return;
+    var modalBtn = e.target.closest('.cod-modal button, [id*="codModal"] button, [id*="cod-modal"] button');
+    if (modalBtn) {
+      syncShopifyDiscountCookie(activeCouponCode);
+    }
+  }, true);
+
+  // Start observer on page load so whenever .cod-modal opens (from cart drawer or anywhere), price syncs immediately
+  if (document.body) {
+    var _bgModalObserver = new MutationObserver(function(mutations) {
+      if (_isSyncingDrawerCod) return;
+      for (var i = 0; i < mutations.length; i++) {
+        var target = mutations[i].target;
+        if (target && target.closest && (target.closest('.cod-modal') || (target.id && target.id.toLowerCase().indexOf('cod') !== -1))) {
+          syncDrawerPenguinModal();
+          break;
         }
-      }, 200);
+      }
+    });
+    _bgModalObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['open', 'class', 'style'],
+      childList: true,
+      characterData: true,
+      subtree: true
     });
   }
 
