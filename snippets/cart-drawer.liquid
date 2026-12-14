@@ -136,7 +136,7 @@
     padding: 10px 16px 4px;
   }
   .ayova-cd-body {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-height: 75px;
     overflow-y: auto;
     padding: 6px 14px;
@@ -796,6 +796,7 @@
     justify-content: center;
   }
   .ayova-cd-ticket-apply {
+    {% unless settings.cd_show_coupon_input == true %}display: none !important;{% endunless %}
     width: 100%;
     height: 32px;
     padding: 0 10px;
@@ -1044,7 +1045,7 @@
     <!-- Fixed Bottom Offers & Upsell (Outside Scrollable Body) -->
     <div class="ayova-cd-bottom-static" id="ayova-cd-bottom-static" style="display:none;">
       <!-- View All Offers -->
-      <div class="ayova-cd-offers-card" id="ayova-cd-offers-trigger-card">
+      <div class="ayova-cd-offers-card" id="ayova-cd-offers-trigger-card"{% unless settings.cd_show_offers == true %} style="display:none !important;"{% endunless %}>
         <button type="button" class="ayova-cd-view-offers-btn" id="ayova-cd-open-offers">
           <div>
             <strong>View all offers</strong>
@@ -1133,7 +1134,7 @@
         <div class="ayova-cd-offers-banner-sub" id="ayova-cd-offers-sub-line">Cart subtotal: ₹0 &middot; Free shipping</div>
       </div>
 
-      <div class="ayova-cd-coupon-card">
+      <div class="ayova-cd-coupon-card"{% if settings.cd_show_coupon_input != true %} style="display:none !important;"{% endif %}>
         <label for="ayova-cd-coupon-input">Have a coupon code?</label>
         <div class="ayova-cd-coupon-row">
           <input type="text" id="ayova-cd-coupon-input" class="ayova-cd-coupon-input" placeholder="Enter coupon code">
@@ -1598,7 +1599,7 @@
     }
 
     if (bottomStaticEl) bottomStaticEl.style.display = 'flex';
-    if (offersTriggerCard) offersTriggerCard.style.display = 'flex';
+    if (offersTriggerCard && {{ settings.cd_show_offers | default: false | json }}) offersTriggerCard.style.display = 'flex';
     footerEl.style.display = 'flex';
     renderUpsells(cart);
 
@@ -1988,7 +1989,27 @@
     var copyBtn = e.target.closest('[data-copy-code]');
     if (copyBtn) {
       var c = copyBtn.getAttribute('data-copy-code');
-      if (navigator.clipboard) navigator.clipboard.writeText(c).catch(function() {});
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(c).catch(function() {
+          var ta = document.createElement('textarea');
+          ta.value = c;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = c;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
       copyBtn.textContent = 'Copied';
       setTimeout(function() { copyBtn.textContent = 'Copy'; }, 1400);
       return;

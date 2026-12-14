@@ -93,7 +93,7 @@
         "type": "checkbox",
         "id": "cd_show_rewards",
         "label": "Show Tiered Rewards Bar",
-        "default": true
+        "default": false
       },
       {
         "type": "checkbox",
@@ -165,6 +165,18 @@
       {
         "type": "header",
         "content": "Available Offers (Coupons)"
+      },
+      {
+        "type": "checkbox",
+        "id": "cd_show_offers",
+        "label": "Show View All Offers / Available Coupons",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "cd_show_coupon_input",
+        "label": "Show Have a Coupon Code & Apply Button",
+        "default": false
       },
       {
         "type": "text",

@@ -15,6 +15,44 @@
       </div>
     </div>
 
+    <!-- THE AYOVA PROMISE: Shop with confidence (Figma Top Section) -->
+    <section class="ayova-shop-promise">
+      <div class="ayova-promise-head">
+        <span class="ayova-promise-eyebrow">THE AYOVA PROMISE</span>
+        <h2 class="ayova-promise-title">Shop with confidence</h2>
+      </div>
+      <div class="ayova-promise-grid">
+        <div class="ayova-promise-card">
+          <div class="ayova-promise-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>Product transparency</h3>
+          <p>Explore ingredients and product-specific quality details.</p>
+        </div>
+        <div class="ayova-promise-card">
+          <div class="ayova-promise-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Secure checkout</h3>
+          <p>Choose your preferred payment method at checkout.</p>
+        </div>
+        <div class="ayova-promise-card">
+          <div class="ayova-promise-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+          <h3>Delivery information</h3>
+          <p>Check delivery availability for your PIN code.</p>
+        </div>
+        <div class="ayova-promise-card">
+          <div class="ayova-promise-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#344928" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          </div>
+          <h3>Customer support</h3>
+          <p>Need help? Contact our AYOVA support team.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- Collection Layout: Filter Sidebar + Product Grid -->
     <div class="collection-layout">
       
@@ -307,6 +345,113 @@
     </div>
   </div>
 </div>
+
+{% if section.settings.show_transparency_section != false %}
+<div class="container" style="max-width: 1380px; margin: 24px auto 0;">
+<section class="ayova-shop-transparency">
+  <div class="ayova-shop-sec-inner">
+    <div class="ayova-trans-grid">
+      <div class="ayova-trans-left">
+        {% if section.settings.transparency_img_1 != blank %}
+          <div class="ayova-trans-hero-img">
+            <img src="{{ section.settings.transparency_img_1 | image_url: width: 900 }}" alt="{{ section.settings.transparency_heading | escape }}" loading="lazy">
+          </div>
+        {% endif %}
+        <div class="ayova-trans-caption-row">
+          {% if section.settings.transparency_img_2 != blank %}
+            <div class="ayova-trans-thumb">
+              <img src="{{ section.settings.transparency_img_2 | image_url: width: 400 }}" alt="{{ section.settings.transparency_caption_title | escape }}" loading="lazy">
+            </div>
+          {% endif %}
+          <div class="ayova-trans-caption-text">
+            <h4>{{ section.settings.transparency_caption_title }}</h4>
+            <p>{{ section.settings.transparency_caption_desc }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ayova-trans-right">
+        <span class="ayova-sec-eyebrow">{{ section.settings.transparency_eyebrow }}</span>
+        <h2 class="ayova-sec-title">{{ section.settings.transparency_heading }}</h2>
+        <p class="ayova-sec-sub">{{ section.settings.transparency_sub }}</p>
+
+        <div class="ayova-trans-steps">
+          <div class="ayova-trans-step">
+            <span class="ayova-step-num">01</span>
+            <div>
+              <strong>{{ section.settings.step_1_title }}</strong>
+              <p>{{ section.settings.step_1_desc }}</p>
+            </div>
+          </div>
+          <div class="ayova-trans-step">
+            <span class="ayova-step-num">02</span>
+            <div>
+              <strong>{{ section.settings.step_2_title }}</strong>
+              <p>{{ section.settings.step_2_desc }}</p>
+            </div>
+          </div>
+          <div class="ayova-trans-step">
+            <span class="ayova-step-num">03</span>
+            <div>
+              <strong>{{ section.settings.step_3_title }}</strong>
+              <p>{{ section.settings.step_3_desc }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+{% endif %}
+
+{% if section.settings.show_faq_help_section != false %}
+<div class="container" style="max-width: 1380px; margin: 24px auto 36px;">
+<section class="ayova-shop-peace">
+  <div class="ayova-shop-sec-inner">
+    <span class="ayova-sec-eyebrow">{{ section.settings.peace_eyebrow }}</span>
+    <h2 class="ayova-sec-title" style="margin-bottom: 20px;">{{ section.settings.peace_heading }}</h2>
+
+    <div class="ayova-peace-grid">
+      <div class="ayova-peace-faq-card">
+        <div class="ayova-peace-faq-item">
+          <h4>{{ section.settings.faq_1_q }}</h4>
+          <p>{{ section.settings.faq_1_a }}</p>
+        </div>
+        <div class="ayova-peace-faq-item">
+          <h4>{{ section.settings.faq_2_q }}</h4>
+          <p>{{ section.settings.faq_2_a }}</p>
+        </div>
+        <div class="ayova-peace-faq-item">
+          <h4>{{ section.settings.faq_3_q }}</h4>
+          <p>{{ section.settings.faq_3_a }}</p>
+        </div>
+        <div class="ayova-peace-faq-item">
+          <h4>{{ section.settings.faq_4_q }}</h4>
+          <p>{{ section.settings.faq_4_a }}</p>
+        </div>
+      </div>
+
+      <div class="ayova-peace-help-card">
+        <span class="ayova-sec-eyebrow">{{ section.settings.help_eyebrow }}</span>
+        <h3>{{ section.settings.help_heading }}</h3>
+        <p class="ayova-help-desc">{{ section.settings.help_desc }}</p>
+        <div class="ayova-help-divider"></div>
+        <div class="ayova-help-contact">
+          <small>Call us</small>
+          <a href="tel:{{ section.settings.help_phone | remove: ' ' | remove: '-' }}">{{ section.settings.help_phone }}</a>
+        </div>
+        <div class="ayova-help-contact">
+          <small>Email us</small>
+          <a href="mailto:{{ section.settings.help_email }}">{{ section.settings.help_email }}</a>
+        </div>
+        <p class="ayova-help-note">{{ section.settings.help_note }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+{% endif %}
 
 <style>
 .section-padding.collection-page,
@@ -812,17 +957,19 @@
   .ayova-product-card {
     max-width: 100% !important;
     border-radius: 14px !important;
+    border: 1px solid #E5EAE0 !important;
+    background: #FFFFFF !important;
+    padding: 10px !important;
     overflow: hidden !important;
   }
 
   .card-image-wrapper {
-    height: 180px !important;
-    margin: 0 !important;
-    border-radius: 14px 14px 0 0 !important;
+    height: 175px !important;
+    margin: 0 0 10px 0 !important;
+    border-radius: 10px !important;
     border: none !important;
-    border-bottom: 1px solid var(--color-border-card) !important;
-    padding: 0 !important;
-    background: #ffffff !important;
+    padding: 8px !important;
+    background: #F7F3EC !important;
     position: relative !important;
     overflow: hidden !important;
     display: flex !important;
@@ -845,12 +992,12 @@
     object-fit: contain !important;
     padding: 0 !important;
     margin: 0 auto !important;
-    transform: scale(1.28) !important;
+    transform: none !important;
     transform-origin: center center !important;
   }
 
   .ayova-product-card:hover .card-img {
-    transform: scale(1.28) !important;
+    transform: scale(1.03) !important;
   }
 
   /* Default pill badge */
@@ -1427,6 +1574,335 @@
   display: block;
   opacity: 1;
 }
+/* Figma Desktop Card Overrides for Shop Page */
+.collection-page .container {
+  max-width: 1380px !important;
+  width: 100% !important;
+}
+.collection-products .ayova-product-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E5EAE0 !important;
+  border-radius: 14px !important;
+  padding: 12px !important;
+  box-shadow: none !important;
+}
+.collection-products .card-image-wrapper {
+  background: #F7F3EC !important;
+  border-radius: 10px !important;
+  border: none !important;
+  margin-bottom: 10px !important;
+  padding: 0 !important;
+  aspect-ratio: 1 / 1 !important;
+  height: 240px !important;
+  min-height: 0 !important;
+  max-height: 240px !important;
+  overflow: hidden !important;
+}
+.collection-products .card-image-wrapper a {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.collection-products .card-image-wrapper img,
+.collection-products .card-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+  transform: none !important;
+}
+.collection-products .card-badge,
+.collection-products .card-badge--ribbon {
+  top: 10px !important;
+  left: 10px !important;
+  right: auto !important;
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+  background: #2E4123 !important;
+  color: #FFFFFF !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  width: auto !important;
+  height: auto !important;
+  clip-path: none !important;
+  z-index: 3 !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+.collection-products .quick-view-btn,
+.collection-products .card-quick-view {
+  display: none !important;
+}
+.collection-products .card-rating svg,
+.collection-products .card-rating .star,
+.collection-products .ayova-rating-star {
+  color: #C48A22 !important;
+  fill: #C48A22 !important;
+}
+/* THE AYOVA PROMISE Top Section */
+.ayova-shop-promise {
+  margin-bottom: 28px;
+}
+.ayova-promise-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.ayova-promise-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5A6B50;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.ayova-promise-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1A2016;
+  margin: 0;
+}
+.ayova-promise-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.ayova-promise-card {
+  background: #FFFFFF;
+  border: 1px solid #E5EAE0;
+  border-radius: 12px;
+  padding: 18px 16px;
+  text-align: center;
+}
+.ayova-promise-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #EDF3E8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.ayova-promise-card h3 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1A2016;
+  margin: 0 0 6px;
+}
+.ayova-promise-card p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6B7280;
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .ayova-promise-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .ayova-promise-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Transparency & Peace of Mind Sections */
+.ayova-shop-transparency {
+  background: #F6EFE5;
+  padding: 40px 32px;
+  border-radius: 16px;
+}
+.ayova-shop-peace {
+  background: #F9FBF7;
+  padding: 40px 32px;
+  border-radius: 16px;
+}
+.ayova-shop-sec-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.ayova-sec-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5A6B50;
+  margin-bottom: 6px;
+}
+.ayova-sec-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1A2016;
+  margin: 0 0 8px;
+}
+.ayova-sec-sub {
+  font-size: 13.5px;
+  color: #555D50;
+  margin: 0 0 22px;
+}
+.ayova-trans-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 40px;
+  align-items: center;
+}
+.ayova-trans-hero-img img {
+  width: 100%;
+  border-radius: 12px;
+  display: block;
+  object-fit: cover;
+  max-height: 220px;
+  margin-bottom: 14px;
+}
+.ayova-trans-caption-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ayova-trans-thumb img {
+  width: 150px;
+  height: 95px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+.ayova-trans-caption-text h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2E4123;
+  margin: 0 0 4px;
+}
+.ayova-trans-caption-text p {
+  font-size: 12px;
+  color: #555D50;
+  margin: 0;
+  line-height: 1.45;
+}
+.ayova-trans-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ayova-trans-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ayova-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #E7EFE0;
+  color: #2E4123;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ayova-trans-step strong {
+  display: block;
+  font-size: 14px;
+  color: #1A2016;
+  margin-bottom: 2px;
+}
+.ayova-trans-step p {
+  font-size: 12.5px;
+  color: #555D50;
+  margin: 0;
+  line-height: 1.45;
+}
+.ayova-peace-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+.ayova-peace-faq-card {
+  background: #FFFFFF;
+  border: 1px solid #E5EAE0;
+  border-radius: 14px;
+  padding: 20px 24px;
+}
+.ayova-peace-faq-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #EEF2EA;
+}
+.ayova-peace-faq-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.ayova-peace-faq-item:first-child {
+  padding-top: 0;
+}
+.ayova-peace-faq-item h4 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1A2016;
+  margin: 0 0 4px;
+}
+.ayova-peace-faq-item p {
+  font-size: 12.5px;
+  color: #6B7280;
+  margin: 0;
+}
+.ayova-peace-help-card {
+  background: #E8EFE2;
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+.ayova-peace-help-card h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1A2016;
+  margin: 0 0 8px;
+}
+.ayova-help-desc {
+  font-size: 12.5px;
+  color: #555D50;
+  margin: 0 0 14px;
+  line-height: 1.45;
+}
+.ayova-help-divider {
+  height: 1px;
+  background: #D5E0CC;
+  margin-bottom: 14px;
+}
+.ayova-help-contact {
+  margin-bottom: 12px;
+}
+.ayova-help-contact small {
+  display: block;
+  font-size: 11px;
+  color: #5A6B50;
+  margin-bottom: 2px;
+}
+.ayova-help-contact a {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A2016;
+  text-decoration: none;
+}
+.ayova-help-note {
+  font-size: 11px;
+  color: #5A6B50;
+  margin: auto 0 0;
+}
+@media (max-width: 900px) {
+  .ayova-trans-grid,
+  .ayova-peace-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 
 <script>
@@ -1926,6 +2402,198 @@ document.addEventListener('DOMContentLoaded', function() {
       "id": "show_marketplace_buttons",
       "label": "Show Amazon & Flipkart Buttons",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Transparency First Section"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_transparency_section",
+      "label": "Show Transparency Section",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "transparency_img_1",
+      "label": "Top Ingredient Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "transparency_img_2",
+      "label": "Bottom Product Image"
+    },
+    {
+      "type": "text",
+      "id": "transparency_caption_title",
+      "label": "Caption Title",
+      "default": "From nature to your routine"
+    },
+    {
+      "type": "text",
+      "id": "transparency_caption_desc",
+      "label": "Caption Description",
+      "default": "Ingredient imagery from our Shilajit & Ashwagandha product."
+    },
+    {
+      "type": "text",
+      "id": "transparency_eyebrow",
+      "label": "Eyebrow",
+      "default": "TRANSPARENCY FIRST"
+    },
+    {
+      "type": "text",
+      "id": "transparency_heading",
+      "label": "Heading",
+      "default": "Know what goes into your wellness."
+    },
+    {
+      "type": "text",
+      "id": "transparency_sub",
+      "label": "Subheading",
+      "default": "Make confident decisions by exploring the information available for each AYOVA product."
+    },
+    {
+      "type": "text",
+      "id": "step_1_title",
+      "label": "Step 1 Title",
+      "default": "Know your ingredients"
+    },
+    {
+      "type": "text",
+      "id": "step_1_desc",
+      "label": "Step 1 Description",
+      "default": "Explore the ingredient list and amounts stated on each product label."
+    },
+    {
+      "type": "text",
+      "id": "step_2_title",
+      "label": "Step 2 Title",
+      "default": "Make informed choices"
+    },
+    {
+      "type": "text",
+      "id": "step_2_desc",
+      "label": "Step 2 Description",
+      "default": "Check the serving size, suggested usage and product-specific quality information."
+    },
+    {
+      "type": "text",
+      "id": "step_3_title",
+      "label": "Step 3 Title",
+      "default": "Choose what suits your routine"
+    },
+    {
+      "type": "text",
+      "id": "step_3_desc",
+      "label": "Step 3 Description",
+      "default": "Compare pack sizes and formulations. If you have health questions, speak with a qualified healthcare professional."
+    },
+    {
+      "type": "header",
+      "content": "Peace of Mind & Help Section"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_faq_help_section",
+      "label": "Show FAQ & Help Section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "peace_eyebrow",
+      "label": "Eyebrow",
+      "default": "SHOPPING MADE SIMPLE"
+    },
+    {
+      "type": "text",
+      "id": "peace_heading",
+      "label": "Heading",
+      "default": "A little more peace of mind"
+    },
+    {
+      "type": "text",
+      "id": "faq_1_q",
+      "label": "FAQ 1 Question",
+      "default": "How can I find ingredients and suggested usage?"
+    },
+    {
+      "type": "text",
+      "id": "faq_1_a",
+      "label": "FAQ 1 Answer",
+      "default": "Open the product details page and check the product label and ingredient information."
+    },
+    {
+      "type": "text",
+      "id": "faq_2_q",
+      "label": "FAQ 2 Question",
+      "default": "How do I check delivery and shipping charges?"
+    },
+    {
+      "type": "text",
+      "id": "faq_2_a",
+      "label": "FAQ 2 Answer",
+      "default": "Enter your delivery PIN code on the product page. Check the final shipping charge at checkout."
+    },
+    {
+      "type": "text",
+      "id": "faq_3_q",
+      "label": "FAQ 3 Question",
+      "default": "What if my order arrives damaged or incorrect?"
+    },
+    {
+      "type": "text",
+      "id": "faq_3_a",
+      "label": "FAQ 3 Answer",
+      "default": "Refer to the Return Policy and contact our support team for help with your order."
+    },
+    {
+      "type": "text",
+      "id": "faq_4_q",
+      "label": "FAQ 4 Question",
+      "default": "Which payment options can I use?"
+    },
+    {
+      "type": "text",
+      "id": "faq_4_a",
+      "label": "FAQ 4 Answer",
+      "default": "Review the available payment methods at checkout, including any delivery-based options for eligible orders."
+    },
+    {
+      "type": "text",
+      "id": "help_eyebrow",
+      "label": "Help Card Eyebrow",
+      "default": "WE ARE HERE TO HELP"
+    },
+    {
+      "type": "text",
+      "id": "help_heading",
+      "label": "Help Card Heading",
+      "default": "Questions before you order?"
+    },
+    {
+      "type": "text",
+      "id": "help_desc",
+      "label": "Help Card Description",
+      "default": "Get in touch with our team for help with product information, delivery or your order."
+    },
+    {
+      "type": "text",
+      "id": "help_phone",
+      "label": "Phone Number",
+      "default": "+91 91114-53531"
+    },
+    {
+      "type": "text",
+      "id": "help_email",
+      "label": "Email Address",
+      "default": "info@ayovaorganics.com"
+    },
+    {
+      "type": "text",
+      "id": "help_note",
+      "label": "Help Card Footer Note",
+      "default": "Please refer to the Shipping and Refund Policies for full terms."
     }
   ],
   "presets": [
