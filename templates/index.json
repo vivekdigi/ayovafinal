@@ -46,17 +46,7 @@
       },
       "block_order": ["r1", "r2", "r3"],
       "settings": {}
-    },
-    "everywhere": {
-      "type": "home-new-everywhere",
-      "blocks": {
-        "m1": { "type": "marketplace", "settings": { "name": "Amazon" } },
-        "m2": { "type": "marketplace", "settings": { "name": "Flipkart" } },
-        "m3": { "type": "marketplace", "settings": { "name": "Blinkit" } }
-      },
-      "block_order": ["m1", "m2", "m3"],
-      "settings": {}
     }
   },
-  "order": ["hero", "bestsellers", "goals", "combos", "daily", "transparency", "videos", "reviews", "everywhere"]
+  "order": ["hero", "bestsellers", "goals", "combos", "daily", "transparency", "videos", "reviews"]
 }
