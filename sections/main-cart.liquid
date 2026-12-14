@@ -1764,34 +1764,15 @@ document.addEventListener('DOMContentLoaded', function() {
     desktopSub.textContent = 'Have a promo code?';
   }
 
-  var restoredCouponCode = '';
+  // Coupon discounts are entered and validated by Shopify Checkout. Do not
+  // restore a client-side estimate here or show it as the payable amount.
   try {
-    var savedCoupon = JSON.parse(sessionStorage.getItem('ayova_coupon_data') || 'null');
-    restoredCouponCode = savedCoupon && savedCoupon.code ? String(savedCoupon.code).toUpperCase() : '';
+    sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
+      code: '',
+      discountCents: 0,
+      finalTotalCents: Math.round(effectiveInitTotal * 100)
+    }));
   } catch (e) {}
-  if (restoredCouponCode) {
-    var restoredDiscount = computeCouponDiscount(restoredCouponCode, rawBasePrice);
-    if (restoredDiscount && !restoredDiscount.error) {
-      applyDiscountState(restoredDiscount);
-    } else {
-      try { sessionStorage.removeItem('ayova_coupon_data'); } catch (e) {}
-      try {
-        sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
-          code: '',
-          discountCents: 0,
-          finalTotalCents: Math.round(effectiveInitTotal * 100)
-        }));
-      } catch (e) {}
-    }
-  } else {
-    try {
-      sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
-        code: '',
-        discountCents: 0,
-        finalTotalCents: Math.round(effectiveInitTotal * 100)
-      }));
-    } catch (e) {}
-  }
 
   // Checkout should remain available to guest customers. Keep the COD popup
   // totals in sync, but do not gate checkout behind the optional OTP modal.

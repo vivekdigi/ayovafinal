@@ -1133,15 +1133,7 @@
         <div class="ayova-cd-offers-banner-sub" id="ayova-cd-offers-sub-line">Cart subtotal: ₹0 &middot; Free shipping</div>
       </div>
 
-      <div class="ayova-cd-coupon-card">
-        <label for="ayova-cd-coupon-input">Have a coupon code?</label>
-        <div class="ayova-cd-coupon-row">
-          <input type="text" id="ayova-cd-coupon-input" class="ayova-cd-coupon-input" placeholder="Enter coupon code">
-          <button type="button" id="ayova-cd-coupon-btn" class="ayova-cd-coupon-btn">Apply</button>
-          <button type="button" id="ayova-cd-coupon-remove-btn" class="ayova-cd-coupon-btn" style="display:none; background:#C0392B;">Remove</button>
-        </div>
-        <div id="ayova-cd-coupon-msg" class="ayova-cd-coupon-msg"></div>
-      </div>
+      <div class="ayova-cd-coupon-checkout-note">Enter promo codes at Shopify checkout. Discounts and eligibility are confirmed there.</div>
 
       <div class="ayova-cd-avail-head">
         <strong>Available coupons</strong>
@@ -1167,7 +1159,6 @@
               </div>
               <button type="button" class="ayova-cd-ticket-copy" data-copy-code="{{ o1_code }}">Copy</button>
             </div>
-            <button type="button" class="ayova-cd-ticket-apply" data-apply-code="{{ o1_code }}">APPLY</button>
           </div>
           <div class="ayova-cd-ticket-desc">{{ settings.cd_offer_1_desc | default: '5% off on all orders. Combines with Auto 2000/3000/4000.' }}</div>
         </div>
@@ -1185,7 +1176,6 @@
               </div>
               <button type="button" class="ayova-cd-ticket-copy" data-copy-code="{{ o2_code }}">Copy</button>
             </div>
-            <button type="button" class="ayova-cd-ticket-apply" data-apply-code="{{ o2_code }}">APPLY</button>
           </div>
           <div class="ayova-cd-ticket-desc">{{ settings.cd_offer_2_desc | default: '10% off on all orders, subject to offer terms.' }}</div>
         </div>
