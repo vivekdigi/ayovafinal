@@ -12,12 +12,14 @@
         </div>
       </div>
       <div class="hn-trans-right">
-        {% if section.settings.img_1 != blank %}
-          <img class="hn-trans-main-img" src="{{ section.settings.img_1 | image_url: width: 900 }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
+        {% assign t_img1 = section.settings.img_1 | default: collections.all.products[0].featured_image %}
+        {% assign t_img2 = section.settings.img_2 | default: collections.all.products[1].featured_image %}
+        {% if t_img1 != blank %}
+          <img class="hn-trans-main-img" src="{{ t_img1 | image_url: width: 900 }}" alt="{{ section.settings.heading | escape }}" loading="lazy">
         {% endif %}
         <div class="hn-trans-cap">
-          {% if section.settings.img_2 != blank %}
-            <img src="{{ section.settings.img_2 | image_url: width: 320 }}" alt="{{ section.settings.cap_title | escape }}" loading="lazy">
+          {% if t_img2 != blank %}
+            <img src="{{ t_img2 | image_url: width: 320 }}" alt="{{ section.settings.cap_title | escape }}" loading="lazy">
           {% endif %}
           <div>
             <strong>{{ section.settings.cap_title }}</strong>

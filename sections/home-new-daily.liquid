@@ -10,9 +10,10 @@
 
     <div class="hn-daily-grid">
       <div class="hn-daily-feature">
-        {% if section.settings.feature_image != blank %}
+        {% assign feat_img = section.settings.feature_image | default: collections.all.products[0].featured_image %}
+        {% if feat_img != blank %}
           <div class="hn-daily-feat-img">
-            <img src="{{ section.settings.feature_image | image_url: width: 600 }}" alt="{{ section.settings.feature_title | escape }}" loading="lazy">
+            <img src="{{ feat_img | image_url: width: 600 }}" alt="{{ section.settings.feature_title | escape }}" loading="lazy">
           </div>
         {% endif %}
         <h3>{{ section.settings.feature_title }}</h3>

@@ -4,46 +4,128 @@
       <div>
         <span class="hn-eyebrow">{{ section.settings.eyebrow }}</span>
         <h2>{{ section.settings.heading }}</h2>
+        <p class="hn-goals-sub">{{ section.settings.subtext }}</p>
       </div>
-      <a href="{{ section.settings.collection.url | default: routes.all_products_collection_url }}" class="hn-view-btn">{{ section.settings.view_all_label }}</a>
+      <span class="hn-combos-count">{{ section.settings.count_label }}</span>
     </div>
 
+    {% assign fallback_col = collections[section.settings.collection] | default: collections.all %}
+    {% assign featured = all_products[section.settings.featured_product] | default: fallback_col.products[0] %}
+    {% assign p2 = all_products[section.settings.product_2] | default: fallback_col.products[1] %}
+    {% assign p3 = all_products[section.settings.product_3] | default: fallback_col.products[2] %}
+
     <div class="hn-combos-grid">
-      {% assign fallback_col = collections[section.settings.collection] | default: collections.all %}
-      {% assign featured = all_products[section.settings.featured_product] | default: fallback_col.products[0] %}
       {% if featured != blank %}
+        {% assign f_disc = 0 %}
+        {% if featured.compare_at_price > featured.price %}
+          {% assign f_disc = featured.compare_at_price | minus: featured.price | times: 100 | divided_by: featured.compare_at_price %}
+        {% endif %}
         <div class="hn-combo-featured">
-          {% render 'product-card', product: featured %}
+          <div class="hn-combo-top">
+            <span class="hn-combo-tag">FEATURED COMBINATION</span>
+            {% if f_disc > 0 %}<span class="hn-combo-pill">{{ f_disc }}% OFF</span>{% endif %}
+          </div>
+          <a href="{{ featured.url }}" class="hn-combo-feat-img">
+            {% if featured.featured_image != blank %}
+              <img src="{{ featured.featured_image | image_url: width: 800 }}" alt="{{ featured.title | escape }}" loading="lazy">
+            {% endif %}
+          </a>
+          <div class="hn-combo-title-row">
+            <a href="{{ featured.url }}"><strong>{{ featured.title }}</strong></a>
+            <span class="hn-combo-star">&#9733; 5.0</span>
+          </div>
+          <div class="hn-combo-bottom">
+            <div class="hn-combo-price">
+              <strong>{{ featured.price | money_without_trailing_zeros }}</strong>
+              {% if featured.compare_at_price > featured.price %}<del>{{ featured.compare_at_price | money_without_trailing_zeros }}</del>{% endif %}
+            </div>
+            <form method="post" action="/cart/add" style="margin:0;">
+              <input type="hidden" name="id" value="{{ featured.selected_or_first_available_variant.id }}">
+              <button type="submit" class="hn-combo-btn-dark">Add to Cart &rarr;</button>
+            </form>
+          </div>
         </div>
       {% endif %}
 
       <div class="hn-combo-stack">
-        {% assign p2 = all_products[section.settings.product_2] | default: fallback_col.products[1] %}
-        {% assign p3 = all_products[section.settings.product_3] | default: fallback_col.products[2] %}
-        {% if p2 != blank %}<div class="hn-combo-small">{% render 'product-card', product: p2 %}</div>{% endif %}
-        {% if p3 != blank %}<div class="hn-combo-small">{% render 'product-card', product: p3 %}</div>{% endif %}
+        {% assign right_items = p2 | concat: p3 %}
+        {% for item in (1..2) %}
+          {% if forloop.index == 1 %}{% assign cp = p2 %}{% else %}{% assign cp = p3 %}{% endif %}
+          {% if cp != blank %}
+            {% assign c_disc = 0 %}
+            {% if cp.compare_at_price > cp.price %}
+              {% assign c_disc = cp.compare_at_price | minus: cp.price | times: 100 | divided_by: cp.compare_at_price %}
+            {% endif %}
+            <div class="hn-combo-horiz">
+              <a href="{{ cp.url }}" class="hn-combo-h-img">
+                {% if cp.featured_image != blank %}
+                  <img src="{{ cp.featured_image | image_url: width: 500 }}" alt="{{ cp.title | escape }}" loading="lazy">
+                {% endif %}
+              </a>
+              <div class="hn-combo-h-body">
+                <div class="hn-combo-top">
+                  {% if c_disc > 0 %}<span class="hn-combo-pill">{{ c_disc }}% OFF</span>{% endif %}
+                  <span class="hn-combo-star">&#9733; 4.8</span>
+                </div>
+                <a href="{{ cp.url }}" class="hn-combo-h-title"><strong>{{ cp.title }}</strong></a>
+                <div class="hn-combo-bottom">
+                  <div class="hn-combo-price">
+                    <strong>{{ cp.price | money_without_trailing_zeros }}</strong>
+                    {% if cp.compare_at_price > cp.price %}<del>{{ cp.compare_at_price | money_without_trailing_zeros }}</del>{% endif %}
+                  </div>
+                  <form method="post" action="/cart/add" style="margin:0;">
+                    <input type="hidden" name="id" value="{{ cp.selected_or_first_available_variant.id }}">
+                    <button type="submit" class="hn-combo-btn-out">Add to Cart &rarr;</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
       </div>
     </div>
   </div>
 </section>
 
 <style>
-.hn-combos-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: stretch; }
+.hn-combos-count { font-size: 12px; color: #5A6B50; font-weight: 600; }
+.hn-combos-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; align-items: stretch; }
+.hn-combo-featured, .hn-combo-horiz { background: #FFF; border: 1px solid #E5EAE0; border-radius: 14px; padding: 16px; }
+.hn-combo-featured { display: flex; flex-direction: column; }
+.hn-combo-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.hn-combo-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #5A6B50; }
+.hn-combo-pill { background: #E4ECD9; color: #2E4123; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.hn-combo-feat-img { background: #F7F3EC; border-radius: 10px; height: 220px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; }
+.hn-combo-feat-img img { width: 100%; height: 100%; object-fit: contain; }
+.hn-combo-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.hn-combo-title-row a, .hn-combo-h-title { text-decoration: none; color: #1A2016; font-size: 15px; }
+.hn-combo-star { font-size: 11.5px; font-weight: 700; color: #C48A22; white-space: nowrap; }
+.hn-combo-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; }
+.hn-combo-price strong { font-size: 18px; color: #1A2016; margin-right: 6px; }
+.hn-combo-price del { font-size: 12px; color: #9CA3AF; }
+.hn-combo-btn-dark { background: #344928; color: #FFF; border: none; border-radius: 8px; padding: 10px 18px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .hn-combo-stack { display: flex; flex-direction: column; gap: 16px; }
-@media (max-width: 900px) { .hn-combos-grid { grid-template-columns: 1fr; } }
+.hn-combo-horiz { display: grid; grid-template-columns: 135px 1fr; gap: 16px; align-items: center; flex: 1; }
+.hn-combo-h-img { background: #F7F3EC; border-radius: 10px; height: 135px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hn-combo-h-img img { width: 100%; height: 100%; object-fit: contain; }
+.hn-combo-h-body { display: flex; flex-direction: column; height: 100%; }
+.hn-combo-h-title { margin-bottom: 10px; display: block; }
+.hn-combo-btn-out { background: #FFF; color: #1A2016; border: 1px solid #D1D8CA; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+@media (max-width: 900px) { .hn-combos-grid, .hn-combo-horiz { grid-template-columns: 1fr; } }
 </style>
 
 {% schema %}
 {
   "name": "Home New - Combos",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "VALUE BUNDLES" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Complete Care Combos" },
-    { "type": "collection", "id": "collection", "label": "Combos Collection" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "WELLNESS, PAIRED" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Complete Care COMBOS" },
+    { "type": "text", "id": "subtext", "label": "Subheading", "default": "Explore curated combinations for your routine." },
+    { "type": "text", "id": "count_label", "label": "Right Count Label", "default": "3 curated combinations" },
+    { "type": "collection", "id": "collection", "label": "Fallback Collection" },
     { "type": "product", "id": "featured_product", "label": "Featured Left Combo" },
     { "type": "product", "id": "product_2", "label": "Right Combo 1" },
-    { "type": "product", "id": "product_3", "label": "Right Combo 2" },
-    { "type": "text", "id": "view_all_label", "label": "View All Label", "default": "Explore Combos →" }
+    { "type": "product", "id": "product_3", "label": "Right Combo 2" }
   ],
   "presets": [{ "name": "Home New - Combos" }]
 }
