@@ -1,0 +1,44 @@
+<section class="hn-everywhere-sec">
+  <div class="hn-container">
+    <h2>{{ section.settings.heading }}</h2>
+    <p>{{ section.settings.subtext }}</p>
+    <div class="hn-everywhere-grid">
+      {% for block in section.blocks %}
+        <a href="{{ block.settings.link | default: '#' }}" target="_blank" rel="noopener" class="hn-mkt-card" {{ block.shopify_attributes }}>
+          {{ block.settings.name }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+.hn-everywhere-sec { background: #F6EFE5; padding: 40px 20px; text-align: center; }
+.hn-everywhere-sec h2 { font-size: 22px; font-weight: 700; color: #1A2016; margin: 0 0 6px; letter-spacing: 0.04em; }
+.hn-everywhere-sec p { font-size: 13px; color: #555D50; margin: 0 0 22px; }
+.hn-everywhere-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 780px; margin: 0 auto; }
+.hn-mkt-card { background: #FFF; border: 1px solid #E5EAE0; border-radius: 10px; padding: 16px; font-size: 15px; font-weight: 700; color: #1A2016; text-decoration: none; }
+@media (max-width: 700px) { .hn-everywhere-grid { grid-template-columns: 1fr; } }
+</style>
+
+{% schema %}
+{
+  "name": "Home New - Everywhere",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "SHOP AYOVA EVERYWHERE" },
+    { "type": "text", "id": "subtext", "label": "Subtext", "default": "Your wellness essentials, wherever you shop." }
+  ],
+  "blocks": [
+    {
+      "type": "marketplace",
+      "name": "Marketplace",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "Amazon" },
+        { "type": "url", "id": "link", "label": "Store URL" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Home New - Everywhere" }]
+}
+{% endschema %}

@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "hero": { "type": "home-new-hero", "settings": {} },
+    "bestsellers": { "type": "home-new-bestsellers", "settings": {} },
+    "goals": { "type": "home-new-goals", "settings": {} },
+    "combos": { "type": "home-new-combos", "settings": {} },
+    "videos": { "type": "home-new-videos", "settings": {} },
+    "reviews": { "type": "home-new-reviews", "settings": {} }
+  },
+  "order": ["hero", "bestsellers", "goals", "combos", "videos", "reviews"]
+}
+
