@@ -9,7 +9,7 @@
   {% assign line_price = unit_price | times: item.quantity %}
   {% assign items_subtotal = items_subtotal | plus: line_price %}
 {% endfor %}
-{% assign cart_total = items_subtotal %}
+{% assign cart_total = cart.total_price %}
 
 <!-- Mobile App Bar Header (Matches Mobile Design Spec) -->
 <div class="cart-mobile-top-header">
@@ -160,7 +160,7 @@
             <!-- Available Coupons & Offers Card -->
             <div class="cart-figma-coupons-box">
               <div class="cart-figma-coupons-head">
-                <h2>Available Coupons &amp; Offers</h2>
+                <h2>Coupon codes</h2>
                 <button type="button" class="cart-view-offers-link" id="coupon-trigger-header-bar">View Offers ›</button>
               </div>
 
@@ -246,7 +246,7 @@
                   <strong id="cart-auto-tier-val" class="text-green">₹0</strong>
                 </div>
                 <div class="summary-row">
-                  <span>Coupon discount</span>
+                  <span>Shopify discounts</span>
                   <strong id="cart-coupon-discount-val" class="text-green">₹0</strong>
                 </div>
                 <div class="summary-row">
@@ -1261,7 +1261,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (overlay) overlay.addEventListener('click', closeDrawer);
 
   // ─── LIVE DYNAMIC COUPON CALCULATION & PENGUIN COD SYNC ───
-  var rawBasePrice = {{ items_subtotal | divided_by: 100.0 }};
+  var rawBasePrice = {{ cart.total_price | divided_by: 100.0 }};
   var drawerApplyBtn = document.getElementById('btn-drawer-apply-coupon');
   var drawerInput = document.getElementById('drawer-coupon-input');
   var drawerMsg = document.getElementById('drawer-coupon-message');
@@ -1317,15 +1317,16 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function getEffectiveBaseTotal() {
-    var tier = getAutoTierDiscount(rawBasePrice);
-    return tier ? parseFloat(Math.max(0, rawBasePrice - tier.discount).toFixed(2)) : rawBasePrice;
+    return rawBasePrice;
   }
 
   function updateAutoTierUI(showTier) {
     var tierRow = document.getElementById('cart-auto-tier-row');
     var tierLbl = document.getElementById('cart-auto-tier-label');
     var tierVal = document.getElementById('cart-auto-tier-val');
-    var tier = showTier ? getAutoTierDiscount(rawBasePrice) : null;
+    // The cart already contains Shopify's real automatic discounts. Never
+    // simulate another tier reduction in the theme.
+    var tier = null;
     if (tierRow) {
       if (tier && tier.discount > 0) {
         tierRow.style.display = '';
@@ -1382,6 +1383,33 @@ document.addEventListener('DOMContentLoaded', function() {
       if (inputEl) inputEl.focus();
       return;
     }
+
+    var cleanCode = String(code || '').trim().toUpperCase();
+    var returnTo = window.location.pathname + window.location.search;
+    var originalLabel = btnEl ? btnEl.textContent : '';
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'APPLYING…'; }
+    fetch('/discount/' + encodeURIComponent(cleanCode) + '?redirect=' + encodeURIComponent(returnTo), {
+      method: 'GET', credentials: 'same-origin', redirect: 'follow', cache: 'no-store'
+    }).then(function(response) {
+      if (!response.ok) throw new Error('Shopify discount codes cannot be applied from this local preview. Apply the code on the Shopify checkout page.');
+      try { sessionStorage.setItem('ayova_coupon_data', JSON.stringify({ code: cleanCode })); } catch (e) {}
+      window.location.assign(returnTo);
+    }).catch(function(error) {
+      if (msgEl) {
+        msgEl.style.display = 'block';
+        msgEl.style.color = '#c62828';
+        msgEl.style.background = '#ffebee';
+        msgEl.style.padding = '8px 12px';
+        msgEl.style.borderRadius = '6px';
+        msgEl.style.marginTop = '10px';
+        msgEl.style.fontSize = '13px';
+        msgEl.style.fontWeight = '600';
+        msgEl.textContent = error.message || 'Could not apply this code. Please try again.';
+      }
+    }).finally(function() {
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = originalLabel || 'APPLY'; }
+    });
+    return;
 
     var res = computeCouponDiscount(code, rawBasePrice);
     if (res && res.error) {
@@ -1622,6 +1650,10 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }, 200);
   };
+  // PenguinCOD owns its displayed totals and payment-option calculation.
+  // Theme code must not rewrite popup prices without changing Shopify's cart.
+  window.syncPenguinCodModal = function() {};
+  window.triggerAyovaCodSync = function() {};
 
   // Direct click listener on drawer Proceed to Checkout button
   var drawerProceedBtn = document.querySelector('.btn-drawer-proceed-checkout');
@@ -1676,6 +1708,28 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function removeCoupon() {
+    var returnTo = window.location.pathname + window.location.search;
+    fetch('/discount/CLEAR?redirect=' + encodeURIComponent(returnTo), {
+      method: 'GET', credentials: 'same-origin', redirect: 'follow', cache: 'no-store'
+    }).then(function(response) {
+      if (!response.ok) throw new Error('Shopify could not remove the coupon from this preview.');
+      try { sessionStorage.removeItem('ayova_coupon_data'); } catch (e) {}
+      window.location.assign(returnTo);
+    }).catch(function(error) {
+      var msgEl = drawerMsg || desktopMsg;
+      if (msgEl) {
+        msgEl.style.display = 'block';
+        msgEl.style.color = '#c62828';
+        msgEl.style.background = '#ffebee';
+        msgEl.style.padding = '8px 12px';
+        msgEl.style.borderRadius = '6px';
+        msgEl.style.marginTop = '10px';
+        msgEl.style.fontSize = '13px';
+        msgEl.style.fontWeight = '600';
+        msgEl.textContent = error.message || 'Could not remove this code. Please try again.';
+      }
+    });
+    return;
     window.ayovaAppliedDiscount = null;
     try {
       sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
@@ -1749,6 +1803,8 @@ document.addEventListener('DOMContentLoaded', function() {
   if (drawerPayable) drawerPayable.textContent = formatInr(effectiveInitTotal);
   var initFinalTotEl = document.getElementById('cart-final-total-val');
   if (initFinalTotEl) initFinalTotEl.textContent = formatInr(effectiveInitTotal);
+  var initDiscountEl = document.getElementById('cart-coupon-discount-val');
+  if (initDiscountEl) initDiscountEl.textContent = formatInr({{ cart.total_discount | divided_by: 100.0 }});
 
   if (desktopInput) desktopInput.value = '';
   if (desktopApplyBtn) {
@@ -1764,12 +1820,13 @@ document.addEventListener('DOMContentLoaded', function() {
     desktopSub.textContent = 'Have a promo code?';
   }
 
-  // Coupon discounts are entered and validated by Shopify Checkout. Do not
-  // restore a client-side estimate here or show it as the payable amount.
+  // Shopify's cart total/discount allocation is the only price source. Keep
+  // the code only for the Shopify handoff; never estimate its price here.
   try {
+    var priorCouponState = JSON.parse(sessionStorage.getItem('ayova_coupon_data') || 'null');
     sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
-      code: '',
-      discountCents: 0,
+      code: priorCouponState && priorCouponState.code ? priorCouponState.code : '',
+      discountCents: priorCouponState && priorCouponState.code ? {{ cart.total_discount | default: 0 }} : 0,
       finalTotalCents: Math.round(effectiveInitTotal * 100)
     }));
   } catch (e) {}
@@ -1936,10 +1993,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <script>
 window.applyCartTicket = function(code) {
-  var inp = document.getElementById('desktop-coupon-input');
-  var btn = document.getElementById('btn-desktop-apply-coupon');
-  if (inp) inp.value = code;
-  if (btn) btn.click();
+  var input = document.getElementById('desktop-coupon-input');
+  var button = document.getElementById('btn-desktop-apply-coupon');
+  if (input) input.value = code;
+  if (button) button.click();
 };
 </script>
 
@@ -2084,6 +2141,14 @@ window.applyCartTicket = function(code) {
   border-radius: 14px;
   box-shadow: 0 5px 18px 0 rgba(31, 46, 26, 0.07);
   padding: 20px;
+}
+.cart-figma-coupons-box::after {
+  content: 'Apply your promo code here. Shopify validates the discount before PenguinCOD calculates payment options.';
+  display: block;
+  margin-top: 14px;
+  color: #344928;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .cart-figma-box-head {
   display: flex;

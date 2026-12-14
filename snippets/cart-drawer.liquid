@@ -1133,7 +1133,15 @@
         <div class="ayova-cd-offers-banner-sub" id="ayova-cd-offers-sub-line">Cart subtotal: ₹0 &middot; Free shipping</div>
       </div>
 
-      <div class="ayova-cd-coupon-checkout-note">Enter promo codes at Shopify checkout. Discounts and eligibility are confirmed there.</div>
+      <div class="ayova-cd-coupon-card">
+        <label for="ayova-cd-coupon-input">Have a coupon code?</label>
+        <div class="ayova-cd-coupon-row">
+          <input type="text" id="ayova-cd-coupon-input" class="ayova-cd-coupon-input" placeholder="Enter coupon code">
+          <button type="button" id="ayova-cd-coupon-btn" class="ayova-cd-coupon-btn">Apply</button>
+          <button type="button" id="ayova-cd-coupon-remove-btn" class="ayova-cd-coupon-btn" style="display:none; background:#C0392B;">Remove</button>
+        </div>
+        <div id="ayova-cd-coupon-msg" class="ayova-cd-coupon-msg"></div>
+      </div>
 
       <div class="ayova-cd-avail-head">
         <strong>Available coupons</strong>
@@ -1159,6 +1167,7 @@
               </div>
               <button type="button" class="ayova-cd-ticket-copy" data-copy-code="{{ o1_code }}">Copy</button>
             </div>
+            <button type="button" class="ayova-cd-ticket-apply" data-apply-code="{{ o1_code }}">APPLY</button>
           </div>
           <div class="ayova-cd-ticket-desc">{{ settings.cd_offer_1_desc | default: '5% off on all orders. Combines with Auto 2000/3000/4000.' }}</div>
         </div>
@@ -1176,6 +1185,7 @@
               </div>
               <button type="button" class="ayova-cd-ticket-copy" data-copy-code="{{ o2_code }}">Copy</button>
             </div>
+            <button type="button" class="ayova-cd-ticket-apply" data-apply-code="{{ o2_code }}">APPLY</button>
           </div>
           <div class="ayova-cd-ticket-desc">{{ settings.cd_offer_2_desc | default: '10% off on all orders, subject to offer terms.' }}</div>
         </div>
@@ -1189,7 +1199,7 @@
 
       <div class="ayova-cd-good-to-know">
         <strong>Good to know</strong>
-        Only eligible coupons can be applied. Your final discount and payable amount will be updated after validation.
+        Coupon codes are validated by Shopify before PenguinCOD opens, so the payment choices use the real discounted cart total.
       </div>
     </div>
 
@@ -1253,23 +1263,14 @@
   var activeCouponCode = '';
   try {
     var savedCouponState = JSON.parse(sessionStorage.getItem('ayova_coupon_data') || 'null');
-    var savedCouponCode = savedCouponState && savedCouponState.code
-      ? String(savedCouponState.code).toUpperCase()
-      : '';
-    if (savedCouponCode && drawerCoupons[savedCouponCode]) {
-      activeCouponCode = savedCouponCode;
-    } else if (savedCouponCode) {
-      // The full live coupon catalog is loaded from the cart section below.
-      // Do not discard a saved code or clear Shopify's discount cookie here.
-      activeCouponCode = savedCouponCode;
-    }
+    activeCouponCode = savedCouponState && savedCouponState.code ? String(savedCouponState.code).trim().toUpperCase() : '';
   } catch (e) {}
 
   var lastCart = null;
   var productMetaCache = {};
 
   function formatInr(paise) {
-    var num = Math.round((paise || 0) / 100);
+    var num = Math.max(0, Number(paise) || 0) / 100;
     return '₹' + num.toLocaleString('en-IN');
   }
 
@@ -1417,40 +1418,34 @@
     });
 
     var productSavings = Math.max(0, mrpPaise - rawSubPaise);
-    var discPaise = 0;
-    var totalOrderDiscPaise = 0;
-    var appliedLabel = '';
+    var totalOrderDiscPaise = Number(cart.total_discount) || shopifyAutoDiscPaise;
     var finalPaise = shopifyTotalPaise;
-    var hasCouponRule = !!(activeCouponCode && drawerCoupons[activeCouponCode]);
-
-    if (hasCouponRule) {
-      var rule = drawerCoupons[activeCouponCode];
-      var calcBasePaise = rule.combines ? shopifyTotalPaise : rawSubPaise;
-      discPaise = rule.type === 'fixed'
-        ? Math.min(calcBasePaise, Math.round((rule.val || 0) * 100))
-        : Math.round((calcBasePaise * (rule.val || 0)) / 100);
-      finalPaise = Math.max(0, calcBasePaise - discPaise);
-      totalOrderDiscPaise = rule.combines ? (shopifyAutoDiscPaise + discPaise) : discPaise;
-      appliedLabel = 'Applied: ' + activeCouponCode;
-    } else if (shopifyAutoDiscPaise > 0) {
-      finalPaise = shopifyTotalPaise;
-      totalOrderDiscPaise = shopifyAutoDiscPaise;
-      appliedLabel = 'Auto tier applied';
-    } else if (panel.getAttribute('data-auto-apply-tier') === 'true') {
-      var t1Amt = parseInt(panel.getAttribute('data-t1-amt') || '2000', 10) * 100;
-      var t2Amt = parseInt(panel.getAttribute('data-t2-amt') || '3000', 10) * 100;
-      var t3Amt = parseInt(panel.getAttribute('data-t3-amt') || '4000', 10) * 100;
-      var tierPct = 0;
-      if (rawSubPaise >= t3Amt) tierPct = parseFloat(panel.getAttribute('data-t3-pct') || '7');
-      else if (rawSubPaise >= t2Amt) tierPct = parseFloat(panel.getAttribute('data-t2-pct') || '5');
-      else if (rawSubPaise >= t1Amt) tierPct = parseFloat(panel.getAttribute('data-t1-pct') || '3');
-
-      if (tierPct > 0) {
-        discPaise = Math.round((rawSubPaise * tierPct) / 100);
-        totalOrderDiscPaise = discPaise;
-        finalPaise = Math.max(0, rawSubPaise - discPaise);
-        appliedLabel = 'Auto-applied: ' + tierPct + '% tier reward';
-      }
+    var discPaise = totalOrderDiscPaise;
+    var discountApps = cart.cart_level_discount_applications || [];
+    var discountCodes = cart.discount_codes || [];
+    // Shopify reports line-item discounts separately from cart-level applications.
+    var hasCouponRule = !!(activeCouponCode && (
+      discountCodes.some(function(item) {
+        return String(item.code || '').trim().toUpperCase() === activeCouponCode && item.applicable === true;
+      }) || discountApps.some(function(app) {
+        return String(app.title || '').trim().toUpperCase() === activeCouponCode;
+      })
+    ));
+    var appliedLabel = hasCouponRule
+      ? 'Applied: ' + activeCouponCode
+      : (totalOrderDiscPaise > 0 ? 'Shopify discount applied' : '');
+    if (activeCouponCode && !hasCouponRule) {
+      activeCouponCode = '';
+      try { sessionStorage.removeItem('ayova_coupon_data'); } catch (e) {}
+    }
+    if (couponInput) couponInput.value = hasCouponRule ? activeCouponCode : '';
+    if (couponBtn) couponBtn.textContent = hasCouponRule ? 'APPLIED' : 'Apply';
+    if (couponMsg) {
+      couponMsg.style.display = hasCouponRule ? '' : 'none';
+      couponMsg.className = hasCouponRule ? 'ayova-cd-coupon-msg is-success' : 'ayova-cd-coupon-msg';
+      couponMsg.textContent = hasCouponRule
+        ? ('Shopify applied ' + activeCouponCode + '. Final cart total: ' + formatInr(finalPaise) + '.')
+        : '';
     }
 
     var totalSaved = productSavings + totalOrderDiscPaise;
@@ -1499,11 +1494,9 @@
 
     var checkoutForm = document.getElementById('ayova-cd-checkout-form');
     if (checkoutForm) {
-      checkoutForm.dataset.ayovaEstimatedTotal = String(Math.round(finalPaise / 100));
-      checkoutForm.method = 'get';
-      checkoutForm.action = hasCouponRule
-        ? ('/discount/' + encodeURIComponent(activeCouponCode) + '?redirect=%2Fcheckout')
-        : '/checkout';
+      checkoutForm.dataset.ayovaEstimatedTotal = String(finalPaise / 100);
+      checkoutForm.method = 'post';
+      checkoutForm.action = '/cart';
     }
     var discountInput = document.getElementById('ayova-cd-discount-input');
     if (discountInput) {
@@ -1524,7 +1517,7 @@
     if (offersSavedSub) {
       offersSavedSub.textContent = hasCouponRule
         ? ('After applying ' + activeCouponCode)
-        : (totalOrderDiscPaise > 0 ? 'Including unlocked tier reward' : 'Before applying a coupon');
+        : (totalOrderDiscPaise > 0 ? 'Including unlocked tier reward' : 'Enter a code at checkout');
     }
     if (offersSubLine) {
       offersSubLine.textContent = totalOrderDiscPaise > 0
@@ -1546,7 +1539,7 @@
       if (hasCouponRule && discPaise > 0) {
         sessionStorage.setItem('ayova_coupon_data', JSON.stringify({
           code: activeCouponCode,
-          discountCents: discPaise,
+          discountCents: {{ cart.total_discount | default: 0 }},
           finalTotalCents: finalPaise
         }));
       } else {
@@ -1779,7 +1772,7 @@
               '</div>' +
               '<button type="button" class="ayova-cd-ticket-copy" data-copy-code="' + escapeHtml(code) + '">Copy</button>' +
             '</div>' +
-            '<button type="button" class="ayova-cd-ticket-apply' + (isApplied ? ' is-applied' : '') + '" data-apply-code="' + escapeHtml(code) + '">' + (isApplied ? 'APPLIED' : 'APPLY') + '</button>' +
+            '<button type="button" class="ayova-cd-ticket-apply" data-apply-code="' + escapeHtml(code) + '">APPLY</button>' +
           '</div>' +
           '<div class="ayova-cd-ticket-desc">' + escapeHtml(descParts.join(' ')) + '.</div>' +
         '</div>';
@@ -1859,7 +1852,29 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items: [{ id: vid, quantity: 1 }] })
-      }).then(fetchAndRenderCart).finally(function() {
+      }).then(function(response) {
+        if (!response.ok) throw new Error('Could not add this offer to your cart.');
+        return response.json();
+      }).then(function() {
+        return activeCouponCode ? syncShopifyDiscountCookie(activeCouponCode) : true;
+      }).then(function(synced) {
+        var codeSyncFailed = !!activeCouponCode && !synced;
+        return fetchAndRenderCart().then(function(cart) {
+          if (codeSyncFailed && couponMsg) {
+            couponMsg.style.display = '';
+            couponMsg.className = 'ayova-cd-coupon-msg is-error';
+            couponMsg.textContent = 'Offer added, but Shopify could not sync the coupon. Please check the cart discount before checkout.';
+          }
+          return cart;
+        });
+      }).catch(function(error) {
+        if (couponMsg) {
+          couponMsg.style.display = '';
+          couponMsg.className = 'ayova-cd-coupon-msg is-error';
+          couponMsg.textContent = error.message || 'Could not update the cart. Please try again.';
+        }
+        return fetchAndRenderCart();
+      }).finally(function() {
         addBtn.disabled = false;
         addBtn.textContent = '+ ADD';
       });
@@ -1870,7 +1885,7 @@
     var path = code ? ('/discount/' + encodeURIComponent(code)) : '/discount/CLEAR';
     try {
       var syncPromise = fetch(path, { method: 'GET', credentials: 'same-origin', keepalive: true })
-        .then(function() { return true; })
+        .then(function(response) { return response.ok; })
         .catch(function() { return false; });
       window._ayovaShopifyDiscountSync = syncPromise;
       return syncPromise;
@@ -1881,6 +1896,33 @@
   // Coupon Apply, Remove & Ticket Copy/Apply
   function applyCode(code) {
     var clean = String(code || '').trim().toUpperCase();
+    if (!clean) {
+      if (couponMsg) {
+        couponMsg.style.display = '';
+        couponMsg.className = 'ayova-cd-coupon-msg is-error';
+        couponMsg.textContent = 'Enter a coupon code.';
+      }
+      return;
+    }
+    var returnTo = window.location.pathname + window.location.search;
+    var originalLabel = couponBtn ? couponBtn.textContent : '';
+    if (couponBtn) { couponBtn.disabled = true; couponBtn.textContent = 'Applying…'; }
+    fetch('/discount/' + encodeURIComponent(clean) + '?redirect=' + encodeURIComponent(returnTo), {
+      method: 'GET', credentials: 'same-origin', redirect: 'follow', cache: 'no-store'
+    }).then(function(response) {
+      if (!response.ok) throw new Error('Shopify discount codes cannot be applied from this local preview. Apply the code on the Shopify checkout page.');
+      try { sessionStorage.setItem('ayova_coupon_data', JSON.stringify({ code: clean })); } catch (e) {}
+      window.location.assign(returnTo);
+    }).catch(function(error) {
+      if (couponMsg) {
+        couponMsg.style.display = '';
+        couponMsg.className = 'ayova-cd-coupon-msg is-error';
+        couponMsg.textContent = error.message || 'Could not apply this code. Please try again.';
+      }
+    }).finally(function() {
+      if (couponBtn) { couponBtn.disabled = false; couponBtn.textContent = originalLabel || 'Apply'; }
+    });
+    return;
     var rule = drawerCoupons[clean];
     if (!clean || !rule) {
       if (couponMsg) {
@@ -1921,24 +1963,27 @@
   }
 
   function removeDrawerCoupon() {
-    activeCouponCode = '';
-    if (couponInput) couponInput.value = '';
-    if (couponMsg) {
-      couponMsg.className = 'ayova-cd-coupon-msg';
-      couponMsg.style.display = 'none';
-      couponMsg.textContent = '';
-    }
-    try { sessionStorage.removeItem('ayova_coupon_data'); } catch (e) {}
-    syncShopifyDiscountCookie('');
-    if (lastCart) updateSummaryAndOffers(lastCart);
+    var returnTo = window.location.pathname + window.location.search;
+    syncShopifyDiscountCookie('').then(function(synced) {
+      if (!synced) {
+        if (couponMsg) {
+          couponMsg.style.display = '';
+          couponMsg.className = 'ayova-cd-coupon-msg is-error';
+          couponMsg.textContent = 'Shopify could not remove the code in this preview. Manage it in Shopify checkout.';
+        }
+        return;
+      }
+      try { sessionStorage.removeItem('ayova_coupon_data'); } catch (e) {}
+      window.location.assign(returnTo);
+    });
   }
 
   var inlineRemove = document.getElementById('ayova-cd-remove-coupon-inline');
   var offersRemove = document.getElementById('ayova-cd-coupon-remove-btn');
   if (inlineRemove) inlineRemove.addEventListener('click', removeDrawerCoupon);
   if (offersRemove) offersRemove.addEventListener('click', removeDrawerCoupon);
-
   if (couponBtn) couponBtn.addEventListener('click', function() { applyCode(couponInput.value); });
+
   panel.addEventListener('click', function(e) {
     var copyBtn = e.target.closest('[data-copy-code]');
     if (copyBtn) {
@@ -1949,14 +1994,7 @@
       return;
     }
     var applyTicketBtn = e.target.closest('[data-apply-code]');
-    if (applyTicketBtn) {
-      var tCode = applyTicketBtn.getAttribute('data-apply-code');
-      if (activeCouponCode === tCode) {
-        removeDrawerCoupon();
-      } else {
-        applyCode(tCode);
-      }
-    }
+    if (applyTicketBtn) applyCode(applyTicketBtn.getAttribute('data-apply-code'));
   });
 
   // Sync Penguin COD Modal (.cod-modal / #codHeaderTotal) with discounted Drawer Estimated Total
@@ -2144,11 +2182,35 @@
     }, 18000);
   }
 
+  // PenguinCOD is the source of truth for payment-option prices. Do not
+  // visually rewrite its popup independently of Shopify's actual cart total.
+  syncDrawerPenguinModal = function() {};
+  startPenguinSyncWatcher = function() {};
+
   // Proceed to Checkout (triggers Penguin Partial COD app & syncs discounted estimated price)
+  var _ayovaCheckoutDiscountReady = false;
   if (payBtn) {
-    payBtn.addEventListener('click', function() {
+    payBtn.addEventListener('click', function(e) {
       var code = activeCouponCode || (window.ayovaAppliedDiscount && window.ayovaAppliedDiscount.code);
-      if (code) syncShopifyDiscountCookie(code);
+      // The app reads the cart while opening its payment-choice popup. Wait for
+      // Shopify to persist the entered code before allowing PenguinCOD to build
+      // that checkout, otherwise its checkout can keep only automatic discounts.
+      if (code && !_ayovaCheckoutDiscountReady) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        payBtn.disabled = true;
+        syncShopifyDiscountCookie(code).then(function(synced) {
+          if (!synced) {
+            window.alert('The coupon could not be synced to Shopify checkout. Please apply it in checkout before placing the order.');
+            return;
+          }
+          _ayovaCheckoutDiscountReady = true;
+          payBtn.disabled = false;
+          payBtn.click();
+          setTimeout(function() { _ayovaCheckoutDiscountReady = false; }, 0);
+        }).finally(function() { payBtn.disabled = false; });
+        return;
+      }
       if (lastCart) updateSummaryAndOffers(lastCart);
       closeDrawer();
       startPenguinSyncWatcher();
@@ -2168,7 +2230,11 @@
         // the app creates checkout with the same coupon still applied.
         e.preventDefault();
         e.stopImmediatePropagation();
-        syncShopifyDiscountCookie(code).finally(function() {
+        syncShopifyDiscountCookie(code).then(function(synced) {
+          if (!synced) {
+            window.alert('Shopify could not apply the coupon to this checkout. Please apply the code on the Shopify checkout page.');
+            return;
+          }
           window._ayovaReplayingCodProceed = true;
           try { modalBtn.click(); }
           finally { setTimeout(function() { window._ayovaReplayingCodProceed = false; }, 0); }
