@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "hero": { "type": "hero-carousel", "settings": {} },
+    "bestsellers": { "type": "bestsellers-carousel", "settings": {} },
+    "combos": { "type": "combo-kits", "settings": {} },
+    "watch_and_shop": { "type": "watch-and-shop", "settings": {} },
+    "video_testimonials": { "type": "video-testimonials", "settings": {} },
+    "testimonials": { "type": "testimonials-carousel", "settings": {} },
+    "reviews": { "type": "judgeme-reviews-carousel", "settings": {} }
+  },
+  "order": ["hero", "bestsellers", "combos", "watch_and_shop", "video_testimonials", "testimonials", "reviews"]
+}

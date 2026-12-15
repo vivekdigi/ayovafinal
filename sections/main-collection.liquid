@@ -1903,6 +1903,24 @@
     grid-template-columns: 1fr;
   }
 }
+@media (min-width: 769px) {
+  .collection-products .collection-toolbar,
+  .collection-products .products-toolbar,
+  .collection-products .collection-sort-bar {
+    display: none !important;
+  }
+}
+.collection-filters {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.collection-filters::-webkit-scrollbar {
+  display: none !important;
+}
+.collection-products .card-img {
+  object-fit: contain !important;
+  image-rendering: -webkit-optimize-contrast;
+}
 </style>
 
 <script>

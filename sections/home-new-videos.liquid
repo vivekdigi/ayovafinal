@@ -6,18 +6,27 @@
     </div>
     <div class="hn-videos-grid">
       {% for block in section.blocks %}
-        <a href="{{ block.settings.video_url | default: '#' }}" class="hn-video-card" {{ block.shopify_attributes }}>
+        {% assign v_prod = block.settings.product %}
+        {% assign v_thumb = block.settings.image | default: v_prod.featured_image %}
+        {% assign v_link = block.settings.video_url | default: v_prod.url | default: '#' %}
+        <div class="hn-video-card" {{ block.shopify_attributes }}>
           <div class="hn-video-thumb">
-            {% if block.settings.image != blank %}
-              <img src="{{ block.settings.image | image_url: width: 600 }}" alt="{{ block.settings.title | escape }}" loading="lazy">
+            {% if block.settings.video != blank %}
+              {{ block.settings.video | video_tag: controls: true, playsinline: true, class: 'hn-video-player', poster: v_thumb }}
+            {% else %}
+              <a href="{{ v_link }}" style="display:block; width:100%; height:100%;">
+                {% if v_thumb != blank %}
+                  <img src="{{ v_thumb | image_url: width: 600 }}" alt="{{ block.settings.title | escape }}" loading="lazy">
+                {% endif %}
+                <span class="hn-play-btn">&#9654;</span>
+              </a>
             {% endif %}
-            <span class="hn-play-btn">&#9654;</span>
           </div>
-          <div class="hn-video-info">
-            <strong>{{ block.settings.title }}</strong>
+          <a href="{{ v_link }}" class="hn-video-info">
+            <strong>{{ block.settings.title | default: v_prod.title }}</strong>
             <span>{{ block.settings.subtitle }}</span>
-          </div>
-        </a>
+          </a>
+        </div>
       {% endfor %}
     </div>
   </div>
@@ -30,9 +39,9 @@
 .hn-videos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .hn-video-card { background: #FFF; border-radius: 12px; overflow: hidden; text-decoration: none; color: #1A2016; }
 .hn-video-thumb { position: relative; aspect-ratio: 16 / 10; background: #F7F3EC; }
-.hn-video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hn-video-thumb img, .hn-video-player { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hn-play-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; background: rgba(46,65,35,0.9); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
-.hn-video-info { padding: 14px 16px; }
+.hn-video-info { padding: 14px 16px; display: block; text-decoration: none; color: #1A2016; }
 .hn-video-info strong { display: block; font-size: 14px; margin-bottom: 3px; }
 .hn-video-info span { font-size: 12px; color: #6B7280; }
 @media (max-width: 900px) { .hn-videos-grid { grid-template-columns: 1fr; } }
@@ -51,10 +60,12 @@
       "name": "Video Card",
       "limit": 3,
       "settings": [
-        { "type": "image_picker", "id": "image", "label": "Thumbnail Image" },
+        { "type": "video", "id": "video", "label": "Upload Video" },
+        { "type": "image_picker", "id": "image", "label": "Thumbnail Image (optional)" },
+        { "type": "product", "id": "product", "label": "Related Product (auto-fetches image & link)" },
         { "type": "text", "id": "title", "label": "Title", "default": "Daily Shilajit Routine" },
         { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Morning energy & stamina" },
-        { "type": "url", "id": "video_url", "label": "Video / Product Link" }
+        { "type": "url", "id": "video_url", "label": "Custom Link (optional)" }
       ]
     }
   ],
