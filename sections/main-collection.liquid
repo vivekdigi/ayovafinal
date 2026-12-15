@@ -1921,6 +1921,13 @@
   object-fit: contain !important;
   image-rendering: -webkit-optimize-contrast;
 }
+@media (max-width: 768px) {
+  .collection-products .card-image-wrapper {
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+}
 </style>
 
 <script>
