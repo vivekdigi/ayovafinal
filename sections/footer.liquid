@@ -279,14 +279,18 @@
     }
   }
   @media (max-width: 768px) {
-    #shopify-section-{{ section.id }} .footer-main {
+    #shopify-section-{{ section.id }} .ayova-footer .footer-grid {
       display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 20px 16px !important;
-      padding: 24px 20px !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 22px 16px !important;
     }
-    #shopify-section-{{ section.id }} .footer-main > :first-child {
+    #shopify-section-{{ section.id }} .ayova-footer .footer-grid > :first-child {
       grid-column: 1 / -1 !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+      padding-bottom: 18px !important;
+      margin-bottom: 4px !important;
     }
   }
 </style>
@@ -344,14 +348,18 @@
     justify-content: center !important;
   }
   @media (max-width: 768px) {
-    #shopify-section-{{ section.id }} .footer-main {
+    #shopify-section-{{ section.id }} .ayova-footer .footer-grid {
       display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 20px 16px !important;
-      padding: 24px 20px !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 22px 16px !important;
     }
-    #shopify-section-{{ section.id }} .footer-main > :first-child {
+    #shopify-section-{{ section.id }} .ayova-footer .footer-grid > :first-child {
       grid-column: 1 / -1 !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+      padding-bottom: 18px !important;
+      margin-bottom: 4px !important;
     }
   }
 </style>
