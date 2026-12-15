@@ -244,9 +244,9 @@
     <a href="{{ card_url }}" aria-label="View {{ card_title | escape }}">
       {% if card_image != blank %}
         <img
-          src="{{ card_image | image_url: width: 900 }}"
-          srcset="{{ card_image | image_url: width: 500 }} 500w, {{ card_image | image_url: width: 800 }} 800w, {{ card_image | image_url: width: 1000 }} 1000w"
-          sizes="(max-width: 768px) 50vw, 340px"
+          src="{{ card_image | image_url: width: 1200 }}"
+          srcset="{{ card_image | image_url: width: 800 }} 800w, {{ card_image | image_url: width: 1200 }} 1200w"
+          sizes="(max-width: 768px) 100vw, 600px"
           alt="{{ card_image.alt | default: card_title | escape }}"
           class="card-img"
           loading="lazy"

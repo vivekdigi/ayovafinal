@@ -6,13 +6,16 @@
         <h1>{{ section.settings.heading }}</h1>
         <p>{{ section.settings.subtext }}</p>
         <div class="hn-hero-btns">
-          <a href="{{ section.settings.btn_1_link | default: routes.all_products_collection_url }}" class="hn-btn-light">{{ section.settings.btn_1_label }}</a>
+          <a href="{{ section.settings.btn_1_link | default: routes.all_products_collection_url }}" class="hn-btn-light">{{ section.settings.btn_1_label }} &rarr;</a>
           <a href="{{ section.settings.btn_2_link | default: routes.all_products_collection_url }}" class="hn-btn-outline">{{ section.settings.btn_2_label }}</a>
         </div>
+        <span class="hn-hero-foot">Plant-Based Formulas &middot; Quality Focused</span>
       </div>
       <div class="hn-hero-right">
         {% if section.settings.hero_image != blank %}
-          <img src="{{ section.settings.hero_image | image_url: width: 1100 }}" alt="{{ section.settings.heading | escape }}" loading="eager">
+          <img src="{{ section.settings.hero_image | image_url: width: 1200 }}" alt="{{ section.settings.heading | escape }}" loading="eager">
+        {% else %}
+          <img src="{{ 'home-new-hero-default.jpg' | asset_url }}" alt="{{ section.settings.heading | escape }}" loading="eager">
         {% endif %}
       </div>
     </div>
@@ -48,25 +51,52 @@
 
 <style>
 .hn-hero-wrap { background: #F9FBF7; padding: 18px 20px 24px; }
-.hn-container { max-width: 1280px; margin: 0 auto; }
-.hn-hero-box { display: grid; grid-template-columns: 1fr 1.15fr; border-radius: 16px; overflow: hidden; background: #2E4123; }
-.hn-hero-left { padding: 48px 40px; color: #FFF; display: flex; flex-direction: column; justify-content: center; }
+.hn-container { max-width: 1296px; margin: 0 auto; }
+.hn-hero-full-link { display: block; border-radius: 16px; overflow: hidden; }
+.hn-hero-full-img { width: 100%; height: auto; display: block; }
+.hn-hero-box { display: grid; grid-template-columns: 586fr 710fr; border-radius: 24px; overflow: hidden; background: #24351F; min-height: 500px; }
+.hn-hero-left { padding: 48px 44px; color: #FFF; display: flex; flex-direction: column; justify-content: center; }
 .hn-hero-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #C5D4B8; margin-bottom: 10px; }
-.hn-hero-left h1 { font-size: 36px; line-height: 1.15; font-weight: 700; margin: 0 0 12px; color: #FFF; }
+.hn-hero-left h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 42px; line-height: 1.12; font-weight: 500; margin: 0 0 14px; color: #FFF; }
 .hn-hero-left p { font-size: 13.5px; line-height: 1.5; color: #DCE6D3; margin: 0 0 22px; max-width: 420px; }
 .hn-hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
 .hn-btn-light { background: #FFF; color: #2E4123; padding: 11px 20px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; }
 .hn-btn-outline { border: 1px solid rgba(255,255,255,0.45); color: #FFF; padding: 11px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; }
-.hn-hero-right img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 340px; }
+.hn-hero-right img { width: 100%; height: 500px; object-fit: cover; object-position: right center; display: block; }
+.hn-hero-foot { font-size: 11px; color: #C5D4B8; margin-top: 14px; display: block; }
 .hn-trust-strip { display: grid; grid-template-columns: 1.1fr repeat(4, 1fr); gap: 18px; background: #F8FAF5; border: 1px solid #E5EAE0; border-radius: 14px; padding: 20px 24px; margin-top: 14px; align-items: start; }
 .hn-trust-label { border-right: 1px solid #DCE4D5; padding-right: 16px; }
 .hn-trust-eyebrow { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; color: #5A6B50; margin-bottom: 4px; }
-.hn-trust-label strong { font-family: Georgia, 'Times New Roman', serif; font-size: 20px; line-height: 1.15; font-weight: 500; color: #1A2016; }
+.hn-trust-label strong { font-family: Georgia, 'Times New Roman', serif; font-size: 26px; line-height: 1.12; font-weight: 500; color: #1A2016; }
 .hn-trust-item { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .hn-trust-dot { width: 34px; height: 34px; border-radius: 8px; background: #FFF; border: none; color: #2E4123; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .hn-trust-item strong { display: block; font-size: 13px; color: #1A2016; margin-bottom: 2px; }
 .hn-trust-item span { font-size: 11.5px; color: #6B7280; line-height: 1.4; display: block; }
-@media (max-width: 900px) { .hn-hero-box, .hn-trust-strip { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .hn-hero-box, .hn-trust-strip { grid-template-columns: 1fr; }
+  .hn-hero-left { padding: 28px 20px; }
+  .hn-hero-left h1 { font-size: 28px; }
+  .hn-hero-right img { height: auto; max-height: 260px; object-fit: contain; object-position: center; background: #F7F3EC; }
+  .hn-trust-label { border-right: none; border-bottom: 1px solid #DCE4D5; padding-right: 0; padding-bottom: 12px; }
+}
+@keyframes hnFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hn-hero-left, .hn-sec-head, .hn-goal-card, .hn-combo-featured, .hn-combo-horiz, .hn-video-card, .hn-review-card {
+  animation: hnFadeUp 0.55s ease both;
+}
+.hn-btn-light, .hn-btn-outline, .hn-view-btn, .hn-btn-dark, .hn-combo-btn-dark, .hn-combo-btn-out, .hn-daily-feat-btn, .hn-goal-card, .hn-video-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+.hn-btn-light:hover, .hn-btn-outline:hover, .hn-view-btn:hover, .hn-btn-dark:hover, .hn-combo-btn-dark:hover, .hn-combo-btn-out:hover, .hn-daily-feat-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(46, 65, 35, 0.14);
+}
+.hn-goal-card:hover, .hn-video-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(26, 32, 22, 0.08);
+}
 </style>
 
 {% schema %}

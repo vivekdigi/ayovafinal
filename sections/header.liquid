@@ -589,9 +589,10 @@
       gap: 8px;
     }
     #shopify-section-{{ section.id }} .main-header .header-logo {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
+      position: static;
+      left: auto;
+      transform: none;
+      margin-right: auto;
       padding-right: 0;
     }
     #shopify-section-{{ section.id }} .main-header .header-logo::after,

@@ -26,9 +26,28 @@
 .hn-sec-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; gap: 12px; }
 .hn-eyebrow { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5A6B50; margin-bottom: 4px; }
 .hn-sec-head h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 28px; font-weight: 500; color: #1A2016; margin: 0; }
-.hn-view-btn { border: 1px solid #D1D8CA; background: #FFF; color: #1A2016; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.hn-view-btn { border: 1px solid #D1D8CA; background: #FFF; color: #1A2016; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
 .hn-prod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-@media (max-width: 900px) { .hn-prod-grid { grid-template-columns: repeat(2, 1fr); } }
+.hn-prod-grid .card-image-wrapper { aspect-ratio: 1 / 1; height: 260px !important; padding: 0 !important; background: #F7F3EC !important; border-radius: 10px !important; overflow: hidden; }
+.hn-prod-grid .card-img { width: 100% !important; height: 100% !important; max-height: 100% !important; object-fit: cover !important; transform: none !important; image-rendering: -webkit-optimize-contrast; }
+@media (max-width: 900px) {
+  .hn-prod-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .hn-prod-grid::-webkit-scrollbar { display: none; }
+  .hn-prod-grid > * {
+    flex: 0 0 calc(50% - 6px);
+    min-width: calc(50% - 6px);
+    scroll-snap-align: start;
+  }
+  .hn-prod-grid .ayova-product-card { padding: 8px !important; }
+  .hn-prod-grid .card-image-wrapper { min-height: 170px !important; }
+}
 </style>
 
 {% schema %}

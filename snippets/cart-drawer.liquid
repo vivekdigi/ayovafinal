@@ -2287,14 +2287,19 @@
     });
   }
 
-  // Open drawer when clicking header cart icon (except when already on /cart)
+  // Open drawer when clicking header cart icon or any View Cart button (except when already on /cart)
   document.addEventListener('click', function(e) {
-    var cartTrigger = e.target.closest('.cart-btn, [data-open-cart-drawer]');
+    var cartTrigger = e.target.closest('.cart-btn, [data-open-cart-drawer], a[href="/cart"], a[href^="/cart?"]');
+    if (!cartTrigger) {
+      var btn = e.target.closest('button, a');
+      if (btn && /view\s*cart/i.test(btn.textContent || '')) cartTrigger = btn;
+    }
     if (!cartTrigger) return;
     if (window.location.pathname === '/cart') return;
     e.preventDefault();
+    e.stopImmediatePropagation();
     openDrawer();
-  });
+  }, true);
 
   // Open drawer automatically after PDP AJAX add-to-cart
   document.addEventListener('ajaxProduct:added', function() {
