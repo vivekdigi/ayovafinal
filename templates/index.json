@@ -38,13 +38,7 @@
       "settings": {}
     },
     "reviews": {
-      "type": "home-new-reviews",
-      "blocks": {
-        "r1": { "type": "review", "settings": { "title": "Simple and easy to add to my routine", "quote": "I wanted something easy to include in my daily routine, and this has been convenient to use.", "author": "ANITA SHARMA · Verified Buyer" } },
-        "r2": { "type": "review", "settings": { "title": "The support team was genuinely helpful", "quote": "I had questions before ordering and received a thoughtful response.", "author": "AMIT VARMA · Verified Buyer" } },
-        "r3": { "type": "review", "settings": { "title": "Clean ingredients & quick delivery", "quote": "The clear dosage guidance and quick delivery made Ayova an easy repeat purchase.", "author": "PRIYA K. · Verified Buyer" } }
-      },
-      "block_order": ["r1", "r2", "r3"],
+      "type": "judgeme-reviews-carousel",
       "settings": {}
     }
   },
