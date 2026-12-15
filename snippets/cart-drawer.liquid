@@ -467,28 +467,36 @@
     gap: 6px;
     color: #161B15;
   }
+  .ayova-cd-upsell-card {
+    min-width: 0;
+    overflow: hidden;
+  }
   .ayova-cd-upsell-top {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
   }
+  .ayova-cd-upsell-top > div {
+    min-width: 0;
+    flex: 1;
+  }
   .ayova-cd-upsell-top img {
-    width: 36px;
-    height: 36px;
-    border-radius: 6px;
-    object-fit: cover;
-    border: 1px solid #E5EAE0;
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    background: #F7F3EC;
+    object-fit: contain;
+    border: none;
     flex-shrink: 0;
   }
   .ayova-cd-upsell-title {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: #161B15;
     line-height: 1.25;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ayova-cd-upsell-price {
     font-size: 12px;
@@ -712,8 +720,8 @@
     display: none;
   }
   .ayova-cd-ticket-card {
-    flex: 0 0 100%;
-    min-width: 100%;
+    flex: 0 0 calc(50% - 4px);
+    min-width: calc(50% - 4px);
     scroll-snap-align: start;
     background: #FFFFFF;
     border: 1px solid #E5EAE0;

@@ -227,6 +227,76 @@
         "default": "10% off on eligible orders; does not combine with other discounts."
       },
       {
+        "type": "checkbox",
+        "id": "cd_offer_3_enabled",
+        "label": "Enable Offer 3",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_3_title",
+        "label": "Offer 3 Title",
+        "default": "Flat 25% Off"
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_3_code",
+        "label": "Offer 3 Code",
+        "default": "SECOND25"
+      },
+      {
+        "type": "number",
+        "id": "cd_offer_3_pct",
+        "label": "Offer 3 Discount (%)",
+        "default": 25
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_3_desc",
+        "label": "Offer 3 Description",
+        "default": "25% off on 2nd+ orders."
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_3_dates",
+        "label": "Offer 3 Valid Dates (e.g. 15 Dec - 31 Dec)"
+      },
+      {
+        "type": "checkbox",
+        "id": "cd_offer_4_enabled",
+        "label": "Enable Offer 4",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_4_title",
+        "label": "Offer 4 Title",
+        "default": "Flat 20% Off"
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_4_code",
+        "label": "Offer 4 Code",
+        "default": "BULK10"
+      },
+      {
+        "type": "number",
+        "id": "cd_offer_4_pct",
+        "label": "Offer 4 Discount (%)",
+        "default": 20
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_4_desc",
+        "label": "Offer 4 Description",
+        "default": "20% off on 10+ items."
+      },
+      {
+        "type": "text",
+        "id": "cd_offer_4_dates",
+        "label": "Offer 4 Valid Dates (e.g. 15 Dec - 31 Dec)"
+      },
+      {
         "type": "header",
         "content": "Buy More, Get More (Add-ons)"
       },

@@ -241,6 +241,7 @@
               <span class="pdp-acc-icon">−</span>
             </button>
             <div class="pdp-acc-body" style="display:block;">
+              <div class="pdp-ing-clamp is-clamped" id="pdpIngClamp">
               {%- assign raw_ing = product.metafields.custom.key_ingredients.value | default: product.metafields.custom.key_ingredients | default: product.metafields.custom.key_ingredient.value | default: product.metafields.custom.key_ingredient | default: product.metafields.custom.ingredients.value | default: product.metafields.custom.ingredients -%}
               {%- if raw_ing != blank -%}
                 <div class="pdp-ing-box">{{ raw_ing | metafield_tag }}</div>
@@ -253,6 +254,15 @@
                   <p class="pdp-ing-note">Amounts as specified on the product label.</p>
                 </div>
               {%- endif -%}
+              </div>
+              <button type="button" class="pdp-ing-readmore" id="pdpIngReadMore" style="display:none;" onclick="var c=document.getElementById('pdpIngClamp'); var cl=c.classList.toggle('is-clamped'); this.textContent=cl?'Read more':'Read less';">Read more</button>
+              <script>
+                (function(){
+                  var c = document.getElementById('pdpIngClamp');
+                  var b = document.getElementById('pdpIngReadMore');
+                  if (c && b && c.scrollHeight > c.clientHeight + 2) b.style.display = 'inline-block';
+                })();
+              </script>
             </div>
           </div>
 
@@ -666,7 +676,9 @@
         
         {%- if product.variants.size > 1 -%}
           <div class="pack-heading">
-            <h2>Choose your Pack</h2>
+            {% if section.settings.show_choose_pack_title != false %}
+              <h2>{{ section.settings.choose_pack_title | default: 'Choose your Pack' }}</h2>
+            {% endif %}
           </div>
 
           <div class="pack-grid pdp-banded-pack-grid">
@@ -684,9 +696,9 @@
               {%- elsif title_down contains '180' or title_down contains '300' -%}{%- assign caps_num = def_pack_3_val -%}
               {%- endif -%}
 
-              {%- assign pack_badge_label = 'Starter Pack' -%}
-              {%- if forloop.index == 2 -%}{%- assign pack_badge_label = 'Value Pack' -%}
-              {%- elsif forloop.index >= 3 -%}{%- assign pack_badge_label = 'Best Value' -%}
+              {%- assign pack_badge_label = section.settings.pack_1_label | default: 'Starter Pack' -%}
+              {%- if forloop.index == 2 -%}{%- assign pack_badge_label = section.settings.pack_2_label | default: 'Value Pack' -%}
+              {%- elsif forloop.index >= 3 -%}{%- assign pack_badge_label = section.settings.pack_3_label | default: 'Best Value' -%}
               {%- endif -%}
 
               {%- assign pack_short_name = forloop.index | append: ' Pack' -%}
@@ -5658,6 +5670,72 @@
   "name": "Main Product",
   "settings": [
     {
+      "type": "checkbox",
+      "id": "show_choose_pack_title",
+      "label": "Show Choose Your Pack Title",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "choose_pack_title",
+      "label": "Choose Your Pack Title",
+      "default": "Choose your Pack"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pack_headers",
+      "label": "Show Pack Header Labels (Starter / Value / Best)",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "pack_1_label",
+      "label": "Pack 1 Label",
+      "default": "Starter Pack"
+    },
+    {
+      "type": "text",
+      "id": "pack_2_label",
+      "label": "Pack 2 Label",
+      "default": "Value Pack"
+    },
+    {
+      "type": "text",
+      "id": "pack_3_label",
+      "label": "Pack 3 Label",
+      "default": "Best Value"
+    },
+    {
+      "type": "color",
+      "id": "pack_card_bg",
+      "label": "Pack Card Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "pack_card_border",
+      "label": "Pack Card Border",
+      "default": "#E5EAE0"
+    },
+    {
+      "type": "color",
+      "id": "pack_head_bg",
+      "label": "Pack Header Background",
+      "default": "#344928"
+    },
+    {
+      "type": "color",
+      "id": "pack_selected_bg",
+      "label": "Selected Pack Background",
+      "default": "#EDF3E8"
+    },
+    {
+      "type": "color",
+      "id": "pack_selected_border",
+      "label": "Selected Pack Border",
+      "default": "#2E4123"
+    },
+    {
       "type": "header",
       "content": "Rating & Reviews"
     },
@@ -6344,6 +6422,39 @@
   .order-toast-popup.show {
     transform: translateY(0) !important;
   }
+}
+.pdp-pack-body .pack-name-title {
+  display: none !important;
+}
+.pack-card {
+  background: {{ section.settings.pack_card_bg | default: '#FFFFFF' }} !important;
+  border-color: {{ section.settings.pack_card_border | default: '#E5EAE0' }} !important;
+}
+.pack-card.selected {
+  background: {{ section.settings.pack_selected_bg | default: '#EDF3E8' }} !important;
+  border-color: {{ section.settings.pack_selected_border | default: '#2E4123' }} !important;
+}
+.pdp-pack-head {
+  background: {{ section.settings.pack_head_bg | default: '#344928' }} !important;
+  {% unless section.settings.show_pack_headers != false %}display: none !important;{% endunless %}
+}
+.pdp-ing-clamp.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pdp-ing-readmore {
+  background: none;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 6px 0 0;
+  color: #2E4123;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
 }
 </style>
 
