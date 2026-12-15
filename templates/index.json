@@ -40,7 +40,18 @@
     "reviews": {
       "type": "judgeme-reviews-carousel",
       "settings": {}
+    },
+    "faq": {
+      "type": "home-new-faq",
+      "blocks": {
+        "f1": { "type": "faq", "settings": { "question": "How can I find ingredients and suggested usage?", "answer": "Open the product details page and check the product label and ingredient information." } },
+        "f2": { "type": "faq", "settings": { "question": "How do I check delivery and shipping charges?", "answer": "Enter your delivery PIN code on the product page. Check the final shipping charge at checkout." } },
+        "f3": { "type": "faq", "settings": { "question": "What if my order arrives damaged or incorrect?", "answer": "Refer to the Return Policy and contact our support team for help with your order." } },
+        "f4": { "type": "faq", "settings": { "question": "Which payment options can I use?", "answer": "Review the available payment methods at checkout, including any delivery-based options for eligible orders." } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4"],
+      "settings": {}
     }
   },
-  "order": ["hero", "bestsellers", "goals", "combos", "daily", "transparency", "videos", "reviews"]
+  "order": ["hero", "bestsellers", "goals", "combos", "daily", "transparency", "videos", "reviews", "faq"]
 }
