@@ -782,6 +782,7 @@
       <div class="coupon-section">
         <div class="coupon-heading">
           <h2>{{ section.settings.available_offers_title | default: "Available Offers" }}:</h2>
+          {% if section.settings.show_offers_arrows %}
           <div class="coupon-arrows">
             <button type="button" onclick="scrollTicketOffers(-1)" aria-label="Previous offer">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
@@ -790,6 +791,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
             </button>
           </div>
+          {% endif %}
         </div>
         <div class="pdp-coupon-tickets-rail" id="pdpCouponTicketsRail">
           {%- assign shown_tickets = 0 -%}
@@ -850,12 +852,30 @@
         </div>
         {% if section.settings.show_view_more_offers != false %}
         <div class="pdp-view-more-offers-wrap">
-          <button type="button" class="pdp-view-more-offers-btn" id="pdpViewMoreOffersBtn" onclick="toggleViewMoreOffers(this)" aria-expanded="false">
+          <button type="button" class="pdp-view-more-offers-btn" id="pdpViewMoreOffersBtn" onclick="openOffersPopup()">
             <span>View More Offers</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
           </button>
         </div>
         {% endif %}
+      </div>
+      <!-- Offers Popup Modal -->
+      <div class="pdp-offers-modal" id="pdpOffersModal" aria-hidden="true" onclick="if(event.target===this) closeOffersPopup()">
+        <div class="pdp-offers-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pdpOffersModalTitle">
+          <div class="pdp-offers-modal-header">
+            <h3 id="pdpOffersModalTitle">{{ section.settings.available_offers_title | default: "Available Offers" }}</h3>
+            <button type="button" class="pdp-offers-modal-close" onclick="closeOffersPopup()" aria-label="Close offers popup">&times;</button>
+          </div>
+          <div class="pdp-offers-modal-carousel-wrap">
+            <button type="button" class="pdp-offers-modal-arrow prev" onclick="scrollOffersModal(-1)" aria-label="Previous offer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="pdp-offers-modal-rail" id="pdpOffersModalRail"></div>
+            <button type="button" class="pdp-offers-modal-arrow next" onclick="scrollOffersModal(1)" aria-label="Next offer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
       {% endif %}
 
@@ -1384,16 +1404,31 @@
     rail.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
-  window.toggleViewMoreOffers = function(btn) {
-    var rail = document.getElementById('pdpCouponTicketsRail');
-    if (!rail || !btn) return;
-    var expanded = rail.classList.toggle('is-expanded');
-    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    btn.classList.toggle('is-expanded', expanded);
-    var label = btn.querySelector('span');
-    if (label) {
-      label.textContent = expanded ? 'View Less Offers' : 'View More Offers';
-    }
+  window.openOffersPopup = function() {
+    var modal = document.getElementById('pdpOffersModal');
+    var sourceRail = document.getElementById('pdpCouponTicketsRail');
+    var modalRail = document.getElementById('pdpOffersModalRail');
+    if (!modal || !sourceRail || !modalRail) return;
+    modalRail.innerHTML = sourceRail.innerHTML;
+    modalRail.scrollLeft = 0;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.closeOffersPopup = function() {
+    var modal = document.getElementById('pdpOffersModal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  window.scrollOffersModal = function(dir) {
+    var rail = document.getElementById('pdpOffersModalRail');
+    if (!rail) return;
+    var step = Math.max(260, Math.floor(rail.clientWidth * 0.8));
+    rail.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
   window.copyTicketCoupon = function(ticketEl, code) {
@@ -5258,6 +5293,110 @@
 .ayova-figma-pdp .pdp-view-more-offers-btn.is-expanded svg {
   transform: rotate(180deg);
 }
+.pdp-offers-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(18, 28, 18, 0.6);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.pdp-offers-modal.is-open {
+  display: flex;
+}
+.pdp-offers-modal-dialog {
+  background: #ffffff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 760px;
+  padding: 28px 30px 32px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  position: relative;
+  border: 1px solid #e8ece3;
+}
+.pdp-offers-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #ecefe8;
+}
+.pdp-offers-modal-header h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1f2d1f;
+  letter-spacing: -0.01em;
+}
+.pdp-offers-modal-close {
+  background: #f4f6f0;
+  border: 1px solid #e0e5da;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: #2c4c2b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.pdp-offers-modal-close:hover {
+  background: #e6ebe0;
+  transform: scale(1.05);
+}
+.pdp-offers-modal-carousel-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pdp-offers-modal-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 16px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  flex: 1;
+  padding: 8px 4px;
+}
+.pdp-offers-modal-rail::-webkit-scrollbar {
+  display: none;
+}
+.pdp-offers-modal-rail .pdp-coupon-ticket {
+  flex: 0 0 calc(50% - 8px);
+  min-width: 260px;
+  min-height: 108px;
+  scroll-snap-align: start;
+  box-shadow: 0 6px 18px rgba(44, 76, 43, 0.08);
+}
+.pdp-offers-modal-arrow {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #d5d0c8;
+  background: #ffffff;
+  color: #2c4c2b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.pdp-offers-modal-arrow:hover {
+  background: #f4f6f0;
+  border-color: #2c4c2b;
+  transform: scale(1.05);
+}
 .ayova-figma-pdp .pdp-coupon-ticket {
   flex: 0 0 calc(50% - 6px);
   min-width: calc(50% - 6px);
@@ -5848,7 +5987,14 @@
       "id": "show_view_more_offers",
       "label": "Show View More Offers Button",
       "default": true,
-      "info": "Enable or disable the View More button to expand all discount offers."
+      "info": "Enable or disable the View More button to open all discount offers in a popup."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_offers_arrows",
+      "label": "Show Offers Carousel Arrows",
+      "default": false,
+      "info": "Enable or disable the previous/next carousel arrows next to Available Offers."
     },
     {
       "type": "text",

@@ -1066,8 +1066,8 @@
       {% if settings.cd_show_upsells != false and cd_upsell_col.products.size > 0 %}
       <div class="ayova-cd-upsell-box" id="ayova-cd-upsell-box" style="display:none;">
         <div class="ayova-cd-upsell-head">
-          <strong>Buy More, Get More</strong>
-          <span>Optional add-ons</span>
+          <strong>{{ settings.cd_upsell_title | default: 'Buy More, Get More' }}</strong>
+          <span>{{ settings.cd_upsell_subtitle | default: 'Optional add-ons' }}</span>
         </div>
         <div class="ayova-cd-upsell-grid">
           {% for prod in cd_upsell_col.products limit: 6 %}
@@ -2321,3 +2321,72 @@
   }
 })();
 </script>
+
+<!-- ==================== 3-STEP QUICK CHECKOUT POPUP ==================== -->
+<style>
+  .ayova-cd-place-order-btn {
+    background: #0d0d0d !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    padding: 10px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    width: 100% !important;
+    border: none !important;
+    cursor: pointer !important;
+  }
+  .ayova-cd-po-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .ayova-cd-po-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .ayova-cd-po-sub {
+    font-size: 11px;
+    color: #d4d4d4;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .ayova-cd-po-icons {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .ayova-upi-pill {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    position: relative;
+  }
+  .ayova-upi-pill + .ayova-upi-pill {
+    margin-left: -6px;
+  }
+  .ayova-upi-pill.paytm { z-index: 1; }
+  .ayova-upi-pill.phonepe { background: #5f259f; color: #ffffff; font-size: 11px; z-index: 2; }
+  .ayova-upi-pill.gpay { color: #4285f4; font-size: 11px; z-index: 3; }
+  .ayova-cd-po-arrow {
+    font-size: 20px;
+    line-height: 1;
+    margin-left: 4px;
+    font-weight: 600;
+  }
+</style>

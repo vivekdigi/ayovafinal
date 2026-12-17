@@ -310,6 +310,18 @@
         "type": "collection",
         "id": "cd_upsell_collection",
         "label": "Add-on Products Collection"
+      },
+      {
+        "type": "text",
+        "id": "cd_upsell_title",
+        "label": "Add-ons Heading",
+        "default": "Buy More, Get More"
+      },
+      {
+        "type": "text",
+        "id": "cd_upsell_subtitle",
+        "label": "Add-ons Subtitle",
+        "default": "Optional add-ons"
       }
     ]
   },
