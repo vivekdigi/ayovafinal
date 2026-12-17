@@ -293,7 +293,12 @@
               <a href="{{ collection.url }}" style="color: var(--color-terracotta); text-decoration: underline;">Clear Filters</a>
             </div>
           {% else %}
-            {% for product in collection.products %}
+            {% if current_sort == '' %}
+              {% assign display_products = collection.products | reverse %}
+            {% else %}
+              {% assign display_products = collection.products %}
+            {% endif %}
+            {% for product in display_products %}
               <div class="shop-product-item"
                    data-product-type="{{ product.type | downcase | escape }}"
                    data-product-title="{{ product.title | downcase | escape }}"
@@ -1592,7 +1597,7 @@
   border: none !important;
   margin-bottom: 10px !important;
   padding: 0 !important;
-  aspect-ratio: 9 / 10 !important;
+  aspect-ratio: 1 / 1 !important;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
@@ -1918,7 +1923,7 @@
   display: none !important;
 }
 .collection-products .card-img {
-  object-fit: contain !important;
+  object-fit: cover !important;
   image-rendering: -webkit-optimize-contrast;
 }
 @media (max-width: 768px) {

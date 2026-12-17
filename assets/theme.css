@@ -7753,12 +7753,12 @@ body.preloader-active {
     }
 }
 
-/* ── Collection / Shop Page Only: Desktop Card Image Wrapper (365px) & Auto Image ── */
+/* ── Collection / Shop Page Only: Desktop Card Image Wrapper (Auto) & Auto Image ── */
 @media (min-width: 901px) {
 
     .template-collection .collection-page .card-image-wrapper,
     .template-collection .collection-products .card-image-wrapper {
-        height: 365px !important;
+        height: auto !important;
     }
 
     .template-collection .collection-page .card-image-wrapper a,

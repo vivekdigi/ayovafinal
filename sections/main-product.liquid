@@ -848,6 +848,14 @@
             </div>
           {%- endif -%}
         </div>
+        {% if section.settings.show_view_more_offers != false %}
+        <div class="pdp-view-more-offers-wrap">
+          <button type="button" class="pdp-view-more-offers-btn" id="pdpViewMoreOffersBtn" onclick="toggleViewMoreOffers(this)" aria-expanded="false">
+            <span>View More Offers</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        {% endif %}
       </div>
       {% endif %}
 
@@ -1374,6 +1382,18 @@
     if (!rail) return;
     var step = Math.max(260, Math.floor(rail.clientWidth / 2));
     rail.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  window.toggleViewMoreOffers = function(btn) {
+    var rail = document.getElementById('pdpCouponTicketsRail');
+    if (!rail || !btn) return;
+    var expanded = rail.classList.toggle('is-expanded');
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    btn.classList.toggle('is-expanded', expanded);
+    var label = btn.querySelector('span');
+    if (label) {
+      label.textContent = expanded ? 'View Less Offers' : 'View More Offers';
+    }
   };
 
   window.copyTicketCoupon = function(ticketEl, code) {
@@ -5205,6 +5225,39 @@
 .ayova-figma-pdp .pdp-coupon-tickets-rail::-webkit-scrollbar {
   display: none;
 }
+.ayova-figma-pdp .pdp-coupon-tickets-rail.is-expanded {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+.ayova-figma-pdp .pdp-view-more-offers-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.ayova-figma-pdp .pdp-view-more-offers-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid #d5d0c8;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2c4c2b;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.ayova-figma-pdp .pdp-view-more-offers-btn:hover {
+  background: #f4f6f0;
+  border-color: #2c4c2b;
+}
+.ayova-figma-pdp .pdp-view-more-offers-btn svg {
+  transition: transform 0.2s ease;
+}
+.ayova-figma-pdp .pdp-view-more-offers-btn.is-expanded svg {
+  transform: rotate(180deg);
+}
 .ayova-figma-pdp .pdp-coupon-ticket {
   flex: 0 0 calc(50% - 6px);
   min-width: calc(50% - 6px);
@@ -5789,6 +5842,13 @@
       "label": "Show Available Offers Section",
       "default": true,
       "info": "Toggle visibility (visible/invisible) for Available Offers discount coupon carousel after variant selection."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_more_offers",
+      "label": "Show View More Offers Button",
+      "default": true,
+      "info": "Enable or disable the View More button to expand all discount offers."
     },
     {
       "type": "text",
