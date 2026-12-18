@@ -116,6 +116,27 @@
 .hn-trust-item:hover .hn-trust-dot {
   transform: scale(1.08);
 }
+@media (max-width: 900px) {
+  .hn-hero-box {
+    grid-template-columns: 1fr !important;
+  }
+  .hn-hero-right {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+  }
+  .hn-hero-right img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    display: block !important;
+    margin: 0 auto !important;
+    object-fit: cover !important;
+  }
+}
 </style>
 
 {% schema %}
