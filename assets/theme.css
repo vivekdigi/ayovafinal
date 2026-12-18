@@ -7795,6 +7795,8 @@ body.preloader-active {
         image-rendering: -webkit-optimize-contrast;
     }
     .ayova-product-card {
+        flex: 0 0 68% !important;
+        min-width: 68% !important;
         padding: 8px !important;
     }
     .card-image-wrapper {
