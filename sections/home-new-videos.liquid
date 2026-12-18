@@ -15,14 +15,14 @@
               {{ block.settings.video | video_tag: loop: true, controls: true, playsinline: true, class: 'hn-video-player', style: 'display:none;', poster: v_thumb }}
               <div class="hn-video-cover" onclick="var p=this.parentElement.querySelector('video'); if(p){ this.style.display='none'; p.style.display='block'; p.muted=false; var pr=p.play(); if(pr&&pr.catch){pr.catch(function(){p.muted=true;p.play();});} }">
                 {% if v_thumb != blank %}
-                  <img src="{{ v_thumb | image_url: width: 600 }}" alt="{{ block.settings.title | escape }}" loading="lazy">
+                  <img src="{{ v_thumb | image_url: width: 1000 }}" alt="{{ block.settings.title | escape }}" loading="lazy">
                 {% endif %}
                 <span class="hn-play-btn">&#9654;</span>
               </div>
             {% else %}
               <a href="{{ v_link | default: 'javascript:void(0)' }}" style="display:block; width:100%; height:100%;">
                 {% if v_thumb != blank %}
-                  <img src="{{ v_thumb | image_url: width: 600 }}" alt="{{ block.settings.title | escape }}" loading="lazy">
+                  <img src="{{ v_thumb | image_url: width: 1000 }}" alt="{{ block.settings.title | escape }}" loading="lazy">
                 {% endif %}
                 <span class="hn-play-btn">&#9654;</span>
               </a>
@@ -45,13 +45,28 @@
 .hn-videos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .hn-video-card { background: #FFF; border-radius: 12px; overflow: hidden; text-decoration: none; color: #1A2016; }
 .hn-video-thumb { position: relative; aspect-ratio: 16 / 10; background: #F7F3EC; }
-.hn-video-thumb img, .hn-video-player { width: 100%; height: 100%; object-fit: contain; display: block; }
+.hn-video-thumb img, .hn-video-player { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: -webkit-optimize-contrast; }
 .hn-video-cover { width: 100%; height: 100%; cursor: pointer; position: relative; }
 .hn-play-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; background: rgba(46,65,35,0.9); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; }
 .hn-video-info { padding: 14px 16px; display: block; text-decoration: none; color: #1A2016; }
 .hn-video-info strong { display: block; font-size: 14px; margin-bottom: 3px; }
 .hn-video-info span { font-size: 12px; color: #6B7280; }
-@media (max-width: 900px) { .hn-videos-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .hn-videos-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 12px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .hn-videos-grid::-webkit-scrollbar { display: none; }
+  .hn-video-card {
+    flex: 0 0 calc(50% - 6px);
+    min-width: calc(50% - 6px);
+    scroll-snap-align: start;
+  }
+}
 </style>
 
 {% schema %}
