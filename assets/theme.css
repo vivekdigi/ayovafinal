@@ -7781,3 +7781,34 @@ body.preloader-active {
         object-fit: contain !important;
     }
 }
+
+/* ── Mobile Responsive Sharp Image Rendering & Larger Bottle Fill Across All Home & Product Sections ── */
+@media (max-width: 900px) {
+    .hn-hero-wrap img,
+    .hn-goal-card img,
+    .hn-video-thumb img,
+    .ayova-product-card img,
+    .bestsellers-section img,
+    .formulations-section img,
+    .combo-kits-section img,
+    .card-image-wrapper img {
+        image-rendering: -webkit-optimize-contrast;
+    }
+    .ayova-product-card {
+        padding: 8px !important;
+    }
+    .card-image-wrapper {
+        padding: 4px !important;
+    }
+    .card-image-wrapper img,
+    .ayova-product-card .card-img {
+        width: 96% !important;
+        height: 96% !important;
+        max-width: 96% !important;
+        max-height: 96% !important;
+        object-fit: contain !important;
+    }
+    .hn-goal-card {
+        padding: 8px !important;
+    }
+}
