@@ -406,8 +406,15 @@
             {%- for item in meta_hl_list limit: 4 -%}
               {%- assign hl_title = item.title.value | default: item.title | default: item.heading.value | default: item.heading | default: item.name.value | default: item.name | default: item.text.value | default: item.text -%}
               {%- assign hl_desc = item.short_description.value | default: item.short_description | default: item.short_des.value | default: item.short_des | default: item.short_desc.value | default: item.short_desc | default: item.subtitle.value | default: item.subtitle | default: item.description.value | default: item.description -%}
+              {%- assign hl_img = item.image_only.value | default: item.image_only | default: item.image.value | default: item.image | default: item.icon.value | default: item.icon -%}
               <div class="pdp-benefit-cell">
-                <span class="pdp-benefit-num">0{{ forloop.index }}</span>
+                {%- if hl_img != blank -%}
+                  <span class="pdp-benefit-num pdp-benefit-num--img" style="overflow:hidden;padding:0;background:transparent;">
+                    <img src="{{ hl_img | image_url: width: 120 }}" alt="{{ hl_title | escape }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">
+                  </span>
+                {%- else -%}
+                  <span class="pdp-benefit-num">0{{ forloop.index }}</span>
+                {%- endif -%}
                 <div class="pdp-benefit-copy">
                   {%- if hl_title != blank -%}<strong>{{ hl_title }}</strong>{%- endif -%}
                   {%- if hl_desc != blank -%}<span>{{ hl_desc }}</span>{%- endif -%}
@@ -778,7 +785,7 @@
 
       <!-- Available Offers (Ticket Cards) & 3 Trust Pills -->
       <div class="pdp-offers-trust-block">
-      {% if section.settings.show_available_offers != false %}
+      {% if section.settings.show_available_offers %}
       <div class="coupon-section">
         <div class="coupon-heading">
           <h2>{{ section.settings.available_offers_title | default: "Available Offers" }}:</h2>
@@ -850,7 +857,7 @@
             </div>
           {%- endif -%}
         </div>
-        {% if section.settings.show_view_more_offers != false %}
+        {% if section.settings.show_view_more_offers %}
         <div class="pdp-view-more-offers-wrap">
           <button type="button" class="pdp-view-more-offers-btn" id="pdpViewMoreOffersBtn" onclick="openOffersPopup()">
             <span>View More Offers</span>
@@ -1572,21 +1579,13 @@
       stickyBtn.disabled = true;
     }
     
-    // Ensure "ADDING..." is visible for a smooth, noticeable transition (minimum 550ms)
-    var minLoadingPromise = new Promise(function(resolve) {
-      setTimeout(resolve, 550);
-    });
-
-    var fetchPromise = fetch('/cart/add.js', {
+    fetch('/cart/add.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: [{ id: Number(vId), quantity: qty }] })
     }).then(function(res) {
       return res.json();
-    });
-
-    Promise.all([fetchPromise, minLoadingPromise]).then(function(results) {
-      var data = results[0];
+    }).then(function(data) {
       if (addBtn) {
         addBtn.classList.remove('loading');
         addBtn.classList.add('added');
@@ -6047,14 +6046,14 @@
       "type": "checkbox",
       "id": "show_available_offers",
       "label": "Show Available Offers Section",
-      "default": true,
+      "default": false,
       "info": "Toggle visibility (visible/invisible) for Available Offers discount coupon carousel after variant selection."
     },
     {
       "type": "checkbox",
       "id": "show_view_more_offers",
       "label": "Show View More Offers Button",
-      "default": true,
+      "default": false,
       "info": "Enable or disable the View More button to open all discount offers in a popup."
     },
     {
