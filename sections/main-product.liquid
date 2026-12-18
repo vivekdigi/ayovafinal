@@ -866,14 +866,17 @@
             <h3 id="pdpOffersModalTitle">{{ section.settings.available_offers_title | default: "Available Offers" }}</h3>
             <button type="button" class="pdp-offers-modal-close" onclick="closeOffersPopup()" aria-label="Close offers popup">&times;</button>
           </div>
-          <div class="pdp-offers-modal-carousel-wrap">
-            <button type="button" class="pdp-offers-modal-arrow prev" onclick="scrollOffersModal(-1)" aria-label="Previous offer">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
+          <div class="pdp-offers-modal-list-wrap">
             <div class="pdp-offers-modal-rail" id="pdpOffersModalRail"></div>
-            <button type="button" class="pdp-offers-modal-arrow next" onclick="scrollOffersModal(1)" aria-label="Next offer">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
+            <div class="pdp-offers-modal-nav" id="pdpOffersModalNav">
+              <button type="button" class="pdp-offers-modal-arrow" id="pdpOffersModalPrev" onclick="scrollOffersModal(-1)" aria-label="Previous offers" style="display:none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+              </button>
+              <div class="pdp-offers-modal-dots" id="pdpOffersModalDots"></div>
+              <button type="button" class="pdp-offers-modal-arrow" id="pdpOffersModalNext" onclick="scrollOffersModal(1)" aria-label="Next offers" style="display:none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1408,9 +1411,44 @@
     var modal = document.getElementById('pdpOffersModal');
     var sourceRail = document.getElementById('pdpCouponTicketsRail');
     var modalRail = document.getElementById('pdpOffersModalRail');
+    var dotsWrap = document.getElementById('pdpOffersModalDots');
     if (!modal || !sourceRail || !modalRail) return;
     modalRail.innerHTML = sourceRail.innerHTML;
-    modalRail.scrollLeft = 0;
+    modalRail.scrollTop = 0;
+
+    var prevBtn = document.getElementById('pdpOffersModalPrev');
+    var nextBtn = document.getElementById('pdpOffersModalNext');
+    if (dotsWrap) {
+      var items = modalRail.querySelectorAll('.pdp-coupon-ticket');
+      var showArrows = items.length > 3;
+      if (prevBtn) prevBtn.style.display = showArrows ? 'inline-flex' : 'none';
+      if (nextBtn) nextBtn.style.display = showArrows ? 'inline-flex' : 'none';
+      dotsWrap.innerHTML = '';
+      if (items.length > 1) {
+        items.forEach(function(item, idx) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'pdp-offers-modal-dot' + (idx === 0 ? ' active' : '');
+          dot.setAttribute('aria-label', 'Offer ' + (idx + 1));
+          dot.onclick = function() {
+            item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            dotsWrap.querySelectorAll('.pdp-offers-modal-dot').forEach(function(d, i) {
+              d.classList.toggle('active', i === idx);
+            });
+          };
+          dotsWrap.appendChild(dot);
+        });
+        modalRail.onscroll = function() {
+          var maxScroll = modalRail.scrollHeight - modalRail.clientHeight;
+          var ratio = maxScroll > 0 ? modalRail.scrollTop / maxScroll : 0;
+          var activeIdx = Math.round(ratio * (items.length - 1));
+          dotsWrap.querySelectorAll('.pdp-offers-modal-dot').forEach(function(d, i) {
+            d.classList.toggle('active', i === activeIdx);
+          });
+        };
+      }
+    }
+
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -1427,8 +1465,8 @@
   window.scrollOffersModal = function(dir) {
     var rail = document.getElementById('pdpOffersModalRail');
     if (!rail) return;
-    var step = Math.max(260, Math.floor(rail.clientWidth * 0.8));
-    rail.scrollBy({ left: dir * step, behavior: 'smooth' });
+    var step = Math.max(120, Math.floor(rail.clientHeight * 0.7));
+    rail.scrollBy({ top: dir * step, behavior: 'smooth' });
   };
 
   window.copyTicketCoupon = function(ticketEl, code) {
@@ -5308,11 +5346,11 @@
   display: flex;
 }
 .pdp-offers-modal-dialog {
-  background: #ffffff;
+  background: #f9fbf7;
   border-radius: 20px;
   width: 100%;
-  max-width: 760px;
-  padding: 28px 30px 32px;
+  max-width: 440px;
+  padding: 20px 20px 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
   position: relative;
   border: 1px solid #e8ece3;
@@ -5351,51 +5389,81 @@
   background: #e6ebe0;
   transform: scale(1.05);
 }
-.pdp-offers-modal-carousel-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.pdp-offers-modal-list-wrap {
+  width: 100%;
 }
 .pdp-offers-modal-rail {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 16px;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  flex: 1;
-  padding: 8px 4px;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: 60vh;
+  gap: 12px;
+  padding: 4px 6px 4px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #2c4c2b #e8ece3;
 }
 .pdp-offers-modal-rail::-webkit-scrollbar {
-  display: none;
+  width: 5px;
 }
-.pdp-offers-modal-rail .pdp-coupon-ticket {
-  flex: 0 0 calc(50% - 8px);
-  min-width: 260px;
-  min-height: 108px;
-  scroll-snap-align: start;
-  box-shadow: 0 6px 18px rgba(44, 76, 43, 0.08);
+.pdp-offers-modal-rail::-webkit-scrollbar-track {
+  background: #e8ece3;
+  border-radius: 999px;
+}
+.pdp-offers-modal-rail::-webkit-scrollbar-thumb {
+  background: #2c4c2b;
+  border-radius: 999px;
+}
+.pdp-offers-modal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.pdp-offers-modal-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 .pdp-offers-modal-arrow {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 1px solid #d5d0c8;
   background: #ffffff;
   color: #2c4c2b;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .pdp-offers-modal-arrow:hover {
   background: #f4f6f0;
   border-color: #2c4c2b;
-  transform: scale(1.05);
+}
+.pdp-offers-modal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: #d5d0c8;
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.pdp-offers-modal-dot.active {
+  width: 22px;
+  background: #2c4c2b;
+}
+.pdp-offers-modal-rail .pdp-coupon-ticket {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  box-shadow: 0 4px 12px rgba(44, 76, 43, 0.08);
 }
 .ayova-figma-pdp .pdp-coupon-ticket {
   flex: 0 0 calc(50% - 6px);
