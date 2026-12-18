@@ -6712,10 +6712,9 @@
   {% unless section.settings.show_pack_headers != false %}display: none !important;{% endunless %}
 }
 .pdp-ing-clamp.is-clamped {
-  display: -webkit-box;
-  -webkit-line-clamp: 7;
-  -webkit-box-orient: vertical;
+  max-height: 185px;
   overflow: hidden;
+  position: relative;
 }
 .pdp-ing-readmore {
   background: none;
